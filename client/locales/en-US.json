@@ -35,6 +35,18 @@
       "button": "Access Dashboard"
     }
   },
+  "Shell": {
+    "brand": "Scheduler",
+    "nav": { "main": "Main navigation", "dashboard": "Overview", "calendar": "Calendar", "clients": "Clients", "professionals": "Professionals" },
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "openMenu": "Open menu",
+    "search": "Search clients, professionals…",
+    "searchShort": "Search",
+    "newAppointment": "New appointment",
+    "account": "Account menu",
+    "logout": "Sign out"
+  },
   "Navbar": {
     "brand": "MediSchedule",
     "links": {
@@ -343,5 +355,8 @@
       "confirmDelete": "Confirm Deletion",
       "deleteWarning": "Are you sure you want to delete this client? This action cannot be undone."
     }
+  },
+  "Common": {
+    "retry": "Try again"
   }
 }

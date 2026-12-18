@@ -35,6 +35,18 @@
       "button": "Acessar Painel"
     }
   },
+  "Shell": {
+    "brand": "Agendador",
+    "nav": { "main": "Navegação principal", "dashboard": "Visão geral", "calendar": "Agenda", "clients": "Clientes", "professionals": "Profissionais" },
+    "collapse": "Recolher menu",
+    "expand": "Expandir menu",
+    "openMenu": "Abrir menu",
+    "search": "Buscar clientes, profissionais…",
+    "searchShort": "Buscar",
+    "newAppointment": "Novo agendamento",
+    "account": "Menu da conta",
+    "logout": "Sair"
+  },
   "Navbar": {
     "dashboard": "Dashboard",
     "calendar": "Calendário",
@@ -374,5 +386,8 @@
     "contactSupport": "Entrar em Contato",
     "logout": "Sair da Conta",
     "additionalInfo": "Nosso suporte responderá em até 24 horas"
+  },
+  "Common": {
+    "retry": "Tentar novamente"
   }
 }

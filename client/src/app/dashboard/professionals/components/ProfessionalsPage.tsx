@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import api from "@/services/apiService";
 import { useProfessionalStore } from "@/store/professionalStore";
@@ -38,17 +38,10 @@ export default function ProfessionalsPage() {
   const handleRemove = async (id: string) => {
     try {
       await api.delete(`/professionals/${id}`);
-      toast({
-        title: t("toasts.success.title"),
-        description: t("toasts.success.remove"),
-      });
+      toast.success(`${t("toasts.success.title")}: ${t("toasts.success.remove")}`);
       fetchProfessionals();
     } catch {
-      toast({
-        title: t("toasts.error.title"),
-        description: t("toasts.error.remove"),
-        variant: "destructive",
-      });
+      toast.error(`${t("toasts.error.title")}: ${t("toasts.error.remove")}`);
     }
   };
 

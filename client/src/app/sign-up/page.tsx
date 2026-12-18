@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { register } from "@/services/authService";
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
 import { translateError } from "@/utils/errorTranslations";
 
@@ -66,10 +66,7 @@ export default function SignUp() {
         organizationEmail,
       });
       
-      toast({
-        title: t("toasts.success.title"),
-        description: t("toasts.success.description"),
-      });
+      toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
       
       router.push("/dashboard");
     } catch (error: unknown) {
@@ -88,11 +85,7 @@ export default function SignUp() {
       
       setServerError(errorMessage);
       
-      toast({
-        title: t("toasts.error.title"),
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error(`${t("toasts.error.title")}: ${errorMessage}`);
     } finally {
       setLoading(false);
     }

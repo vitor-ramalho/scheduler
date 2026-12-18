@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { bookAppointment } from "@/services/appointmentService";
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { getClientByIdentifier, addClient } from "@/services/clientService";
 import { useTranslations } from "next-intl";
 import { useProfessionalStore } from "@/store/professionalStore";
@@ -49,9 +49,13 @@ const formatIdentifierInput = (identifier: string) => {
 export default function CreateAppointmentModal({
   isOpen,
   onClose,
+  initialStart,
+  initialProfessionalId,
 }: {
   isOpen: boolean;
   onClose: () => void;
+  initialStart?: string;
+  initialProfessionalId?: string;
 }) {
   const t = useTranslations("CreateAppointmentModal");
   const { professionals, fetchProfessionals } = useProfessionalStore();
@@ -77,6 +81,21 @@ export default function CreateAppointmentModal({
   useEffect(() => {
     fetchProfessionals();
   }, [fetchProfessionals]);
+
+  // Modal is mounted once in the layout: start fresh (and prefilled) on every open.
+  useEffect(() => {
+    if (!isOpen) return;
+    setStep(1);
+    setClientData({ id: "", identifier: "", name: "", phone: "", email: "" });
+    setErrors({});
+    setAppointmentData({
+      clientId: "",
+      professionalId: initialProfessionalId ?? "",
+      startDate: initialStart ?? "",
+      endDate: "",
+      duration: 15,
+    });
+  }, [isOpen, initialStart, initialProfessionalId]);
 
   const validateClientData = () => {
     const newErrors: Record<string, string> = {};
@@ -125,22 +144,12 @@ export default function CreateAppointmentModal({
             identifier: client.identifier,
             phone: client.phone || "",
           });
-          toast({
-            title: t("toasts.success.title"),
-            description: t("toasts.success.description"),
-          });
+          toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
         } else {
-          toast({
-            title: t("toasts.info.title"),
-            description: t("toasts.info.description"),
-          });
+          toast(`${t("toasts.info.title")}: ${t("toasts.info.description")}`);
         }
       } catch {
-        toast({
-          title: t("toasts.error.title"),
-          description: t("toasts.error.description"),
-          variant: "destructive",
-        });
+        toast.error(`${t("toasts.error.title")}: ${t("toasts.error.description")}`);
       } finally {
         setLoading(false);
       }
@@ -169,16 +178,9 @@ export default function CreateAppointmentModal({
         });
         setClientData((prev) => ({ ...prev, id: newClient.id }));
         setAppointmentData((prev) => ({ ...prev, clientId: newClient.id }));
-        toast({
-          title: t("toasts.success.title"),
-          description: t("toasts.success.description"),
-        });
+        toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
       } catch {
-        toast({
-          title: t("toasts.error.title"),
-          description: t("toasts.error.description"),
-          variant: "destructive",
-        });
+        toast.error(`${t("toasts.error.title")}: ${t("toasts.error.description")}`);
         return;
       } finally {
         setLoading(false);
@@ -213,17 +215,10 @@ export default function CreateAppointmentModal({
         duration: 0,
       });
       setAppointment(response);
-      toast({
-        title: t("toasts.appointmentSuccess.title"),
-        description: t("toasts.appointmentSuccess.description"),
-      });
+      toast.success(`${t("toasts.appointmentSuccess.title")}: ${t("toasts.appointmentSuccess.description")}`);
       onClose();
     } catch {
-      toast({
-        title: t("toasts.error.title"),
-        description: t("toasts.error.description"),
-        variant: "destructive",
-      });
+      toast.error(`${t("toasts.error.title")}: ${t("toasts.error.description")}`);
     } finally {
       setLoading(false);
     }

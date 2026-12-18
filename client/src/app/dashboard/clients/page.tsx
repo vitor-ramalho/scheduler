@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 
 const ClientsPage = () => {
@@ -95,11 +95,7 @@ const ClientsPage = () => {
     setIsSubmitting(true);
     try {
       if (!formData.name || !formData.email || !formData.phone) {
-        toast({
-          title: t("form.error"),
-          description: t("form.allFieldsRequired"),
-          variant: "destructive"
-        });
+        toast.error(`${t("form.error")}: ${t("form.allFieldsRequired")}`);
         return;
       }
 
@@ -122,11 +118,7 @@ const ClientsPage = () => {
       handleCloseModal();
       fetchData(); // Refresh client list
     } catch (err) {
-      toast({
-        title: t("errors.saveFailed"),
-        description: err instanceof Error ? err.message : t("errors.unexpectedError"),
-        variant: "destructive"
-      });
+      toast.error(`${t("errors.saveFailed")}: ${err instanceof Error ? err.message : t("errors.unexpectedError")}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -148,11 +140,7 @@ const ClientsPage = () => {
         message: t("notifications.clientDeleted")
       });
     } catch (err) {
-      toast({
-        title: t("errors.deleteFailed"),
-        description: err instanceof Error ? err.message : t("errors.unexpectedError"),
-        variant: "destructive"
-      });
+      toast.error(`${t("errors.deleteFailed")}: ${err instanceof Error ? err.message : t("errors.unexpectedError")}`);
     } finally {
       setIsDeleteDialogOpen(false);
       setClientToDelete(null);

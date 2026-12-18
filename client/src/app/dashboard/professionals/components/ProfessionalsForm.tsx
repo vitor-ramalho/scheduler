@@ -8,7 +8,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import api from "@/services/apiService";
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { useProfessionalStore } from "@/store/professionalStore";
 
 interface ProfessionalsFormProps {
@@ -56,25 +56,15 @@ const ProfessionalsForm = ({
           `/professionals/${currentProfessional.id}`,
           currentProfessional
         );
-        toast({
-          title: t("toasts.success.title"),
-          description: t("toasts.success.update"),
-        });
+        toast.success(`${t("toasts.success.title")}: ${t("toasts.success.update")}`);
       } else {
         await api.post("/professionals", currentProfessional);
-        toast({
-          title: t("toasts.success.title"),
-          description: t("toasts.success.create"),
-        });
+        toast.success(`${t("toasts.success.title")}: ${t("toasts.success.create")}`);
       }
       setIsModalOpen(false);
       fetchProfessionals();
     } catch {
-      toast({
-        title: t("toasts.error.title"),
-        description: t("toasts.error.save"),
-        variant: "destructive",
-      });
+      toast.error(`${t("toasts.error.title")}: ${t("toasts.error.save")}`);
     } finally {
       setLoading(false);
     }

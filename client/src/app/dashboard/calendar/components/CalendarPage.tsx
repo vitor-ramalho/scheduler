@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, ChevronDown } from "lucide-react";
-import CreateAppointmentModal from "@/components/modals/CreateAppointmentModal";
+import { useUiStore } from "@/store/uiStore";
 import { useTranslations } from "next-intl";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { useProfessionalStore } from "@/store/professionalStore";
@@ -24,7 +24,7 @@ const CalendarPage = () => {
   const t = useTranslations("CalendarPage");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState("month");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const openNewAppointment = useUiStore((s) => s.openNewAppointment);
   const [selectedProfessional, setSelectedProfessional] = useState<string>();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [currentProfessional, setCurrentProfessional] = useState<Professional>({
@@ -205,7 +205,7 @@ const CalendarPage = () => {
         <button
           className="bg-teal-600 text-white p-2 rounded-full hover:bg-teal-700"
           title={t("addEvent")}
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => openNewAppointment()}
         >
           <Plus />
         </button>
@@ -253,12 +253,6 @@ const CalendarPage = () => {
           renderContent()
         )}
       </div>
-
-      {/* Create Appointment Modal */}
-      <CreateAppointmentModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
 
       <ProfessionalsModal
         currentProfessional={currentProfessional}

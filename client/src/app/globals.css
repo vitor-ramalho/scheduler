@@ -1,28 +1,33 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-tint: #f0fdfa;
+  --color-primary-tint-strong: #ccfbf1;
+  --color-ground: #f6f8f8;
+  --color-surface: #ffffff;
+  --color-border: #e3e8e8;
+  --color-input-border: #d5dddd;
+  --color-background: #ffffff; /* shadcn components (sheet, dialogs, alert) use bg-background */
+  --color-foreground: #111827;
+  --color-muted: #4b5563;
+  --color-muted-foreground: #4b5563; /* shadcn components use text-muted-foreground */
+  --color-danger: #b91c1c;
+  --color-danger-tint: #fef2f2;
+  --color-skeleton: #e6ecec;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 14px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground); /* Default text color */
-  font-family: Arial, Helvetica, sans-serif;
-  /* Add this line to set a default text color */
-  @apply text-gray-900; /* Replace 'text-gray-900' with your desired Tailwind color */
+  background: var(--color-ground);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
 }
