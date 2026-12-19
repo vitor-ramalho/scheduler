@@ -1,5 +1,5 @@
 # PRD — Agendamento completo: remarcar, cancelar, status e observações
-Status: draft · Stakeholder: Vitor · Date: 2026-12-18
+Status: approved (2026-12-18) · Stakeholder: Vitor · Date: 2026-12-18
 
 ## Problem / why
 Hoje um agendamento só pode ser criado: a API tem `POST` e `GET`, sem rota para editar, remarcar ou
@@ -44,6 +44,8 @@ nem registrar se ele veio ou faltou. A meta do PRD de UI/UX ("remarcar em < 30 s
 ## Success signal
 Remarcar um agendamento leva < 30 s; a clínica passa a ver a taxa de faltas do mês.
 
-## Open questions
-1. Remarcar manda e-mail novo para o cliente (o serviço de e-mail já manda confirmação ao criar)?
-2. Quem pode cancelar/mudar status: todo usuário da organização ou só admin?
+## Decisions (gate 2026-12-18)
+1. Remarcar **envia e-mail novo** ao cliente com o novo horário.
+2. Cancelar e mudar status: **só admin da clínica**. Usuário comum vê o status mas não altera.
+   → critério extra: Given um usuário sem papel admin, when tenta cancelar/mudar status, then a API
+   responde 403 e a UI não mostra esses botões.

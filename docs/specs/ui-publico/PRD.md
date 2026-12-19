@@ -1,5 +1,5 @@
 # PRD — Novo visual fora da área logada (landing, acesso, onboarding, backoffice)
-Status: draft · Stakeholder: Vitor · Date: 2026-12-18
+Status: approved (2026-12-18) · Stakeholder: Vitor · Date: 2026-12-18
 
 ## Problem / why
 A fase 1 (`ui-ux-overhaul`) redesenha só a área logada. Landing, login/cadastro, onboarding/checkout e
@@ -32,8 +32,11 @@ sem estados padronizados). O primeiro contato do cliente com o produto é justam
 7. Given o gate de design, then cada página tem os estados aprovados no protótipo antes do build.
 
 ## Success signal
-Mais visitantes completam o cadastro (comparar taxa antes/depois, se houver medição).
+Qualitativo: o Stakeholder aprova a landing e o fluxo de cadastro na galeria de capturas (sem medição nesta fase).
 
-## Open questions
-1. Landing: há texto/marca/prints reais para usar, ou escrevo a copy a partir do que o produto faz?
-2. Existe medição de conversão hoje (analytics)? Sem ela, o sinal de sucesso fica qualitativo.
+## Decisions (gate 2026-12-18)
+1. Não há textos nem prints: **criar a landing a partir do estilo atual da fase 1** (tokens, Inter,
+   teal), com copy escrita a partir do que o produto faz de verdade (sem números ou depoimentos
+   inventados). Prints da landing = capturas reais do app com dados de exemplo.
+2. **Sem medição** de conversão nesta fase; sinal de sucesso fica qualitativo (aprovação do Stakeholder).
+3. Protótipo pelo agente frontend, aprovado via galeria de capturas antes do build final.

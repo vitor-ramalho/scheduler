@@ -1,5 +1,5 @@
 # PRD — Lembretes automáticos por e-mail e WhatsApp
-Status: draft · Stakeholder: Vitor · Date: 2026-12-18
+Status: approved (2026-12-18) · Stakeholder: Vitor · Date: 2026-12-18
 
 ## Problem / why
 Faltas custam horário vago e dinheiro. Hoje o sistema só manda um e-mail de confirmação ao criar o
@@ -36,15 +36,25 @@ placeholder e foi escondida.
 5. Given o provedor falha, then o histórico mostra "falhou" com o motivo, e há nova tentativa limitada.
 6. Given a tela Lembretes, then o dono liga/desliga cada canal, escolhe a antecedência e vê a prévia
    com os dados reais (nome, data, profissional).
-7. Credenciais do provedor ficam só em variáveis de ambiente do servidor, nunca no front nem no repo.
+7. Segredos do app Meta da plataforma ficam em variáveis de ambiente do servidor; o token de cada
+   clínica fica criptografado no banco. Nenhum dos dois vai para o front, para logs ou para o repo.
 
 ## Success signal
 Taxa de faltas (KPI do PRD `agendamento-completo`) cai após 1 mês com lembretes ligados.
 
-## Open questions (bloqueiam o plano técnico)
-1. **Provedor de WhatsApp:** API oficial da Meta (WhatsApp Cloud API — exige conta Business
-   verificada e modelos de mensagem aprovados; cobra por conversa) ou um intermediário (ex. Twilio)?
-   Provedores não oficiais arriscam banimento do número — não recomendo.
-2. **Número remetente:** um número da plataforma para todas as clínicas, ou cada clínica conecta o seu?
-3. **Custo:** quem paga as mensagens — incluído no plano, ou cobrado da clínica?
-4. **Consentimento:** como coletar o opt-in hoje — checkbox no cadastro do cliente pela recepção basta?
+## Decisions (gate 2026-12-18)
+1. Provedor: **WhatsApp Cloud API oficial da Meta**.
+2. Número: **cada clínica conecta o próprio número** (conta WhatsApp Business da clínica, cadastro
+   embutido da Meta na tela Lembretes). Tokens por clínica guardados criptografados no servidor.
+3. Custo: **a plataforma não cobra** pelas mensagens. ⚠️ Atenção: a Meta cobra por mensagem de modelo
+   (template) que a empresa inicia fora da janela de 24 h de atendimento — um lembrete normalmente é
+   isso. Como cada clínica conecta a própria conta, essa cobrança cai na conta Meta **da clínica**,
+   não na plataforma. A tela Lembretes precisa deixar isso claro ao conectar. Confirmar os preços
+   atuais da Meta no plano técnico.
+4. Consentimento (decisão delegada ao PO):
+   - Checkbox "Aceita receber lembretes por WhatsApp" no cadastro/edição do cliente, desmarcado por
+     padrão; a recepção marca quando o cliente concorda (verbalmente ou por escrito).
+   - Guardar quando e por quem foi registrado (data/hora + usuário).
+   - Toda mensagem termina com "Responda SAIR para não receber mais"; a resposta SAIR desliga o
+     consentimento automaticamente e entra no histórico.
+   - Clientes existentes começam **sem** consentimento (só e-mail) até alguém marcar.
