@@ -5,6 +5,7 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
@@ -33,9 +34,7 @@ export default function EventActionsModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="text-xl font-semibold text-foreground">
-            {t("appointmentDetails")}
-          </div>
+          <DialogTitle className="text-xl font-semibold text-foreground">{t("appointmentDetails")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6 py-4">
           {/* Client Info */}

@@ -81,6 +81,30 @@ test.describe("@gallery", () => {
     await shot(page, info.project.name, "appointment-dialog-open");
   });
 
+  test.describe("appointment dialog states", () => {
+    const dlgOpen = async (page: Page) => {
+      await page.goto("/dashboard");
+      await page.getByRole("button", { name: "Novo agendamento" }).click();
+      const dlg = page.getByRole("dialog");
+      await dlg.waitFor();
+      return dlg;
+    };
+    test("appointment-dialog-new-client", async ({ page }, info) => {
+      const dlg = await dlgOpen(page);
+      await dlg.getByRole("button", { name: "+ Cliente novo" }).click();
+      await dlg.getByLabel("Nome completo").waitFor();
+      await shot(page, info.project.name, "appointment-dialog-new-client");
+    });
+    test("appointment-dialog-conflict", async ({ page }, info) => {
+      const dlg = await dlgOpen(page);
+      await dlg.getByRole("combobox").fill("car");
+      await dlg.getByRole("option").first().click();
+      await dlg.getByLabel("Horário", { exact: true }).fill("09:00");
+      await dlg.getByRole("alert").waitFor();
+      await shot(page, info.project.name, "appointment-dialog-conflict");
+    });
+  });
+
   test.describe("clients", () => {
     test("clients-search-no-results", async ({ page }, info) => {
       await page.goto("/dashboard/clients?q=zzzz");

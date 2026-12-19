@@ -34,8 +34,9 @@ const DialogFooter = ({ children }: { children: React.ReactNode }) => (
   <div className="mt-4 flex justify-end space-x-2">{children}</div>
 );
 
-const DialogTitle = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-lg font-bold">{children}</h2>
+// Radix Title wires aria-labelledby, giving every dialog an accessible name.
+const DialogTitle = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <DialogPrimitive.Title className={cn("text-lg font-bold", className)}>{children}</DialogPrimitive.Title>
 );
 
 export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle };

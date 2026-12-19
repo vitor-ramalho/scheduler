@@ -60,8 +60,7 @@ test("clicking an empty slot opens the appointment dialog with the clicked time"
   await col.hover({ position: { x: 20, y: 98 } });
   await expect(page.getByTestId("slot-hint")).toHaveText("+ 10:00 Agendar");
   await col.click({ position: { x: 20, y: 98 } });
-  const dlg = page.getByRole("dialog");
-  await expect(dlg).toBeVisible(); // not asserted: the prefilled start sits on step 2, behind a client lookup
+  await expect(page.getByRole("dialog")).toBeVisible(); // prefilled date/time/professional: asserted in appointment-modal.spec.ts
 });
 
 test("keyboard: focus a day, arrows choose the time, Enter opens the dialog", async ({ page }) => {

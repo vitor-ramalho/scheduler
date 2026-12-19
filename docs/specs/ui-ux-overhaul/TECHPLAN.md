@@ -67,6 +67,7 @@ Decisões:
 | 9 | Profissionais: estados, componentes `ui/*`, confirmação de exclusão | jr | frontend | e2e PRD #7, #8 (Profissionais) |
 | 10 | Varredura i18n + a11y da área logada: textos fixos ("Logout", "Dashboard", "Failed to fetch…"), `aria-label` em botões só-ícone, foco visível, `<button>`/`<input>` soltos → `ui/*` | jr | frontend | `grep` de strings EN vazio na área logada; navegação só teclado OK (PRD #2, #11, #12) |
 | 11 | Harness Playwright: config, mocks de API, specs de comportamento, capturas por estado | sr | frontend | `npx playwright test` verde; galeria de capturas para o gate final (PRD #13) |
+| 12 | Modal "Novo agendamento" no contrato: formulário único (busca de cliente por nome/telefone/CPF + "Cliente novo" inline), chips de profissional com cor, data/hora, "horários livres" calculados no front, duração segmentada, resumo + Agendar; estados erro de validação/conflito e salvando. EventActionsModal ganha DialogTitle. (lacuna do plano original, adicionada 2026-12-18) | sr | frontend | e2e: criar com cliente existente e com cliente novo; prefill vindo da Agenda visível; horários livres excluem ocupados |
 
 Ordem: 0 → (1, 2, 3, 11 em paralelo) → 4 → 5 → (6, 7, 8, 9) → 10. A T11 começa cedo e cada task de tela
 adiciona seus specs.
@@ -94,3 +95,5 @@ adiciona seus specs.
   T11 (Playwright with mocked API) is next and also covers the visual check of T1–T4.
 - New PRDs in draft, awaiting gate: `../agendamento-completo/`, `../lembretes-whatsapp/`, `../ui-publico/`.
   First backend task before any of them: make the API jest suite green (10/17 suites fail in module setup today).
+- 2026-12-18 (cont.): T1–T9 + T11 committed (HEAD a4c409b); suíte e2e 171 verde, 2x sem retries, contra build de produção. API jest 98/98. Gap found: no task covered the approved appointment modal → added T12. Order now: T12 → T10.
+- 2026-12-19: T12 done — single-form appointment modal (client search/new client, pro chips, free slots computed client-side, duration, conflict check), EventActionsModal titled. e2e 199 passed / 0 failed --retries=0. Next: T10.

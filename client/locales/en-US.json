@@ -37,7 +37,13 @@
   },
   "Shell": {
     "brand": "Scheduler",
-    "nav": { "main": "Main navigation", "dashboard": "Overview", "calendar": "Calendar", "clients": "Clients", "professionals": "Professionals" },
+    "nav": {
+      "main": "Main navigation",
+      "dashboard": "Overview",
+      "calendar": "Calendar",
+      "clients": "Clients",
+      "professionals": "Professionals"
+    },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
     "openMenu": "Open menu",
@@ -51,8 +57,18 @@
     "title": "Global search",
     "placeholder": "Search clients, professionals or pages…",
     "footer": "↑ ↓ navigate · Enter open · Esc close",
-    "groups": { "clients": "Clients", "professionals": "Professionals", "pages": "Pages", "actions": "Actions" },
-    "kind": { "client": "Client", "professional": "Professional", "page": "Page", "action": "Action" },
+    "groups": {
+      "clients": "Clients",
+      "professionals": "Professionals",
+      "pages": "Pages",
+      "actions": "Actions"
+    },
+    "kind": {
+      "client": "Client",
+      "professional": "Professional",
+      "page": "Page",
+      "action": "Action"
+    },
     "newClient": "New client",
     "loadError": "Could not load clients",
     "retry": "Try again",
@@ -126,7 +142,7 @@
     "errors": {
       "firstName": "First name is required",
       "lastName": "Last name is required",
-      "email": "Valid email is required", 
+      "email": "Valid email is required",
       "password": "Password must be at least 8 characters",
       "organizationName": "Organization name is required",
       "organizationIdentifier": "Organization ID is required",
@@ -151,9 +167,16 @@
     "viewLabel": "View",
     "professionalLabel": "Professional",
     "unknownClient": "Unnamed client",
-    "views": { "day": "Day", "week": "Week", "month": "Month" },
+    "views": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
     "count": "{count, plural, one {# appointment} other {# appointments}}",
-    "slot": { "book": "Book on {day} at {time}", "hint": "Book" },
+    "slot": {
+      "book": "Book on {day} at {time}",
+      "hint": "Book"
+    },
     "loadError": "Could not load the appointments for {scope, select, day {this day} month {this month} other {this week}}.",
     "retry": "Try again",
     "empty": {
@@ -168,56 +191,60 @@
     }
   },
   "CreateAppointmentModal": {
-    "titles": {
-      "step1": "Create or Select Client",
-      "step2": "Create Appointment"
+    "title": "New appointment",
+    "close": "Close",
+    "client": {
+      "label": "Client",
+      "search": "Search by name, phone or CPF",
+      "none": "No client found.",
+      "loading": "Loading clients…",
+      "loadError": "Could not load clients.",
+      "change": "Change",
+      "newClient": "+ New client",
+      "useSearch": "Search existing client",
+      "registerCpf": "+ Register client with this CPF",
+      "cpfPrefix": "CPF"
     },
-    "placeholders": {
-      "identifier": "Client Identifier (CPF)",
-      "name": "Client Name",
-      "email": "Client Email",
-      "phone": "Phone (e.g., (31) 9 2002-5047)",
-      "date": "Date (YYYY-MM-DD)",
-      "time": "Time (HH:MM)",
-      "consultationType": "Consultation Type",
-      "notes": "Notes (Optional)",
-      "professional": "Select Professional",
-      "selectProfessional": "Choose a professional",
-      "duration": "Duracao"
+    "newClient": {
+      "name": "Full name",
+      "phone": "Phone",
+      "cpf": "CPF (optional)",
+      "email": "Email"
     },
+    "professional": "Professional",
+    "date": "Date",
+    "time": "Time",
+    "freeTimes": "Free times on this day",
+    "noFree": "No free times on this day.",
+    "loadingTimes": "Loading times…",
+    "timesError": "Could not check availability.",
+    "duration": "Duration",
+    "durations": {
+      "15": "15 min",
+      "30": "30 min",
+      "45": "45 min",
+      "60": "1 h"
+    },
+    "summary": "{date} · {start}–{end} with {professional}",
+    "summaryEmpty": "Choose professional, date and time",
+    "cancel": "Cancel",
+    "submit": "Book",
+    "saving": "Booking…",
     "errors": {
-      "identifier": "Identifier must be 11 digits.",
-      "name": "Name is required.",
-      "email": "Valid email is required.",
-      "phone": "Phone must be 11 digits.",
-      "date": "Date is required.",
-      "time": "Time is required.",
-      "consultationType": "Consultation type is required.",
-      "professional": "Professional is required."
+      "client": "Choose a client or register a new one.",
+      "professional": "Choose a professional.",
+      "date": "Choose a date.",
+      "time": "Choose a time.",
+      "conflict": "{professional} already has an appointment at {time}. Pick a free time below.",
+      "name": "Enter the client's name.",
+      "phone": "Enter a phone number.",
+      "email": "Enter a valid email.",
+      "cpf": "CPF must have 11 digits."
     },
     "toasts": {
-      "success": {
-        "title": "Success",
-        "description": "Client found and data populated."
-      },
-      "info": {
-        "title": "Info",
-        "description": "No client found with this identifier."
-      },
-      "appointmentSuccess": {
-        "title": "Success",
-        "description": "Appointment created successfully."
-      },
-      "error": {
-        "title": "Error",
-        "description": "Failed to create appointment."
-      }
-    },
-    "buttons": {
-      "next": "Next",
-      "back": "Back",
-      "createAppointment": "Create Appointment",
-      "loading": "Loading..."
+      "created": "Appointment created",
+      "error": "Could not create the appointment. Try again.",
+      "clientError": "Could not register the client. Try again."
     }
   },
   "ProfessionalsPage": {

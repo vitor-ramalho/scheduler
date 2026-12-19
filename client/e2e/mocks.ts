@@ -64,6 +64,10 @@ export async function mockApi(page: Page, scenario: Scenario) {
   await page.route(/localhost:3020\/api\//, async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^\/api\//, "");
     hits[path] = (hits[path] ?? 0) + 1;
+    // creates echo the body plus an id, like the real API; anything else non-GET is an empty ack
+    if (route.request().method() === "POST" && (path === "clients" || path.startsWith("appointments/"))) {
+      return route.fulfill({ json: { id: path === "clients" ? "c-new" : "a-new", ...route.request().postDataJSON() } });
+    }
     if (route.request().method() !== "GET") return route.fulfill({ json: {} });
     if (scenario === "loading") return; // never answered: stays pending
     if (scenario === "error") return route.fulfill({ status: 500, json: { message: "boom" } });

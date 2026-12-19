@@ -37,7 +37,13 @@
   },
   "Shell": {
     "brand": "Agendador",
-    "nav": { "main": "Navegação principal", "dashboard": "Visão geral", "calendar": "Agenda", "clients": "Clientes", "professionals": "Profissionais" },
+    "nav": {
+      "main": "Navegação principal",
+      "dashboard": "Visão geral",
+      "calendar": "Agenda",
+      "clients": "Clientes",
+      "professionals": "Profissionais"
+    },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
     "openMenu": "Abrir menu",
@@ -51,8 +57,18 @@
     "title": "Busca global",
     "placeholder": "Buscar clientes, profissionais ou páginas…",
     "footer": "↑ ↓ navegar · Enter abrir · Esc fechar",
-    "groups": { "clients": "Clientes", "professionals": "Profissionais", "pages": "Páginas", "actions": "Ações" },
-    "kind": { "client": "Cliente", "professional": "Profissional", "page": "Página", "action": "Ação" },
+    "groups": {
+      "clients": "Clientes",
+      "professionals": "Profissionais",
+      "pages": "Páginas",
+      "actions": "Ações"
+    },
+    "kind": {
+      "client": "Cliente",
+      "professional": "Profissional",
+      "page": "Página",
+      "action": "Ação"
+    },
     "newClient": "Novo cliente",
     "loadError": "Não foi possível carregar clientes",
     "retry": "Tentar novamente",
@@ -116,7 +132,7 @@
     "title": "Crie Sua Conta",
     "organizationName": "Nome da Empresa",
     "organizationIdentifier": "CNPJ/CPF da Organização",
-    "organizationPhone": "Telefone da Organização", 
+    "organizationPhone": "Telefone da Organização",
     "organizationEmail": "Email da Organização",
     "email": "E-mail",
     "password": "Senha",
@@ -129,7 +145,7 @@
     "loading": "Cadastrando...",
     "errors": {
       "firstName": "Nome é obrigatório",
-      "lastName": "Sobrenome é obrigatório", 
+      "lastName": "Sobrenome é obrigatório",
       "email": "Email válido é obrigatório",
       "password": "Senha deve ter no mínimo 8 caracteres",
       "organizationName": "Nome da organização é obrigatório",
@@ -155,9 +171,16 @@
     "viewLabel": "Visualização",
     "professionalLabel": "Profissional",
     "unknownClient": "Cliente sem nome",
-    "views": { "day": "Dia", "week": "Semana", "month": "Mês" },
+    "views": {
+      "day": "Dia",
+      "week": "Semana",
+      "month": "Mês"
+    },
     "count": "{count, plural, one {# agendamento} other {# agendamentos}}",
-    "slot": { "book": "Agendar em {day} às {time}", "hint": "Agendar" },
+    "slot": {
+      "book": "Agendar em {day} às {time}",
+      "hint": "Agendar"
+    },
     "loadError": "Não foi possível carregar os agendamentos {scope, select, day {deste dia} month {deste mês} other {desta semana}}.",
     "retry": "Tentar novamente",
     "empty": {
@@ -172,56 +195,60 @@
     }
   },
   "CreateAppointmentModal": {
-    "titles": {
-      "step1": "Agendar Consulta",
-      "step2": "Agendar Consulta"
+    "title": "Novo agendamento",
+    "close": "Fechar",
+    "client": {
+      "label": "Cliente",
+      "search": "Buscar por nome, telefone ou CPF",
+      "none": "Nenhum cliente encontrado.",
+      "loading": "Carregando clientes…",
+      "loadError": "Não foi possível carregar os clientes.",
+      "change": "Trocar",
+      "newClient": "+ Cliente novo",
+      "useSearch": "Buscar cliente existente",
+      "registerCpf": "+ Cadastrar cliente com este CPF",
+      "cpfPrefix": "CPF"
     },
-    "placeholders": {
-      "identifier": "Identificador do Cliente (CPF)",
-      "name": "Nome do Cliente",
-      "email": "E-mail do Cliente",
-      "phone": "Telefone (ex.: (31) 9 2002-5047)",
-      "date": "Data (AAAA-MM-DD)",
-      "time": "Hora (HH:MM)",
-      "consultationType": "Tipo de Consulta",
-      "notes": "Notas (Opcional)",
-      "professional": "Selecione o Profissional",
-      "selectProfessional": "Escolha um profissional",
-      "duration": "Duracao"
+    "newClient": {
+      "name": "Nome completo",
+      "phone": "Telefone",
+      "cpf": "CPF (opcional)",
+      "email": "E-mail"
     },
+    "professional": "Profissional",
+    "date": "Data",
+    "time": "Horário",
+    "freeTimes": "Horários livres neste dia",
+    "noFree": "Nenhum horário livre neste dia.",
+    "loadingTimes": "Carregando horários…",
+    "timesError": "Não foi possível verificar os horários.",
+    "duration": "Duração",
+    "durations": {
+      "15": "15 min",
+      "30": "30 min",
+      "45": "45 min",
+      "60": "1 h"
+    },
+    "summary": "{date} · {start}–{end} com {professional}",
+    "summaryEmpty": "Escolha profissional, data e horário",
+    "cancel": "Cancelar",
+    "submit": "Agendar",
+    "saving": "Agendando…",
     "errors": {
-      "identifier": "O identificador deve ter 11 dígitos.",
-      "name": "O nome é obrigatório.",
-      "email": "Um e-mail válido é obrigatório.",
-      "phone": "O telefone deve ter 11 dígitos.",
-      "date": "A data é obrigatória.",
-      "time": "A hora é obrigatória.",
-      "consultationType": "O tipo de consulta é obrigatório.",
-      "professional": "O profissional é obrigatório."
+      "client": "Escolha um cliente ou cadastre um novo.",
+      "professional": "Escolha um profissional.",
+      "date": "Escolha uma data.",
+      "time": "Escolha um horário.",
+      "conflict": "{professional} já tem um atendimento às {time}. Escolha um horário livre abaixo.",
+      "name": "Informe o nome do cliente.",
+      "phone": "Informe o telefone.",
+      "email": "Informe um e-mail válido.",
+      "cpf": "O CPF deve ter 11 dígitos."
     },
     "toasts": {
-      "success": {
-        "title": "Sucesso",
-        "description": "Cliente encontrado e dados preenchidos."
-      },
-      "info": {
-        "title": "Informação",
-        "description": "Nenhum cliente encontrado com este identificador."
-      },
-      "appointmentSuccess": {
-        "title": "Sucesso",
-        "description": "Consulta criada com sucesso."
-      },
-      "error": {
-        "title": "Erro",
-        "description": "Falha ao criar a consulta."
-      }
-    },
-    "buttons": {
-      "next": "Próximo",
-      "back": "Voltar",
-      "createAppointment": "Criar Consulta",
-      "loading": "Carregando..."
+      "created": "Agendamento criado",
+      "error": "Não foi possível criar o agendamento. Tente novamente.",
+      "clientError": "Não foi possível cadastrar o cliente. Tente novamente."
     }
   },
   "ProfessionalsPage": {
