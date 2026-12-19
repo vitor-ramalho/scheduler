@@ -1,0 +1,125 @@
+# Deploy na VPS (Hostinger KVM 2): Scheduler + Stock control
+
+Uma VPS (2 vCPU, 8 GB RAM, 100 GB NVMe) roda as duas aplicações. Um único **Caddy** (o do stock-control)
+atende as portas 80/443 e emite os certificados HTTPS sozinho. Os dois stacks se falam pela rede Docker
+externa `edge`.
+
+```
+Internet ──80/443──► Caddy (stock-control/deploy)
+                      ├─ APP_DOMAIN            → arquivos estáticos do erp-frontend (out/)
+                      ├─ API_DOMAIN            → api (stock-control)          ─┐ rede default do stock
+                      ├─ SCHEDULER_DOMAIN      → scheduler-client-prod:3001   ─┤ rede "edge"
+                      └─ SCHEDULER_API_DOMAIN  → scheduler-api-prod:3000      ─┘
+Postgres dos dois: sem porta publicada. Scheduler api/client: só 127.0.0.1 (checagens locais).
+```
+
+Uso esperado de RAM: ~1–1,5 GB no total. O pico é o **build** do front Next (~1,5–2 GB): faça um deploy por vez.
+
+## 1. DNS (antes de tudo)
+
+Quatro registros **A** apontando para o IP da VPS:
+
+| Registro | Variável | Arquivo |
+|---|---|---|
+| ex. `estoque.seudominio.com.br` | `APP_DOMAIN` | stock-control/deploy/.env |
+| ex. `api.estoque.seudominio.com.br` | `API_DOMAIN` | stock-control/deploy/.env |
+| ex. `agenda.seudominio.com.br` | `SCHEDULER_DOMAIN` | stock-control/deploy/.env |
+| ex. `api.agenda.seudominio.com.br` | `SCHEDULER_API_DOMAIN` | stock-control/deploy/.env |
+
+O Caddy só consegue o certificado depois que o DNS propagar (`dig +short agenda.seudominio.com.br`).
+
+## 2. Preparar a VPS (uma vez, Ubuntu 24.04)
+
+```bash
+ssh root@IP
+adduser deploy && usermod -aG sudo deploy
+curl -fsSL https://get.docker.com | sh && usermod -aG docker deploy
+timedatectl set-timezone America/Sao_Paulo
+
+# swap de 2 GB: margem para os builds
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+# firewall: só SSH e web
+ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
+
+apt install -y git rclone
+mkdir -p /opt && chown deploy:deploy /opt
+```
+
+Atenção: portas publicadas pelo Docker passam por cima do ufw. Por isso nenhum compose publica Postgres e o
+scheduler publica só em 127.0.0.1. Não mude isso.
+
+Entre de novo como `deploy` (`ssh deploy@IP`) e crie a rede compartilhada:
+
+```bash
+docker network create edge
+```
+
+## 3. Scheduler
+
+```bash
+cd /opt && git clone <repo-scheduler> scheduler && cd scheduler
+cp .env.production.example .env && nano .env
+#   POSTGRES_PASSWORD, JWT_SECRET (openssl rand -base64 64)
+#   API_URL=https://api.agenda.seudominio.com.br   (entra no build do front)
+#   CLIENT_URL=https://agenda.seudominio.com.br     (links dos e-mails)
+#   MAIL_*, ABACATE_PAY_SECRET_KEY, BACKUP_REMOTE
+./scripts/deploy.sh
+```
+
+O `deploy.sh` faz um backup, gera as imagens, sobe tudo e espera API e front ficarem saudáveis. As
+migrations rodam quando a API sobe. **O `deploy.sh` faz `git pull origin main`:** o branch `fix/deploy`
+precisa estar no `main` antes.
+
+## 4. Stock control (sobe o Caddy)
+
+O front é estático (`erp-frontend/out`), gerado com a URL da API embutida:
+
+```bash
+cd /opt && git clone <repo-stock-control> stock-control && cd stock-control
+cp deploy/.env.example deploy/.env && nano deploy/.env   # inclui SCHEDULER_DOMAIN / SCHEDULER_API_DOMAIN
+```
+
+Para gerar o `out/`, há duas opções:
+- **Localmente** (recomendado, poupa a VPS): `cd erp-frontend && NEXT_PUBLIC_API_URL=https://api.estoque... npm ci && npm run build`, depois `rsync -a out/ deploy@IP:/opt/stock-control/erp-frontend/out/`.
+- **Na VPS**: instale o Node 22 e rode o mesmo comando lá.
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+O superadmin é criado pelo CLI, conforme o `deploy/.env.example` do stock-control.
+
+## 5. Conferir
+
+```bash
+curl -s https://api.agenda.seudominio.com.br/api/health    # {"status":"online","database":true}
+curl -sI https://agenda.seudominio.com.br | head -1         # HTTP/2 200
+curl -sI https://estoque.seudominio.com.br | head -1        # HTTP/2 200
+docker ps --format '{{.Names}}\t{{.Status}}'                # tudo "healthy" / "Up"
+docker stats --no-stream                                    # memória
+```
+
+## 6. Backups (cron do usuário `deploy`, horários diferentes)
+
+```cron
+CRON_TZ=America/Sao_Paulo
+0 3 * * *  /opt/stock-control/deploy/backup.sh >> /var/log/erp-backup.log 2>&1
+30 3 * * * cd /opt/scheduler && ./scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+Os dois mandam para fora da VPS via `rclone` quando `BACKUP_REMOTE` está preenchido. Configure o remote uma
+vez com `rclone config` (Backblaze B2 ou Cloudflare R2). Sem isso, se o disco da VPS falhar, os backups se
+perdem junto.
+
+Restaurar o scheduler:
+`gunzip -c backups/backup_X.sql.gz | docker compose -f docker-compose.prod.yml exec -T postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB"`.
+Para o stock-control, use `deploy/restore.sh`.
+
+## 7. Atualizar
+
+- Scheduler: `cd /opt/scheduler && ./scripts/deploy.sh`.
+- Stock control: gere o `out/` de novo se o front mudou, depois rode
+  `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build`.
+- Caddyfile mudou: `docker compose -f deploy/docker-compose.prod.yml exec caddy caddy reload --config /etc/caddy/Caddyfile`.

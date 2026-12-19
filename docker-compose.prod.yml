@@ -28,7 +28,7 @@ services:
     container_name: scheduler-api-prod
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3000:3000" # host nginx only
+      - "127.0.0.1:3000:3000" # local checks only; public traffic comes via Caddy on "edge"
     environment:
       # Application
       - NODE_ENV=production
@@ -64,6 +64,7 @@ services:
         condition: service_healthy
     networks:
       - app_network
+      - edge
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
@@ -82,7 +83,7 @@ services:
     container_name: scheduler-client-prod
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3001:3001" # host nginx only
+      - "127.0.0.1:3001:3001" # local checks only; public traffic comes via Caddy on "edge"
     environment:
       - NODE_ENV=production
       - PORT=3001
@@ -91,6 +92,7 @@ services:
         condition: service_healthy
     networks:
       - app_network
+      - edge
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001"]
       interval: 30s
@@ -105,3 +107,8 @@ volumes:
 networks:
   app_network:
     driver: bridge
+  # HTTPS is terminated by the Caddy of the stock-control stack (repo stock-control,
+  # deploy/Caddyfile), which reaches scheduler-api-prod / scheduler-client-prod on this network.
+  # Create once on the host: docker network create edge
+  edge:
+    external: true

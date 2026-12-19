@@ -84,6 +84,9 @@ else
     log_warning "PostgreSQL container not running, skipping backup"
 fi
 
+# Shared network with the Caddy of the stock-control stack (idempotent)
+docker network inspect edge >/dev/null 2>&1 || docker network create edge
+
 # Stop old containers (gracefully)
 log_info "Stopping old containers..."
 docker compose -f ${COMPOSE_FILE} down --remove-orphans
@@ -147,15 +150,6 @@ until curl -f http://localhost:3001 > /dev/null 2>&1; do
     sleep 2
 done
 log_success "Client is ready"
-
-# Render the nginx site for DOMAIN (host nginx proxies to 127.0.0.1:3000/3001)
-if [ -n "${DOMAIN}" ]; then
-    sed "s/__DOMAIN__/${DOMAIN}/g" nginx/nginx.conf > nginx/scheduler.rendered.conf
-    log_info "nginx config rendered: nginx/scheduler.rendered.conf"
-    log_info "Install: sudo cp nginx/scheduler.rendered.conf /etc/nginx/sites-available/scheduler && sudo nginx -t && sudo systemctl reload nginx"
-else
-    log_warning "DOMAIN not set in .env, nginx config not rendered"
-fi
 
 # Show status
 log_info "Deployment status:"
