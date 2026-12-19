@@ -145,53 +145,27 @@
     }
   },
   "CalendarPage": {
-    "weekdays": {
-      "sun": "Sun",
-      "mon": "Mon",
-      "tue": "Tue",
-      "wed": "Wed",
-      "thu": "Thu",
-      "fri": "Fri",
-      "sat": "Sat"
+    "today": "Today",
+    "previous": "Previous period",
+    "next": "Next period",
+    "viewLabel": "View",
+    "professionalLabel": "Professional",
+    "unknownClient": "Unnamed client",
+    "views": { "day": "Day", "week": "Week", "month": "Month" },
+    "count": "{count, plural, one {# appointment} other {# appointments}}",
+    "slot": { "book": "Book on {day} at {time}", "hint": "Book" },
+    "loadError": "Could not load the appointments for {scope, select, day {this day} month {this month} other {this week}}.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No appointments {scope, select, day {on this day} month {this month} other {this week}}",
+      "hint": "Click a free time slot or use the button below.",
+      "action": "New appointment"
     },
-    "months": {
-      "january": "January",
-      "february": "February",
-      "march": "March",
-      "april": "April",
-      "may": "May",
-      "june": "June",
-      "july": "July",
-      "august": "August",
-      "september": "September",
-      "october": "October",
-      "november": "November",
-      "december": "December",
-      "jan": "Jan",
-      "feb": "Feb",
-      "mar": "Mar",
-      "apr": "Apr",
-      "mayShort": "May",
-      "jun": "Jun",
-      "jul": "Jul",
-      "aug": "Aug",
-      "sep": "Sep",
-      "oct": "Oct",
-      "nov": "Nov",
-      "dec": "Dec"
-    },
-    "navigation": {
-      "previous": "Previous",
-      "next": "Next"
-    },
-    "views": {
-      "day": "Day",
-      "week": "Week",
-      "month": "Month"
-    },
-    "addEvent": "Add Event",
-    "error": "Calendar error",
-    "selectProfessionalTitle": "Professional"
+    "noProfessionals": {
+      "title": "Add a professional to start booking",
+      "description": "Every appointment belongs to a professional. It takes under a minute.",
+      "action": "Add professional"
+    }
   },
   "CreateAppointmentModal": {
     "titles": {

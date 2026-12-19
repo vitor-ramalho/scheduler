@@ -24,6 +24,34 @@ test.describe("@gallery", () => {
     });
   }
 
+  test.describe("calendar views", () => {
+    const open = async (page: Page, view?: string) => {
+      await page.goto("/dashboard/calendar");
+      if (view) await page.getByRole("group", { name: "Visualização" }).getByRole("button", { name: view }).click();
+      await page.getByRole("button", { name: /Ana Souza/ }).or(page.getByText(/^\d+ agendamentos?$/).first()).first().waitFor();
+    };
+    test("calendar-week", async ({ page }, info) => {
+      await open(page);
+      await shot(page, info.project.name, "calendar-week");
+    });
+    test("calendar-day", async ({ page }, info) => {
+      await open(page, "Dia");
+      await shot(page, info.project.name, "calendar-day");
+    });
+    test("calendar-month", async ({ page }, info) => {
+      await open(page, "Mês");
+      await shot(page, info.project.name, "calendar-month");
+    });
+    test.describe("no professionals", () => {
+      test.use({ scenario: "empty" });
+      test("calendar-no-professionals", async ({ page }, info) => {
+        await page.goto("/dashboard/calendar");
+        await page.getByText("Cadastre um profissional para começar a agendar").waitFor();
+        await shot(page, info.project.name, "calendar-no-professionals");
+      });
+    });
+  });
+
   test("sidebar-collapsed", async ({ page, isMobile }, info) => {
     test.skip(!!isMobile);
     await page.goto("/dashboard");

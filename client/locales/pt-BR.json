@@ -149,56 +149,26 @@
     }
   },
   "CalendarPage": {
-    "loading": "Carregando...",
-    "weekdays": {
-      "sun": "Dom",
-      "mon": "Seg",
-      "tue": "Ter",
-      "wed": "Qua",
-      "thu": "Qui",
-      "fri": "Sex",
-      "sat": "Sáb"
+    "today": "Hoje",
+    "previous": "Período anterior",
+    "next": "Próximo período",
+    "viewLabel": "Visualização",
+    "professionalLabel": "Profissional",
+    "unknownClient": "Cliente sem nome",
+    "views": { "day": "Dia", "week": "Semana", "month": "Mês" },
+    "count": "{count, plural, one {# agendamento} other {# agendamentos}}",
+    "slot": { "book": "Agendar em {day} às {time}", "hint": "Agendar" },
+    "loadError": "Não foi possível carregar os agendamentos {scope, select, day {deste dia} month {deste mês} other {desta semana}}.",
+    "retry": "Tentar novamente",
+    "empty": {
+      "title": "Nenhum agendamento {scope, select, day {neste dia} month {neste mês} other {nesta semana}}",
+      "hint": "Clique em um horário livre ou use o botão abaixo.",
+      "action": "Novo agendamento"
     },
-    "months": {
-      "january": "Janeiro",
-      "february": "Fevereiro",
-      "march": "Março",
-      "april": "Abril",
-      "may": "Maio",
-      "june": "Junho",
-      "july": "Julho",
-      "august": "Agosto",
-      "september": "Setembro",
-      "october": "Outubro",
-      "november": "Novembro",
-      "december": "Dezembro",
-      "jan": "Jan",
-      "feb": "Fev",
-      "mar": "Mar",
-      "apr": "Abr",
-      "mayShort": "Mai",
-      "jun": "Jun",
-      "jul": "Jul",
-      "aug": "Ago",
-      "sep": "Set",
-      "oct": "Out",
-      "nov": "Nov",
-      "dec": "Dez"
-    },
-    "navigation": {
-      "previous": "Anterior",
-      "next": "Próximo"
-    },
-    "views": {
-      "day": "Dia",
-      "week": "Semana",
-      "month": "Mês"
-    },
-    "addEvent": "Adicionar Evento",
-    "error": "Erro no calendario",
-    "selectProfessionalTitle": "Profissional",
-    "placeholders": {
-      "selectProfessional": "Selecione o profissional"
+    "noProfessionals": {
+      "title": "Cadastre um profissional para começar a agendar",
+      "description": "Cada agendamento pertence a um profissional. Leva menos de um minuto.",
+      "action": "Cadastrar profissional"
     }
   },
   "CreateAppointmentModal": {
