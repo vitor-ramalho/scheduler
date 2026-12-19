@@ -6,7 +6,11 @@ import { User } from '../users/entities/user.entity';
 import { Organization } from '../organizations/entities/organization.entity';
 import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 // Mock the bcrypt module
@@ -29,6 +33,7 @@ describe('AuthService', () => {
     lastName: 'User',
     password: 'hashed-password',
     role: 'admin',
+    orgRole: 'admin',
     isActive: true,
     organizationId: 'org-id',
     refreshToken: 'hashed-refresh-token',
@@ -131,6 +136,7 @@ describe('AuthService', () => {
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
           role: mockUser.role,
+          orgRole: mockUser.orgRole,
           organization: {
             id: mockUser.organization.id,
             name: mockUser.organization.name,
@@ -171,6 +177,58 @@ describe('AuthService', () => {
     });
   });
 
+  describe('inactive organization', () => {
+    const disabledUser = {
+      ...mockUser,
+      role: 'user',
+      organization: { ...mockUser.organization, enabled: false },
+    } as unknown as User;
+    const forbidden = {
+      response: {
+        statusCode: 403,
+        code: 'ORGANIZATION_INACTIVE',
+        message: 'Organization access not released yet',
+      },
+    };
+
+    it('login is refused with ORGANIZATION_INACTIVE', async () => {
+      jest.spyOn(usersRepository, 'findOne').mockResolvedValue(disabledUser);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      const p = authService.login({ email: 'a@b.c', password: 'x' });
+      await expect(p).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(p).rejects.toMatchObject(forbidden);
+    });
+
+    it('wrong password still yields 401, not 403', async () => {
+      jest.spyOn(usersRepository, 'findOne').mockResolvedValue(disabledUser);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(
+        authService.login({ email: 'a@b.c', password: 'x' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('platform admin logs in regardless', async () => {
+      const admin = { ...disabledUser, role: 'admin' } as unknown as User;
+      jest.spyOn(usersRepository, 'findOne').mockResolvedValue(admin);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      await expect(
+        authService.login({ email: 'a@b.c', password: 'x' }),
+      ).resolves.toHaveProperty('accessToken');
+    });
+
+    it('refresh is refused with ORGANIZATION_INACTIVE', async () => {
+      jest.spyOn(usersRepository, 'findOne').mockResolvedValue(disabledUser);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      await expect(authService.refreshTokens('u', 'rt')).rejects.toMatchObject(
+        forbidden,
+      );
+    });
+  });
+
   describe('register', () => {
     const registerDto = {
       firstName: 'Test',
@@ -194,30 +252,31 @@ describe('AuthService', () => {
 
       const result = await authService.register(registerDto);
 
+      expect(organizationsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ enabled: false }),
+      );
+      expect(usersRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ orgRole: 'admin', role: 'user' }),
+      );
+      expect(authService['jwtService'].signAsync).not.toHaveBeenCalled();
       expect(result).toEqual({
+        status: 'pending_activation',
         user: {
           id: mockUser.id,
           email: mockUser.email,
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
-          role: mockUser.role,
-          organization: {
-            id: mockOrganization.id,
-            name: mockOrganization.name,
-            slug: mockOrganization.slug,
-          },
         },
-        accessToken: 'mock-token',
-        refreshToken: 'mock-token',
+        organization: { id: mockOrganization.id, name: mockOrganization.name },
       });
     });
 
     it('should throw BadRequestException when email is already in use', async () => {
       jest.spyOn(usersRepository, 'findOne').mockResolvedValue(mockUser);
 
-      await expect(authService.register(registerDto)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(authService.register(registerDto)).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'EMAIL_IN_USE' }),
+      });
     });
 
     it('should throw BadRequestException when organization name is already in use', async () => {
@@ -226,9 +285,9 @@ describe('AuthService', () => {
         .spyOn(organizationsRepository, 'findOne')
         .mockResolvedValue(mockOrganization);
 
-      await expect(authService.register(registerDto)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(authService.register(registerDto)).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'ORGANIZATION_NAME_IN_USE' }),
+      });
     });
   });
 
@@ -273,6 +332,7 @@ describe('AuthService', () => {
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
           role: mockUser.role,
+          orgRole: mockUser.orgRole,
           organization: {
             id: mockUser.organization.id,
             name: mockUser.organization.name,

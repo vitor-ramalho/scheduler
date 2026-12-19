@@ -1,117 +1,110 @@
-"use client";
-
-import Hero from "@/components/hero";
-import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
-import LandingPageGuard from "@/components/LandingPageGuard";
-import {
-  ArrowUpRight,
-  ClipboardCheck,
-  Bell,
-  CalendarClock,
-  UserRound,
-} from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { CalendarDays, Mail, Search, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/public/auth-shell";
+import LandingPageGuard from "@/components/LandingPageGuard";
+import { SUPPORT_EMAIL } from "@/config/support";
+
+const FEATURES: [string, LucideIcon][] = [
+  ["agenda", CalendarDays],
+  ["people", Users],
+  ["search", Search],
+  ["email", Mail],
+];
+const STEPS = ["one", "two", "three"] as const;
+const cta = "h-12 px-6 text-[15px] font-semibold max-sm:w-full";
 
 export default function Home() {
-  const t = useTranslations("HomePage");
+  const t = useTranslations("Landing");
+
+  const ctas = (onPrimary = false) => (
+    <div className="flex flex-col gap-3 max-sm:w-full sm:flex-row sm:flex-wrap">
+      <Button asChild size="lg" className={`${cta} ${onPrimary ? "bg-white text-primary-hover hover:bg-primary-tint" : ""}`}>
+        <Link href="/sign-up">{t("signUp")}</Link>
+      </Button>
+      <Button
+        asChild size="lg" variant="outline"
+        className={`${cta} ${onPrimary ? "border-primary-tint-strong bg-transparent text-white hover:bg-primary-hover" : ""}`}
+      >
+        <Link href="/sign-in">{t("signIn")}</Link>
+      </Button>
+    </div>
+  );
 
   return (
     <LandingPageGuard>
-      <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-        <Navbar />
-        <Hero />
+      <div className="min-h-screen bg-surface">
+        <header className="flex h-[60px] items-center gap-2 border-b border-border bg-surface px-4 md:h-[72px] md:gap-6 md:px-12">
+          <Logo brand={t("brand")} />
+          <span className="flex-1" />
+          <Link href="/sign-in" className="hidden font-medium text-muted hover:text-foreground md:inline">{t("nav.signIn")}</Link>
+          <Button asChild size="sm" className="md:h-10 md:px-4 md:text-sm"><Link href="/sign-up">{t("nav.start")}</Link></Button>
+          <Button asChild size="sm" variant="outline" className="md:hidden"><Link href="/sign-in">{t("nav.signIn")}</Link></Button>
+        </header>
 
-      {/* Features Section */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold mb-4 text-gray-900">
-              {t("title")}
-            </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              {t("description")}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              {
-                icon: <CalendarClock className="w-6 h-6" />,
-                title: t("features.smartScheduling.title"),
-                description: t("features.smartScheduling.description"),
-              },
-              {
-                icon: <UserRound className="w-6 h-6" />,
-                title: t("features.patientRecords.title"),
-                description: t("features.patientRecords.description"),
-              },
-              {
-                icon: <ClipboardCheck className="w-6 h-6" />,
-                title: t("features.consultationTypes.title"),
-                description: t("features.consultationTypes.description"),
-              },
-              {
-                icon: <Bell className="w-6 h-6" />,
-                title: t("features.automatedReminders.title"),
-                description: t("features.automatedReminders.description"),
-              },
-            ].map((feature, index) => (
-              <div
-                key={index}
-                className="p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="text-teal-600 mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-900">
-                  {feature.title}
-                </h3>
-                <p className="text-gray-600">{feature.description}</p>
+        <main>
+          <section className="grid items-center gap-7 bg-surface px-4 py-8 md:grid-cols-[1fr_1.15fr] md:gap-12 md:px-12 md:py-[72px]">
+            <div>
+              <span className="mb-4 inline-block rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1 text-[13px] font-semibold text-primary-hover">{t("eyebrow")}</span>
+              <h1 className="mb-5 text-[32px] font-bold leading-[1.1] tracking-tight text-foreground md:text-5xl">{t("title")}</h1>
+              <p className="mb-7 max-w-[520px] text-base text-muted md:text-lg">{t("subtitle")}</p>
+              {ctas()}
+            </div>
+            <div className="min-w-0 overflow-hidden rounded-xl border border-input-border bg-surface shadow-[0_20px_40px_-20px_rgba(17,24,39,0.35)]">
+              <div className="flex items-center gap-1.5 border-b border-border bg-ground px-3.5 py-2.5" aria-hidden>
+                <i className="size-2.5 rounded-full bg-input-border" /><i className="size-2.5 rounded-full bg-input-border" /><i className="size-2.5 rounded-full bg-input-border" />
+                <span className="ml-2.5 flex-1 truncate rounded-md border border-border bg-surface px-2.5 py-0.5 text-xs text-muted">{t("shot.bar")}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-20 bg-teal-600 text-white">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-4xl font-bold mb-2">30%</div>
-              <div className="text-teal-100">{t("stats.reductionNoShows")}</div>
+              <Image src="/landing/agenda.png" alt={t("shot.alt")} width={1280} height={800} priority className="block h-auto w-full" />
             </div>
-            <div>
-              <div className="text-4xl font-bold mb-2">1000+</div>
-              <div className="text-teal-100">
-                {t("stats.medicalProfessionals")}
-              </div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold mb-2">25+</div>
-              <div className="text-teal-100">{t("stats.hoursSaved")}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">{t("cta.title")}</h2>
-          <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
-            {t("cta.description")}
-          </p>
-          <a
-            href="/dashboard"
-            className="inline-flex items-center px-6 py-3 text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors"
-          >
-            {t("cta.button")}
-            <ArrowUpRight className="ml-2 w-4 h-4" />
-          </a>
-        </div>
-              </section>
+          <section className="bg-surface px-4 py-10 md:px-12 md:py-[72px]">
+            <h2 className="mb-3 text-2xl font-bold tracking-tight text-foreground md:text-[32px]">{t("features.title")}</h2>
+            <p className="mb-10 max-w-[640px] text-base text-muted">{t("features.lead")}</p>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {FEATURES.map(([key, Icon]) => (
+                <div key={key} className="rounded-xl border border-border bg-surface p-6">
+                  <div className="flex size-11 items-center justify-center rounded-[10px] bg-primary-tint-strong text-primary-hover"><Icon className="size-5" aria-hidden /></div>
+                  <h3 className="mb-1.5 mt-3.5 text-[17px] font-semibold text-foreground">{t(`features.${key}.title`)}</h3>
+                  <p className="text-muted">{t(`features.${key}.description`)}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
-        <Footer />
+          <section className="bg-ground px-4 py-10 md:px-12 md:py-[72px]">
+            <h2 className="mb-3 text-2xl font-bold tracking-tight text-foreground md:text-[32px]">{t("steps.title")}</h2>
+            <p className="mb-10 max-w-[640px] text-base text-muted">{t("steps.lead")}</p>
+            <ol className="grid gap-6 md:grid-cols-3">
+              {STEPS.map((key, i) => (
+                <li key={key}>
+                  <div className="mb-3 flex size-9 items-center justify-center rounded-full bg-primary font-bold text-white" aria-hidden>{i + 1}</div>
+                  <h3 className="mb-1.5 text-[17px] font-semibold text-foreground">{t(`steps.${key}.title`)}</h3>
+                  <p className="text-muted">{t(`steps.${key}.description`)}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="bg-primary px-4 py-10 text-center text-white md:px-12 md:py-[72px]">
+            <h2 className="mb-3 text-2xl font-bold md:text-[32px]">{t("cta.title")}</h2>
+            <p className="mb-7 text-base text-primary-tint">{t("cta.description")}</p>
+            <div className="flex justify-center">{ctas(true)}</div>
+          </section>
+        </main>
+
+        <footer className="flex flex-col items-start gap-4 bg-surface px-4 py-6 text-[13px] text-muted md:flex-row md:items-center md:justify-between md:px-12 md:py-8">
+          <Logo brand={t("brand")} small />
+          <nav className="flex flex-col gap-2.5 md:flex-row md:gap-5">
+            <Link href="/sign-in" className="hover:text-foreground">{t("signIn")}</Link>
+            <Link href="/sign-up" className="hover:text-foreground">{t("signUp")}</Link>
+            {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground">{t("footer.support", { email: SUPPORT_EMAIL })}</a>}
+          </nav>
+          <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
+        </footer>
       </div>
     </LandingPageGuard>
   );

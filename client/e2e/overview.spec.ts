@@ -15,6 +15,8 @@ test("KPI values and hints come from the fixtures", async ({ page }) => {
   await expect(kpi("Total de agendamentos")).toContainText("1.284");
   await expect(kpi("Clientes")).toContainText("214");
   await expect(kpi("Profissionais")).toContainText("3");
+  await expect(kpi("Faltas no mês")).toContainText("7");
+  await expect(kpi("Faltas no mês")).toContainText("neste mês");
 });
 
 test("next appointment is flagged and the chart is described", async ({ page }) => {
@@ -32,7 +34,7 @@ test.describe("empty", () => {
   test("empty state with both CTAs", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page.getByText("Sua agenda está vazia")).toBeVisible();
-    await expect(page.getByText("nenhum ainda")).toHaveCount(4);
+    await expect(page.getByText("nenhum ainda")).toHaveCount(5);
     await page.getByRole("button", { name: "Criar primeiro agendamento" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });

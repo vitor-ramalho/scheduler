@@ -5,6 +5,7 @@ interface DashboardStats {
   totalProfessionals: number;
   todayAppointments: number;
   totalAppointments: number;
+  noShowsThisMonth?: number;
 }
 
 interface UpcomingAppointment {

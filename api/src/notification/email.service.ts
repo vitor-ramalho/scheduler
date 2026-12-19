@@ -51,6 +51,40 @@ export class EmailService {
   }
 
   /**
+   * Tell the client their appointment moved (new time and/or professional)
+   */
+  async sendAppointmentRescheduled(data: {
+    clientEmail: string;
+    clientName: string;
+    professionalName: string;
+    date: string;
+    time: string;
+    organizationName: string;
+    organizationPhone?: string;
+    organizationEmail?: string;
+  }): Promise<void> {
+    try {
+      const html = this.createAppointmentConfirmationTemplate({
+        ...data,
+        heading: 'Agendamento Remarcado',
+        intro: 'Seu agendamento foi remarcado. Confira os novos dados:',
+      });
+
+      await this.transporter.sendMail({
+        from: this.configService.get('email.from'),
+        to: data.clientEmail,
+        subject: `Agendamento Remarcado - ${data.organizationName}`,
+        html,
+      });
+
+      this.logger.log(`Reschedule email sent to ${data.clientEmail}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Failed to send reschedule email: ${message}`);
+    }
+  }
+
+  /**
    * Send new appointment notification to professional
    */
   async sendProfessionalNotification(data: {
@@ -83,6 +117,8 @@ export class EmailService {
 
   // Simple HTML email template for client confirmation
   private createAppointmentConfirmationTemplate(data: {
+    heading?: string;
+    intro?: string;
     clientName: string;
     professionalName: string;
     date: string;
@@ -120,11 +156,11 @@ export class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>Agendamento Confirmado</h1>
+            <h1>${data.heading ?? 'Agendamento Confirmado'}</h1>
           </div>
           <div class="content">
             <h2>Olá ${data.clientName},</h2>
-            <p>Seu agendamento foi confirmado com sucesso!</p>
+            <p>${data.intro ?? 'Seu agendamento foi confirmado com sucesso!'}</p>
             <div class="details">
               <p><strong>Profissional:</strong> ${data.professionalName}</p>
               <p><strong>Data:</strong> ${data.date}</p>

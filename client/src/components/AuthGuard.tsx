@@ -10,8 +10,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user } = useUserStore();
   const router = useRouter();
 
-  console.log("AuthGuard isAuthenticated:", isAuthenticated);
-  console.log("AuthGuard user:", user);
   
   useEffect(() => {
     if (!isAuthenticated) {

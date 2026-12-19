@@ -40,3 +40,13 @@ Qualitativo: o Stakeholder aprova a landing e o fluxo de cadastro na galeria de 
    inventados). Prints da landing = capturas reais do app com dados de exemplo.
 2. **Sem medição** de conversão nesta fase; sinal de sucesso fica qualitativo (aprovação do Stakeholder).
 3. Protótipo pelo agente frontend, aprovado via galeria de capturas antes do build final.
+
+## Decisions (gate 2026-12-19)
+4. Contrato `./contract/` **aprovado** com as recomendações (busca do backoffice no cliente).
+5. **Sem onboarding automático nem pagamento** (igual ao stock-control): cadastro cria a clínica
+   **desativada** e não loga; a tela mostra "cadastro recebido, aguardando liberação". Login de clínica
+   não liberada é recusado com mensagem clara. O admin da plataforma libera no backoffice.
+   Todo código de pagamento sai (Stripe, CheckoutPage, OnboardingPage, planStore, sobras de `plan` nos DTOs,
+   `ABACATE_PAY_SECRET_KEY`).
+6. E-mail de suporte ainda não existe: fica numa constante única, vazia por enquanto; as telas escondem o
+   contato enquanto ela estiver vazia.

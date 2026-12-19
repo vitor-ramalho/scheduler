@@ -1,7 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Appointment } from './entities/appointment.entity';
+import { LessThan, MoreThan, Not, Repository } from 'typeorm';
+import { Professional } from '../professional/entities/professional.entity';
+import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+import { Appointment, AppointmentStatus } from './entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
@@ -13,6 +20,8 @@ export class AppointmentsService {
     private readonly appointmentRepository: Repository<Appointment>,
     @InjectRepository(Client)
     private readonly clientRepository: Repository<Client>,
+    @InjectRepository(Professional)
+    private readonly professionalRepository: Repository<Professional>,
     private readonly emailService: EmailService,
   ) {}
 
@@ -21,7 +30,6 @@ export class AppointmentsService {
     organizationId: string,
     professionalId: string,
   ) {
-    console.log({ appointmentData });
     const client = await this.clientRepository.findOne({
       where: {
         id: appointmentData.clientId,
@@ -32,6 +40,13 @@ export class AppointmentsService {
     if (!client) {
       throw new NotFoundException('Client not found');
     }
+
+    await this.assertNoConflict(
+      organizationId,
+      professionalId,
+      new Date(appointmentData.startDate),
+      new Date(appointmentData.endDate),
+    );
 
     const appointment = this.appointmentRepository.create({
       ...appointmentData,
@@ -60,6 +75,146 @@ export class AppointmentsService {
     }
 
     return savedAppointment;
+  }
+
+  // Same professional, not cancelled, start < other.end && end > other.start.
+  // Touching intervals (10:00-10:30 vs 10:30-11:00) do not conflict.
+  private async assertNoConflict(
+    organizationId: string,
+    professionalId: string,
+    start: Date,
+    end: Date,
+    excludeId?: string,
+  ) {
+    const other = await this.appointmentRepository.findOne({
+      where: {
+        organization: { id: organizationId },
+        professional: { id: professionalId },
+        status: Not('cancelado'),
+        startDate: LessThan(end),
+        endDate: MoreThan(start),
+        ...(excludeId && { id: Not(excludeId) }),
+      },
+    });
+    if (other) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'APPOINTMENT_CONFLICT',
+        message: 'Professional already has an appointment in this period',
+        conflictStart: new Date(other.startDate).toISOString(),
+      });
+    }
+  }
+
+  private async findOwned(id: string, organizationId: string) {
+    const appointment = await this.appointmentRepository.findOne({
+      where: { id, organization: { id: organizationId } },
+      relations: ['client', 'professional', 'organization'],
+    });
+    if (!appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+    return appointment;
+  }
+
+  private toListItem(appointment: Appointment) {
+    return {
+      ...appointment,
+      clientName: appointment.client?.name || 'Cliente não encontrado',
+      clientEmail: appointment.client?.email || '',
+      professionalName:
+        appointment.professional?.name || 'Profissional não encontrado',
+    };
+  }
+
+  async updateDetails(
+    id: string,
+    organizationId: string,
+    data: UpdateAppointmentDto,
+  ) {
+    const appointment = await this.findOwned(id, organizationId);
+
+    const oldStart = new Date(appointment.startDate).getTime();
+    const oldEnd = new Date(appointment.endDate).getTime();
+    const oldProfessionalId = appointment.professional?.id;
+
+    const start = data.startDate
+      ? new Date(data.startDate)
+      : appointment.startDate;
+    const end = data.endDate ? new Date(data.endDate) : appointment.endDate;
+    if (new Date(end) <= new Date(start)) {
+      throw new BadRequestException('endDate must be after startDate');
+    }
+
+    if (data.professionalId && data.professionalId !== oldProfessionalId) {
+      const professional = await this.professionalRepository.findOne({
+        where: {
+          id: data.professionalId,
+          organization: { id: organizationId },
+        },
+      });
+      if (!professional) {
+        throw new NotFoundException('Professional not found');
+      }
+      appointment.professional = professional;
+    }
+
+    await this.assertNoConflict(
+      organizationId,
+      appointment.professional.id,
+      new Date(start),
+      new Date(end),
+      id,
+    );
+
+    appointment.startDate = start;
+    appointment.endDate = end;
+    if (data.notes !== undefined) appointment.notes = data.notes;
+    const saved = await this.appointmentRepository.save(appointment);
+
+    const moved =
+      new Date(start).getTime() !== oldStart ||
+      new Date(end).getTime() !== oldEnd ||
+      saved.professional?.id !== oldProfessionalId;
+    if (moved && saved.client?.email) {
+      this.sendRescheduledEmail(saved).catch((error) => {
+        console.error('Error sending reschedule email:', error);
+      });
+    }
+
+    return this.toListItem(saved);
+  }
+
+  async updateStatus(
+    id: string,
+    organizationId: string,
+    status: AppointmentStatus,
+  ) {
+    const appointment = await this.findOwned(id, organizationId);
+    appointment.status = status;
+    return this.toListItem(await this.appointmentRepository.save(appointment));
+  }
+
+  private async sendRescheduledEmail(appointment: Appointment) {
+    const date = new Date(appointment.startDate);
+    await this.emailService.sendAppointmentRescheduled({
+      clientEmail: appointment.client.email,
+      clientName: appointment.client.name,
+      professionalName: appointment.professional.name,
+      date: date.toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+      time: date.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      organizationName: appointment.organization.name,
+      organizationPhone: appointment.organization.phone,
+      organizationEmail: appointment.organization.email,
+    });
   }
 
   // Send appointment emails asynchronously
@@ -114,13 +269,7 @@ export class AppointmentsService {
       relations: ['client', 'professional'],
     });
 
-    return appointments.map((appointment) => ({
-      ...appointment,
-      clientName: appointment.client?.name || 'Cliente não encontrado',
-      clientEmail: appointment.client?.email || '',
-      professionalName:
-        appointment.professional?.name || 'Profissional não encontrado',
-    }));
+    return appointments.map((appointment) => this.toListItem(appointment));
   }
 
   async findAppointmentsByProfessional(

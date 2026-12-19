@@ -21,10 +21,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
   ApiBadRequestResponse,
+  ApiForbiddenResponse,
 } from '@nestjs/swagger';
 import {
   AuthResponseDto,
   LogoutResponseDto,
+  RegisterResponseDto,
 } from './interfaces/auth-response.interface';
 import { RequestWithUser } from '../common/types/request-with-user.type';
 
@@ -35,11 +37,16 @@ export class AuthController {
 
   @ApiOperation({ summary: 'Register a new user and organization' })
   @ApiCreatedResponse({
-    description: 'User and organization successfully created',
-    type: AuthResponseDto,
+    description:
+      'User and organization created; access must be released by a platform admin (no tokens)',
+    type: RegisterResponseDto,
   })
   @ApiBadRequestResponse({
-    description: 'Invalid input or email/organization already exists',
+    description:
+      'Invalid input, or code EMAIL_IN_USE / ORGANIZATION_NAME_IN_USE',
+  })
+  @ApiForbiddenResponse({
+    description: 'login/refresh: code ORGANIZATION_INACTIVE until released',
   })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)

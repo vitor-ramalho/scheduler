@@ -49,3 +49,7 @@ Remarcar um agendamento leva < 30 s; a clínica passa a ver a taxa de faltas do 
 2. Cancelar e mudar status: **só admin da clínica**. Usuário comum vê o status mas não altera.
    → critério extra: Given um usuário sem papel admin, when tenta cancelar/mudar status, then a API
    responde 403 e a UI não mostra esses botões.
+3. (2026-12-19) Contrato `./contract/` **aprovado** com: cancelar não envia e-mail; admin pode **Reativar**
+   um cancelado (volta para `agendado`); barras curtas = ícone + nome (rótulo no tooltip/aria), ≥45 min
+   mostram o texto; card de faltas só com o número; cores de status viram tokens.
+   `orgRole`: dono = admin, demais = staff (decisão do TL, não contestada).

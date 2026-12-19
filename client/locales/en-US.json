@@ -1,40 +1,4 @@
 {
-  "HomePage": {
-    "title": "Streamline Your Medical Practice",
-    "description": "Our appointment management system helps healthcare professionals deliver better patient care with less administrative burden.",
-    "features": {
-      "smartScheduling": {
-        "title": "Smart Scheduling",
-        "description": "Intelligent calendar with daily and weekly views"
-      },
-      "patientRecords": {
-        "title": "Patient Records",
-        "description": "Comprehensive patient database at your fingertips"
-      },
-      "consultationTypes": {
-        "title": "Consultation Types",
-        "description": "Customize appointment types and durations"
-      },
-      "automatedReminders": {
-        "title": "Automated Reminders",
-        "description": "Reduce no-shows with automatic notifications"
-      }
-    },
-    "stats": {
-      "reductionNoShows": "Reduction in No-Shows",
-      "medicalProfessionals": "Medical Professionals",
-      "hoursSaved": "Hours Saved Weekly"
-    },
-    "pricing": {
-      "title": "Simple, Transparent Pricing",
-      "description": "Choose the perfect plan for your practice size. No hidden fees."
-    },
-    "cta": {
-      "title": "Ready to Transform Your Practice?",
-      "description": "Join thousands of healthcare professionals who trust our platform to manage their patient appointments.",
-      "button": "Access Dashboard"
-    }
-  },
   "Shell": {
     "brand": "Scheduler",
     "nav": {
@@ -76,88 +40,70 @@
     "hint": "Search by name, phone or ID.",
     "register": "Register “{q}” as a client"
   },
-  "Navbar": {
-    "brand": "MediSchedule",
-    "links": {
-      "features": "Features",
-      "pricing": "Pricing",
-      "support": "Support",
-      "signIn": "Sign In",
-      "signUp": "Sign Up",
-      "dashboard": "Dashboard"
-    }
-  },
-  "Hero": {
-    "title": "Streamline Patient Care with Our Scheduling System",
-    "description": "Simplify appointment management for your medical practice. Join healthcare professionals who've transformed their patient scheduling workflow.",
-    "cta": {
-      "dashboard": "Access Dashboard",
-      "pricing": "View Pricing"
-    },
-    "features": {
-      "smartScheduling": "Smart scheduling",
-      "patientManagement": "Patient management",
-      "automatedReminders": "Automated reminders",
-      "onlineBooking": "24/7 online booking"
-    }
-  },
   "SignIn": {
-    "title": "Sign In to Your Account",
-    "email": "Email Address",
+    "brand": "Agendador",
+    "title": "Sign in to your account",
+    "lead": "Use the e-mail and password you registered with.",
+    "email": "E-mail",
+    "emailPlaceholder": "you@clinic.com",
     "password": "Password",
-    "signInButton": "Sign In",
-    "loading": "Signing in...",
+    "passwordPlaceholder": "Your password",
+    "submit": "Sign in",
+    "loading": "Signing in…",
     "noAccount": "Don't have an account?",
-    "signUpLink": "Sign Up",
+    "signUpLink": "Create account",
     "errors": {
-      "email": "Valid email is required",
-      "password": "Password is required"
-    },
-    "toasts": {
-      "success": {
-        "title": "Login successful!",
-        "description": "Welcome back"
-      },
-      "error": {
-        "title": "Login error",
-        "description": "Invalid email or password"
-      }
+      "email": "Enter a valid e-mail.",
+      "password": "Enter your password.",
+      "credentials": "Incorrect e-mail or password.",
+      "inactive": "Your clinic's access has not been released yet. Once it is, you will be able to sign in.",
+      "network": "Could not connect. Check your connection and try again.",
+      "generic": "Could not sign in right now. Try again."
     }
   },
   "SignUp": {
-    "title": "Create Your Account",
-    "organizationName": "Organization Name",
-    "organizationIdentifier": "Organization ID/Tax Number",
-    "organizationPhone": "Organization Phone",
-    "organizationEmail": "Organization Email",
-    "name": "Full Name",
-    "email": "Email Address",
-    "password": "Password",
-    "signUpButton": "Sign Up",
-    "alreadyHaveAccount": "Already have an account?",
-    "signInLink": "Sign In",
-    "firstName": "First Name",
-    "lastName": "Last Name",
-    "loading": "Creating account...",
-    "errors": {
-      "firstName": "First name is required",
-      "lastName": "Last name is required",
-      "email": "Valid email is required",
-      "password": "Password must be at least 8 characters",
-      "organizationName": "Organization name is required",
-      "organizationIdentifier": "Organization ID is required",
-      "organizationPhone": "Phone number is required",
-      "organizationEmail": "Organization email is required"
+    "brand": "Agendador",
+    "title": "Create your account",
+    "lead": "Your details first, then the clinic's.",
+    "groups": {
+      "user": "Your details",
+      "organization": "Your clinic"
     },
-    "toasts": {
-      "success": {
-        "title": "Account created successfully!",
-        "description": "Welcome to the system"
-      },
-      "error": {
-        "title": "Error creating account",
-        "description": "Please try again"
-      }
+    "firstName": "First name",
+    "firstNamePlaceholder": "First name",
+    "lastName": "Last name",
+    "lastNamePlaceholder": "Last name",
+    "email": "E-mail",
+    "emailPlaceholder": "you@clinic.com",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "passwordHint": "At least 8 characters.",
+    "organizationName": "Clinic name",
+    "organizationNamePlaceholder": "Clinic name",
+    "organizationIdentifier": "CNPJ or CPF",
+    "organizationIdentifierPlaceholder": "Numbers only",
+    "organizationPhone": "Clinic phone",
+    "organizationPhonePlaceholder": "(11) 91234-5678",
+    "organizationEmail": "Clinic e-mail",
+    "organizationEmailPlaceholder": "contact@clinic.com",
+    "submit": "Create account",
+    "loading": "Creating account…",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "errors": {
+      "firstName": "Enter your first name.",
+      "lastName": "Enter your last name.",
+      "email": "Enter a valid e-mail.",
+      "password": "The password must have at least 8 characters.",
+      "organizationName": "Enter the clinic name.",
+      "organizationIdentifier": "Enter the CNPJ or CPF.",
+      "organizationPhone": "Enter the phone.",
+      "organizationEmail": "Enter a valid e-mail.",
+      "emailInUse": "This e-mail is already registered. Sign in or use another e-mail.",
+      "organizationNameInUse": "A clinic with this name already exists. Use another name.",
+      "fixField": "Could not create the account. Fix the highlighted field.",
+      "network": "Could not connect. Check your connection and try again. Your data was kept.",
+      "generic": "Could not create the account right now. Try again. Your data was kept."
     }
   },
   "CalendarPage": {
@@ -188,7 +134,10 @@
       "title": "Add a professional to start booking",
       "description": "Every appointment belongs to a professional. It takes under a minute.",
       "action": "Add professional"
-    }
+    },
+    "showCancelled": "Show cancelled",
+    "noShows": "{count, plural, one {# no-show} other {# no-shows}}",
+    "cancelledCount": "{count, plural, one {+# cancelled} other {+# cancelled}}"
   },
   "CreateAppointmentModal": {
     "title": "New appointment",
@@ -244,8 +193,15 @@
     "toasts": {
       "created": "Appointment created",
       "error": "Could not create the appointment. Try again.",
-      "clientError": "Could not register the client. Try again."
-    }
+      "clientError": "Could not register the client. Try again.",
+      "rescheduled": "Appointment rescheduled",
+      "rescheduleError": "Could not reschedule the appointment. Try again."
+    },
+    "titleEdit": "Reschedule appointment",
+    "submitEdit": "Save",
+    "savingEdit": "Saving…",
+    "summaryEdit": "From {from} → {to}",
+    "summaryEditProfessional": "From {from} → {to} with {professional}"
   },
   "ProfessionalsPage": {
     "title": "Professionals",
@@ -296,29 +252,13 @@
       "deleteFailed": "Could not delete the professional"
     }
   },
-  "Onboarding": {
-    "companyIdentifier": "CNPJ",
-    "title": "Welcome to Onboarding",
-    "step1Title": "Company Information",
-    "companyName": "Company Name",
-    "phone": "Phone",
-    "email": "Email",
-    "step2Title": "Choose a Plan",
-    "basicPlan": "Basic Plan",
-    "proPlan": "Pro Plan",
-    "enterprisePlan": "Enterprise Plan",
-    "step3Title": "Complete Setup",
-    "step3Description": "Congratulations! You are ready to get started.",
-    "nextButton": "Next",
-    "finishButton": "Finish"
-  },
   "OrganizationDisabled": {
-    "title": "Organization Disabled",
-    "description": "Your organization is temporarily disabled. Please contact support to reactivate access.",
-    "status": "Status: Awaiting Approval",
-    "contactSupport": "Contact Support",
-    "logout": "Sign Out",
-    "additionalInfo": "Our support team will respond within 24 hours"
+    "title": "Organization disabled",
+    "description": "Your organization's access is temporarily disabled. Contact support to reactivate it.",
+    "descriptionNoContact": "Your organization's access is temporarily disabled. Once it is reactivated, you will be able to use the system again.",
+    "contactSupport": "Contact support",
+    "supportLine": "Support: {email}",
+    "logout": "Sign out"
   },
   "ClientsPage": {
     "title": "Clients",
@@ -403,7 +343,8 @@
         "today": "Appointments today",
         "total": "Total appointments",
         "clients": "Clients",
-        "professionals": "Professionals"
+        "professionals": "Professionals",
+        "noShows": "No-shows this month"
       },
       "hint": {
         "next": "next at {time}",
@@ -411,7 +352,8 @@
         "total": "since the start",
         "clients": "registered",
         "professionals": "active",
-        "empty": "none yet"
+        "empty": "none yet",
+        "noShows": "this month"
       }
     },
     "upcoming": {
@@ -440,5 +382,191 @@
     "retry": "Try again",
     "close": "Close",
     "accessDenied": "Access denied: administrators only"
+  },
+  "AppointmentStatus": {
+    "agendado": "Scheduled",
+    "confirmado": "Confirmed",
+    "realizado": "Done",
+    "faltou": "No-show",
+    "cancelado": "Cancelled"
+  },
+  "AppointmentPanel": {
+    "description": "Appointment details, status and notes.",
+    "subtitle": "Appointment · {minutes} min",
+    "client": "Client",
+    "viewClient": "View client",
+    "professional": "Professional",
+    "dateTime": "Date and time",
+    "status": "Status",
+    "staffHint": "Only clinic administrators can change the status.",
+    "notes": "Notes",
+    "notesHint": "Saved automatically when you leave the field",
+    "notesSaving": "Saving…",
+    "notesSaved": "Saved",
+    "notesError": "Could not save.",
+    "notesRetry": "Try again",
+    "reschedule": "Reschedule",
+    "cancel": "Cancel appointment",
+    "reactivate": "Reactivate",
+    "statusError": "Could not change the status. Try again.",
+    "cancelled": "Appointment cancelled",
+    "reactivated": "Appointment reactivated",
+    "confirm": {
+      "title": "Cancel {name}'s appointment?",
+      "when": "{date} · {range} with {professional}.",
+      "body": "The time slot becomes free and the appointment leaves the grid (use “Show cancelled” to see it). The client is not notified.",
+      "keep": "Keep",
+      "cancelling": "Cancelling…"
+    }
+  },
+  "Meta": {
+    "default": {
+      "title": "Agendador — scheduling for clinics",
+      "description": "Organize each professional's appointments, register your clients and find everything with one search."
+    },
+    "signIn": {
+      "title": "Sign in"
+    },
+    "signUp": {
+      "title": "Create account"
+    }
+  },
+  "Landing": {
+    "brand": "Agendador",
+    "nav": {
+      "signIn": "Sign in",
+      "start": "Get started"
+    },
+    "eyebrow": "Scheduling for clinics",
+    "title": "Your clinic's schedule, simple to use.",
+    "subtitle": "Organize each professional's appointments, register your clients and find everything with one search. No spreadsheets, no paper.",
+    "signUp": "Create account",
+    "signIn": "Sign in",
+    "shot": {
+      "bar": "agendador — Schedule",
+      "alt": "Agendador weekly schedule with sample data"
+    },
+    "features": {
+      "title": "What you do in Agendador",
+      "lead": "Everything reception and professionals use day to day, in one place.",
+      "agenda": {
+        "title": "Weekly and daily schedule",
+        "description": "See each professional's week or day with busy slots at a glance, and book an appointment in a few clicks."
+      },
+      "people": {
+        "title": "Clients and professionals",
+        "description": "Register the clinic's clients and the professionals who see them. Each professional has their own schedule."
+      },
+      "search": {
+        "title": "Quick search with Ctrl K",
+        "description": "Find a client or professional from any screen, without browsing menus."
+      },
+      "email": {
+        "title": "E-mail confirmation",
+        "description": "The client receives the appointment confirmation by e-mail."
+      }
+    },
+    "steps": {
+      "title": "How it works",
+      "lead": "Three steps to leave paper behind.",
+      "one": {
+        "title": "Create your account",
+        "description": "Enter your details and the clinic's. It takes a few minutes."
+      },
+      "two": {
+        "title": "Register professionals and clients",
+        "description": "Set up the team and the list of clients you see."
+      },
+      "three": {
+        "title": "Start booking",
+        "description": "Book appointments in the schedule and follow everything in the overview."
+      }
+    },
+    "cta": {
+      "title": "Start organizing your schedule today",
+      "description": "Create your clinic's account and make the first appointment."
+    },
+    "footer": {
+      "support": "Support: {email}",
+      "copyright": "© {year} Agendador"
+    },
+    "redirecting": "Redirecting…"
+  },
+  "SignUpDone": {
+    "title": "Registration received",
+    "description": "We received the registration for {organization}. Our team will release access. Once it is released, you will be able to sign in with the e-mail and password you registered.",
+    "signIn": "Go to sign in",
+    "home": "Back to home"
+  },
+  "Backoffice": {
+    "brand": "Agendador",
+    "subtitle": "Backoffice",
+    "nav": {
+      "main": "Backoffice navigation",
+      "organizations": "Organizations"
+    },
+    "title": "Organizations",
+    "openMenu": "Open menu",
+    "account": "Account menu",
+    "logout": "Sign out",
+    "stats": {
+      "total": "Organizations",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "users": "Users",
+      "appointments": "Appointments"
+    },
+    "search": {
+      "label": "Search organizations",
+      "placeholder": "Search by name, slug or e-mail…"
+    },
+    "table": {
+      "organization": "Organization",
+      "contact": "Contact",
+      "users": "Users",
+      "clients": "Clients",
+      "appointments": "Appts.",
+      "createdAt": "Registered",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "counts": {
+      "users": "{count, plural, one {# user} other {# users}}",
+      "clients": "{count, plural, one {# client} other {# clients}}",
+      "appointments": "{count, plural, one {# appt.} other {# appts.}}"
+    },
+    "createdOn": "Registered on {date}",
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "actions": {
+      "disable": "Disable",
+      "release": "Release access",
+      "disableAria": "Disable {name}",
+      "releaseAria": "Release access for {name}"
+    },
+    "empty": {
+      "title": "No organizations yet",
+      "description": "When someone creates an account, the organization shows up here."
+    },
+    "noResults": {
+      "title": "No organization found",
+      "description": "Nothing matches “{q}”. Check your search."
+    },
+    "error": {
+      "title": "Could not load the organizations",
+      "description": "Check your connection and try again."
+    },
+    "confirm": {
+      "title": "Disable {name}?",
+      "description": "This organization's users lose access to the system until you enable it again. Data is kept.",
+      "cancel": "Cancel",
+      "confirm": "Disable organization"
+    },
+    "toggleError": {
+      "disable": "Could not disable the organization. Try again.",
+      "enable": "Could not release the organization's access. Try again."
+    }
   }
 }

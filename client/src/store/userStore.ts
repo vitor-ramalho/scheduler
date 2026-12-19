@@ -8,11 +8,11 @@ interface User {
   firstName: string;
   lastName: string;
   role: string;
+  orgRole?: "admin" | "staff"; // absent on sessions persisted before agendamento-completo: treated as staff
   organization: {
     id: string;
     name: string;
     slug: string;
-    plan: string;
     enabled: boolean;
   };
 }

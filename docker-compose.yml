@@ -45,7 +45,6 @@ services:
       - API_URL=http://localhost:3000
       - CLIENT_URL=http://localhost:3001
       - JWT_SECRET=${JWT_SECRET}
-      - ABACATE_PAY_SECRET_KEY=${ABACATE_PAY_SECRET_KEY}
     depends_on:
       postgres:
         condition: service_healthy

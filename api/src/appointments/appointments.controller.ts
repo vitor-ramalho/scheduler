@@ -7,6 +7,8 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
+  ForbiddenException,
 } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
 import {
@@ -19,6 +21,10 @@ import {
 } from '@nestjs/swagger';
 import { GetUser } from '../common/decorators/get-user.decorator';
 import { AppointmentDto } from './dto/appointment.dto';
+import {
+  UpdateAppointmentDto,
+  UpdateStatusDto,
+} from './dto/update-appointment.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
@@ -42,12 +48,37 @@ export class AppointmentsController {
     @Param('professionalId') professionalId: string,
     @GetUser('organizationId') organizationId: string,
   ) {
-    console.log({ appointmentData });
     return this.appointmentsService.createAppointment(
       appointmentData,
       organizationId,
       professionalId,
     );
+  }
+
+  @ApiOperation({
+    summary: 'Edit time, professional and/or notes (any clinic user)',
+  })
+  @Patch('/:id/details')
+  updateDetails(
+    @Param('id') id: string,
+    @Body() data: UpdateAppointmentDto,
+    @GetUser('organizationId') organizationId: string,
+  ) {
+    return this.appointmentsService.updateDetails(id, organizationId, data);
+  }
+
+  @ApiOperation({ summary: 'Change status, incl. cancel (clinic admin only)' })
+  @Patch('/:id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body() { status }: UpdateStatusDto,
+    @GetUser('organizationId') organizationId: string,
+    @GetUser('orgRole') orgRole: string,
+  ) {
+    if (orgRole !== 'admin') {
+      throw new ForbiddenException('Only clinic admins can change status');
+    }
+    return this.appointmentsService.updateStatus(id, organizationId, status);
   }
 
   @ApiOperation({ summary: 'Get all appointments' })

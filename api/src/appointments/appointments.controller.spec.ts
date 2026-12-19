@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppointmentsController } from './appointments.controller';
 import { AppointmentsService } from './appointments.service';
 import { AppointmentDto } from './dto/appointment.dto';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
@@ -35,6 +35,8 @@ describe('AppointmentsController', () => {
             createAppointment: jest.fn(),
             findAppointments: jest.fn(),
             findAppointmentsByProfessional: jest.fn(),
+            updateDetails: jest.fn(),
+            updateStatus: jest.fn(),
           },
         },
       ],
@@ -135,6 +137,48 @@ describe('AppointmentsController', () => {
       await expect(
         controller.findAppointmentsByProfessional('org-1', 'nonexistent'),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('updateStatus', () => {
+    it('forbids staff and does not call the service', () => {
+      expect(() =>
+        controller.updateStatus('1', { status: 'cancelado' }, 'org-1', 'staff'),
+      ).toThrow(ForbiddenException);
+      expect(service.updateStatus).not.toHaveBeenCalled();
+    });
+
+    it('lets a clinic admin change the status', async () => {
+      jest
+        .spyOn(service, 'updateStatus')
+        .mockResolvedValue(mockAppointment as any);
+
+      await controller.updateStatus(
+        '1',
+        { status: 'realizado' },
+        'org-1',
+        'admin',
+      );
+
+      expect(service.updateStatus).toHaveBeenCalledWith(
+        '1',
+        'org-1',
+        'realizado',
+      );
+    });
+  });
+
+  describe('updateDetails', () => {
+    it('delegates with the caller organization', async () => {
+      jest
+        .spyOn(service, 'updateDetails')
+        .mockResolvedValue(mockAppointment as any);
+
+      await controller.updateDetails('1', { notes: 'x' }, 'org-1');
+
+      expect(service.updateDetails).toHaveBeenCalledWith('1', 'org-1', {
+        notes: 'x',
+      });
     });
   });
 });

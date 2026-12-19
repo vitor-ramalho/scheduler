@@ -145,9 +145,9 @@ test("empty agenda slot click prefills date, time and the selected professional"
   await expect(dlg.getByRole("radio", { name: "Rafael Costa" })).toHaveAttribute("aria-checked", "true");
 });
 
-test("the event actions dialog has an accessible name", async ({ page }) => {
+test("the appointment detail panel has an accessible name", async ({ page }) => {
   await page.goto("/dashboard/calendar");
   await page.getByRole("button", { name: "Semana" }).click();
   await page.getByRole("button", { name: /Ana Souza/ }).click();
-  await expect(page.getByRole("dialog", { name: "Detalhes do agendamento" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Ana Souza" })).toBeVisible();
 });

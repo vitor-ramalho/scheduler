@@ -33,6 +33,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       email: payload.email,
       role: payload.role,
       organizationId: payload.organizationId,
+      orgRole: user.orgRole, // from the DB so tokens issued before the migration still work
     };
   }
 }

@@ -38,6 +38,15 @@ export class User {
   @Column({ default: 'user' })
   role: string;
 
+  // Role inside the clinic (distinct from the platform `role`).
+  @Column({
+    type: 'enum',
+    enum: ['admin', 'staff'],
+    enumName: 'users_orgrole_enum',
+    default: 'staff',
+  })
+  orgRole: 'admin' | 'staff';
+
   @Column({ nullable: true })
   organizationId: string;
 

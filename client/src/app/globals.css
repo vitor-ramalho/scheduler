@@ -20,6 +20,17 @@
   --color-danger: #b91c1c;
   --color-danger-tint: #fef2f2;
   --color-skeleton: #e6ecec;
+  /* appointment status: ink / tint pairs, contrast >= 6:1 (contract agendamento-completo) */
+  --color-status-agendado: #115e59;
+  --color-status-agendado-tint: #ccfbf1;
+  --color-status-confirmado: #1e40af;
+  --color-status-confirmado-tint: #dbeafe;
+  --color-status-realizado: #166534;
+  --color-status-realizado-tint: #dcfce7;
+  --color-status-faltou: #92400e;
+  --color-status-faltou-tint: #fef3c7;
+  --color-status-cancelado: #4b5563;
+  --color-status-cancelado-tint: #f3f4f6;
 
   --radius-control: 8px;
   --radius-card: 12px;

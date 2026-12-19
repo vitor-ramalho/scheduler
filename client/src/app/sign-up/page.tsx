@@ -2,246 +2,116 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
-import { register } from "@/services/authService";
-import toast from "react-hot-toast";
-import { Input } from "@/components/ui/input";
-import { translateError } from "@/utils/errorTranslations";
+import { CircleCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { apiErrorCode, isNetworkError, register } from "@/services/authService";
+import { Button } from "@/components/ui/button";
+import { AuthShell, linkClass } from "@/components/public/auth-shell";
+import { Field, Notice, Spinner } from "@/components/public/form-bits";
+
+const FIELDS = ["firstName", "lastName", "email", "password", "organizationName", "organizationIdentifier", "organizationPhone", "organizationEmail"] as const;
+type FieldName = (typeof FIELDS)[number];
+type Values = Record<FieldName, string>;
+type Errors = Partial<Record<FieldName, string>>;
+const EMAIL = /\S+@\S+\.\S+/;
+const EMPTY = Object.fromEntries(FIELDS.map((f) => [f, ""])) as Values;
 
 export default function SignUp() {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
-  const [organizationIdentifier, setOrganizationIdentifier] = useState("");
-  const [organizationPhone, setOrganizationPhone] = useState("");
-  const [organizationEmail, setOrganizationEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState("");
-
   const t = useTranslations("SignUp");
-  const locale = useLocale();
-  const router = useRouter();
+  const done = useTranslations("SignUpDone");
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [notice, setNotice] = useState<"fixField" | "network" | "generic" | null>(null);
+  const [registeredOrg, setRegisteredOrg] = useState<string | null>(null);
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    
-    // Campos pessoais
-    if (!firstName.trim()) newErrors.firstName = t("errors.firstName");
-    if (!lastName.trim()) newErrors.lastName = t("errors.lastName");
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) newErrors.email = t("errors.email");
-    if (!password || password.length < 8) newErrors.password = t("errors.password");
-    
-    // Campos da organização
-    if (!organizationName.trim()) newErrors.organizationName = t("errors.organizationName");
-    if (!organizationIdentifier.trim()) newErrors.organizationIdentifier = t("errors.organizationIdentifier");
-    if (!organizationPhone.trim()) newErrors.organizationPhone = t("errors.organizationPhone");
-    if (!organizationEmail.trim() || !/\S+@\S+\.\S+/.test(organizationEmail)) {
-      newErrors.organizationEmail = t("errors.organizationEmail");
-    }
-    
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const set = (name: FieldName) => (e: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [name]: e.target.value }));
+
+  const validate = (): Errors => {
+    const e: Errors = {};
+    for (const f of FIELDS) if (!values[f].trim()) e[f] = t(`errors.${f}`);
+    if (values.email.trim() && !EMAIL.test(values.email)) e.email = t("errors.email");
+    if (values.organizationEmail.trim() && !EMAIL.test(values.organizationEmail)) e.organizationEmail = t("errors.organizationEmail");
+    if (values.password.length < 8) e.password = t("errors.password");
+    return e;
   };
 
-  const handleSignUp = async () => {
-    if (!validateForm()) return;
+  const handleSubmit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const found = validate();
+    setErrors(found);
+    setNotice(null);
+    if (Object.keys(found).length) return;
 
     setLoading(true);
-    setErrors({});
-    setServerError("");
-    
     try {
-      await register({
-        email,
-        password,
-        firstName,
-        lastName,
-        organizationName,
-        organizationIdentifier,
-        organizationPhone,
-        organizationEmail,
-      });
-      
-      toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
-      
-      router.push("/dashboard");
-    } catch (error: unknown) {
-      console.error("Signup error:", error);
-      
-      // Capturar mensagem específica do backend
-      let errorMessage = t("toasts.error.description");
-      
-      if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response?: { data?: { message?: string } } };
-        if (apiError.response?.data?.message) {
-          const backendMessage = apiError.response.data.message;
-          errorMessage = translateError(backendMessage, locale);
-        }
+      const result = await register(values);
+      setRegisteredOrg(result.organization.name);
+    } catch (error) {
+      const code = apiErrorCode(error);
+      if (code === "EMAIL_IN_USE") {
+        setErrors({ email: t("errors.emailInUse") });
+        setNotice("fixField");
+      } else if (code === "ORGANIZATION_NAME_IN_USE") {
+        setErrors({ organizationName: t("errors.organizationNameInUse") });
+        setNotice("fixField");
+      } else {
+        setNotice(isNetworkError(error) ? "network" : "generic");
       }
-      
-      setServerError(errorMessage);
-      
-      toast.error(`${t("toasts.error.title")}: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-8 rounded shadow">
-        <h2 className="text-2xl font-bold mb-6 text-center text-gray-900">
-          {t("title")}
-        </h2>
-        
-        {/* Erro do servidor */}
-        {serverError && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-            {serverError}
+  if (registeredOrg !== null) {
+    return (
+      <AuthShell brand={t("brand")}>
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary-tint-strong text-primary-hover">
+            <CircleCheck className="size-7" aria-hidden />
           </div>
-        )}
-        
-        <div className="space-y-4">
-          <div>
-            <Input
-              type="text"
-              placeholder={t("firstName")}
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.firstName && (
-              <p className="text-red-500 text-sm">{errors.firstName}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="text"
-              placeholder={t("lastName")}
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.lastName && (
-              <p className="text-red-500 text-sm">{errors.lastName}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="text"
-              placeholder={t("organizationName")}
-              value={organizationName}
-              onChange={(e) => setOrganizationName(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.organizationName && (
-              <p className="text-red-500 text-sm">{errors.organizationName}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="text"
-              placeholder={t("organizationIdentifier")}
-              value={organizationIdentifier}
-              onChange={(e) => setOrganizationIdentifier(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.organizationIdentifier && (
-              <p className="text-red-500 text-sm">{errors.organizationIdentifier}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="tel"
-              placeholder={t("organizationPhone")}
-              value={organizationPhone}
-              onChange={(e) => setOrganizationPhone(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.organizationPhone && (
-              <p className="text-red-500 text-sm">{errors.organizationPhone}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="email"
-              placeholder={t("organizationEmail")}
-              value={organizationEmail}
-              onChange={(e) => setOrganizationEmail(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.organizationEmail && (
-              <p className="text-red-500 text-sm">{errors.organizationEmail}</p>
-            )}
-          </div>
-          
-          <div>
-            <Input
-              type="email"
-              placeholder={t("email")}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
-          </div>
-          
-          <div>
-            <Input
-              type="password"
-              placeholder={t("password")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
-          </div>
+          <h1 className="mb-2 text-[22px] font-bold text-foreground">{done("title")}</h1>
+          <p className="mb-6 text-muted">{done("description", { organization: registeredOrg })}</p>
+          <Button asChild className="h-11 w-full"><Link href="/sign-in">{done("signIn")}</Link></Button>
+          <Button asChild variant="outline" className="mt-2.5 h-11 w-full"><Link href="/">{done("home")}</Link></Button>
         </div>
-        
-        <button
-          onClick={handleSignUp}
-          disabled={loading}
-          className={`w-full mt-4 py-2 rounded ${
-            loading
-              ? "bg-teal-400 cursor-not-allowed"
-              : "bg-teal-600 hover:bg-teal-700 text-white"
-          }`}
-        >
-          {loading ? t("loading") : t("signUpButton")}
-        </button>
-        
-        <p className="text-center mt-4 text-sm text-gray-600">
-          {t("alreadyHaveAccount")} {" "}
-          <Link href="/sign-in" className="text-teal-600 hover:underline">
-            {t("signInLink")}
-          </Link>
-        </p>
-      </div>
-    </div>
+      </AuthShell>
+    );
+  }
+
+  const field = (name: FieldName, extra: Partial<React.ComponentProps<typeof Field>> = {}) => (
+    <Field
+      id={name} label={t(name)} placeholder={t(`${name}Placeholder`)}
+      value={values[name]} onChange={set(name)} disabled={loading} error={errors[name]} {...extra}
+    />
+  );
+  const group = "mb-3 mt-5 border-t border-border pt-4 text-xs font-semibold uppercase tracking-wider text-muted";
+
+  return (
+    <AuthShell
+      brand={t("brand")}
+      footer={<>{t("alreadyHaveAccount")} <Link href="/sign-in" className={linkClass}>{t("signInLink")}</Link></>}
+    >
+      <h1 className="mb-1 text-[22px] font-bold text-foreground">{t("title")}</h1>
+      <p className="mb-5 text-muted">{t("lead")}</p>
+      {notice && <Notice kind={notice === "network" ? "network" : "error"}>{t(`errors.${notice}`)}</Notice>}
+      <form onSubmit={handleSubmit} noValidate>
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{t("groups.user")}</h2>
+        <div className="grid gap-x-3 sm:grid-cols-2">
+          {field("firstName", { autoComplete: "given-name" })}
+          {field("lastName", { autoComplete: "family-name" })}
+        </div>
+        {field("email", { type: "email", autoComplete: "email" })}
+        {field("password", { type: "password", autoComplete: "new-password", hint: t("passwordHint") })}
+        <h2 className={group}>{t("groups.organization")}</h2>
+        {field("organizationName", { autoComplete: "organization" })}
+        {field("organizationIdentifier", { inputMode: "numeric" })}
+        {field("organizationPhone", { type: "tel", autoComplete: "tel" })}
+        {field("organizationEmail", { type: "email" })}
+        <Button type="submit" className="h-11 w-full" disabled={loading}>
+          {loading ? <><Spinner />{t("loading")}</> : t("submit")}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

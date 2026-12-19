@@ -3,8 +3,18 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+/** Remarcar: the modal opens in edit mode for this appointment. */
+export interface EditingAppointment {
+  id: string;
+  client: { id?: string; name: string; phone: string; identifier?: string };
+  professionalId: string;
+  startDate: string;
+  endDate: string;
+}
+
 interface NewAppointmentState {
   open: boolean;
+  editing?: EditingAppointment;
   initialStart?: string;
   initialProfessionalId?: string;
 }

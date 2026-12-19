@@ -7,11 +7,12 @@ import { ClientsModule } from '../clients/clients.module';
 import { ProfessionalModule } from 'src/professional/professional.module';
 import { Organization } from '../organizations/entities/organization.entity';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
+import { Professional } from '../professional/entities/professional.entity';
 import { EmailModule } from '../notification/email.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Appointment, Organization]),
+    TypeOrmModule.forFeature([Appointment, Organization, Professional]),
     ProfessionalModule,
     ClientsModule,
     EmailModule,

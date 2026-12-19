@@ -1,4 +1,4 @@
-import { IsOptional, IsUUID, IsString, IsEmail } from 'class-validator';
+import { IsOptional, IsString, IsEmail } from 'class-validator';
 
 export class UpdateOrganizationDto {
   @IsOptional()
@@ -20,11 +20,4 @@ export class UpdateOrganizationDto {
   @IsOptional()
   @IsEmail()
   email?: string;
-
-  @IsOptional()
-  @IsUUID()
-  planId?: string;
-
-  @IsOptional()
-  isActive?: boolean;
 }

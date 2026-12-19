@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '../organizations/entities/organization.entity';
@@ -59,7 +59,7 @@ export class BackofficeService {
       .getOne();
 
     if (!organization) {
-      throw new Error('Organization not found');
+      throw new NotFoundException('Organization not found');
     }
 
     return organization;
@@ -71,7 +71,7 @@ export class BackofficeService {
     });
 
     if (!organization) {
-      throw new Error('Organization not found');
+      throw new NotFoundException('Organization not found');
     }
 
     organization.enabled = true;
@@ -89,7 +89,7 @@ export class BackofficeService {
     });
 
     if (!organization) {
-      throw new Error('Organization not found');
+      throw new NotFoundException('Organization not found');
     }
 
     organization.enabled = false;
