@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
@@ -10,8 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       PGDATA: /var/lib/postgresql/data/pgdata
-    ports:
-      - "5432:5432"
+    # No published port: only the api reaches the database, over app_network.
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backups:/backups
@@ -26,12 +23,12 @@ services:
   api:
     build:
       context: ./api
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile
       target: production
     container_name: scheduler-api-prod
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000" # host nginx only
     environment:
       # Application
       - NODE_ENV=production
@@ -68,7 +65,7 @@ services:
     networks:
       - app_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 3s
       retries: 3
@@ -79,14 +76,16 @@ services:
       context: ./client
       dockerfile: Dockerfile
       target: production
+      args:
+        # NEXT_PUBLIC_* is inlined at build time; a runtime env var is ignored.
+        NEXT_PUBLIC_API_URL: ${API_URL}
     container_name: scheduler-client-prod
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001" # host nginx only
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - NEXT_PUBLIC_API_URL=${API_URL}
     depends_on:
       api:
         condition: service_healthy

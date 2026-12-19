@@ -108,15 +108,8 @@ until docker compose -f ${COMPOSE_FILE} exec -T postgres pg_isready -U ${POSTGRE
 done
 log_success "PostgreSQL is ready"
 
-# Run migrations
-log_info "Running database migrations..."
-docker compose -f ${COMPOSE_FILE} run --rm api npm run migration:run || {
-    log_error "Migrations failed!"
-    log_info "Restoring from backup: ${BACKUP_FILE}"
-    docker compose -f ${COMPOSE_FILE} exec -T postgres psql -U ${POSTGRES_USER} ${POSTGRES_DB} < ${BACKUP_FILE}
-    exit 1
-}
-log_success "Migrations completed successfully"
+# Migrations run inside the api container at boot (api/src/main.ts); a failure
+# there fails the health check below and the script stops with the api logs.
 
 # Start all services
 log_info "Starting all services..."
@@ -127,7 +120,7 @@ log_info "Waiting for API to be ready..."
 MAX_ATTEMPTS=30
 ATTEMPT=0
 
-until curl -f http://localhost:3000/health > /dev/null 2>&1; do
+until curl -f http://localhost:3000/api/health > /dev/null 2>&1; do
     ATTEMPT=$((ATTEMPT+1))
     if [ $ATTEMPT -ge $MAX_ATTEMPTS ]; then
         log_error "API failed to start after ${MAX_ATTEMPTS} attempts"
@@ -155,6 +148,15 @@ until curl -f http://localhost:3001 > /dev/null 2>&1; do
 done
 log_success "Client is ready"
 
+# Render the nginx site for DOMAIN (host nginx proxies to 127.0.0.1:3000/3001)
+if [ -n "${DOMAIN}" ]; then
+    sed "s/__DOMAIN__/${DOMAIN}/g" nginx/nginx.conf > nginx/scheduler.rendered.conf
+    log_info "nginx config rendered: nginx/scheduler.rendered.conf"
+    log_info "Install: sudo cp nginx/scheduler.rendered.conf /etc/nginx/sites-available/scheduler && sudo nginx -t && sudo systemctl reload nginx"
+else
+    log_warning "DOMAIN not set in .env, nginx config not rendered"
+fi
+
 # Show status
 log_info "Deployment status:"
 docker compose -f ${COMPOSE_FILE} ps
@@ -175,7 +177,6 @@ log_success "Deployment completed successfully!"
 log_success "================================"
 log_info "API: http://localhost:3000"
 log_info "Client: http://localhost:3001"
-log_info "PostgreSQL: localhost:5432"
 echo ""
 log_info "To view logs:"
 echo "  docker compose -f ${COMPOSE_FILE} logs -f"

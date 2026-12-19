@@ -118,7 +118,7 @@ sudo systemctl reload nginx
 sudo certbot --nginx -d seudominio.com -d www.seudominio.com -d api.seudominio.com
 
 # 5. Verificar
-curl https://api.seudominio.com/health
+curl https://api.seudominio.com/api/health
 # Deve retornar: {"status":"ok"}
 ```
 
@@ -140,14 +140,14 @@ docker compose -f docker-compose.prod.yml logs -f api
 docker compose -f docker-compose.prod.yml logs -f client
 
 # 3. Testar endpoints
-curl http://localhost:3000/health
+curl http://localhost:3000/api/health
 # Resposta: {"status":"ok"}
 
 curl http://localhost:3001
 # Resposta: HTML da aplicação
 
 # 4. Testar via domínio
-curl https://api.seudominio.com/health
+curl https://api.seudominio.com/api/health
 curl https://seudominio.com
 
 # 5. Verificar SSL
@@ -186,15 +186,22 @@ docker compose -f docker-compose.prod.yml restart api
 docker compose -f docker-compose.prod.yml restart client
 ```
 
-### Backup Manual
+### Backup
 ```bash
-# Criar backup
-mkdir -p backups
-docker compose -f docker-compose.prod.yml exec postgres pg_dump -U scheduler_prod scheduler_production > backups/backup_$(date +%Y%m%d_%H%M%S).sql
+# Backup agora (gzip, guarda 14 dias em ./backups)
+./scripts/backup.sh
 
-# Restaurar backup
-docker compose -f docker-compose.prod.yml exec -T postgres psql -U scheduler_prod scheduler_production < backups/backup_20251119_150000.sql
+# Backup diário automático às 03:15 (crontab -e do usuário de deploy)
+15 3 * * * cd /caminho/do/scheduler && ./scripts/backup.sh >> backups/backup.log 2>&1
+
+# Restaurar
+gunzip -c backups/backup_AAAAMMDD_HHMMSS.sql.gz | docker compose -f docker-compose.prod.yml exec -T postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB"
 ```
+Os backups ficam no mesmo disco do banco: copie também para fora da VPS (ex.: rclone para um storage).
+
+### nginx
+`DOMAIN` no `.env` → o `deploy.sh` gera `nginx/scheduler.rendered.conf` e mostra o comando para instalar.
+API e front escutam só em 127.0.0.1 (3000/3001); o Postgres não publica porta nenhuma.
 
 ### Atualizar Aplicação
 ```bash
@@ -277,8 +284,6 @@ df -h
 # Limpar logs antigos do Docker
 docker system prune -a
 
-# Limpar backups antigos (>7 dias)
-find backups -name "backup_*.sql" -mtime +7 -delete
 ```
 
 ---
@@ -301,7 +306,7 @@ sudo tail -f /var/log/nginx/scheduler-api-error.log
 ### Health Checks
 ```bash
 # API Health
-curl http://localhost:3000/health
+curl http://localhost:3000/api/health
 
 # Client Health  
 curl http://localhost:3001

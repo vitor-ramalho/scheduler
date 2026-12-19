@@ -55,3 +55,6 @@ temp/
 # Sensitive data
 secrets/
 credentials/
+backups/*.gz
+backups/*.log
+nginx/scheduler.rendered.conf

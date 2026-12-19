@@ -28,7 +28,7 @@ api.interceptors.response.use(
       try {
         const { refreshToken } = useUserStore.getState();
         const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api'}/auth/refresh`,
+          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/auth/refresh`,
           null, // No payload
           {
             headers: {
