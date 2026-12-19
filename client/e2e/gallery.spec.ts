@@ -53,6 +53,26 @@ test.describe("@gallery", () => {
     await shot(page, info.project.name, "appointment-dialog-open");
   });
 
+  test.describe("clients", () => {
+    test("clients-search-no-results", async ({ page }, info) => {
+      await page.goto("/dashboard/clients?q=zzzz");
+      await page.getByText("Nenhum cliente encontrado").waitFor();
+      await shot(page, info.project.name, "clients-search-no-results");
+    });
+    test("clients-dialog-new", async ({ page }, info) => {
+      await page.goto("/dashboard/clients");
+      await page.getByRole("button", { name: "Novo cliente" }).click();
+      await page.getByRole("dialog").waitFor();
+      await shot(page, info.project.name, "clients-dialog-new");
+    });
+    test("clients-confirm-delete", async ({ page }, info) => {
+      await page.goto("/dashboard/clients");
+      await page.getByRole("button", { name: "Excluir Ana Souza" }).click();
+      await page.getByRole("alertdialog").waitFor();
+      await shot(page, info.project.name, "clients-confirm-delete");
+    });
+  });
+
   test.describe("palette", () => {
     const open = async (page: Page) => {
       await page.goto("/dashboard");

@@ -318,55 +318,75 @@
     "additionalInfo": "Our support team will respond within 24 hours"
   },
   "ClientsPage": {
-    "title": "Manage Clients",
+    "title": "Clients",
+    "subtitle": {
+      "none": "No clients yet",
+      "count": "{count, plural, one {# client registered} other {# clients registered}}"
+    },
+    "search": {
+      "label": "Search clients",
+      "placeholder": "Name, phone or CPF",
+      "clear": "Clear search",
+      "results": "{count, plural, one {# result} other {# results}} for “{q}”",
+      "noResultsTitle": "No clients found for “{q}”",
+      "noResultsHint": "Check the spelling or search by phone."
+    },
     "modal": {
-      "addClient": "Add Client",
-      "editClient": "Edit Client"
+      "addClient": "New client",
+      "editClient": "Edit client"
     },
     "form": {
-      "name": "Name",
+      "name": "Full name",
       "email": "Email",
       "phone": "Phone",
-      "identifier": "CPF/Tax ID",
-      "identifierHelper": "Optional CPF/Tax ID (numbers only, 11 digits)",
-      "error": "Please fill all fields",
-      "description": "All fields are required",
+      "identifier": "CPF",
+      "identifierHelper": "Optional. Digits only, 11 digits.",
       "placeholders": {
         "identifier": "12345678901"
-      }
+      },
+      "required": "Required field"
     },
     "table": {
       "name": "Name",
-      "email": "Email",
       "phone": "Phone",
+      "identifier": "CPF",
       "actions": "Actions"
     },
     "buttons": {
-      "edit": "Edit",
-      "remove": "Remove",
-      "delete": "Delete",
-      "addClient": "Add Client",
+      "addClient": "New client",
+      "register": "Add client",
       "cancel": "Cancel",
-      "save": "Save",
-      "saving": "Saving..."
+      "save": "Save client",
+      "saving": "Saving…",
+      "delete": "Delete client",
+      "schedule": "Schedule for {name}",
+      "edit": "Edit {name}",
+      "remove": "Delete {name}"
     },
-    "clients": {
-      "noClientsFound": "No clients found"
+    "empty": {
+      "title": "No clients yet",
+      "description": "Clients are also created when you book an appointment. You can add one now."
+    },
+    "loadError": {
+      "title": "Could not load clients"
+    },
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
     },
     "notifications": {
-      "clientDeleted": "Client deleted successfully",
-      "clientCreated": "Client created successfully",
-      "clientUpdated": "Client updated successfully"
+      "clientDeleted": "Client deleted",
+      "clientCreated": "Client added",
+      "clientUpdated": "Client updated"
     },
     "errors": {
-      "deleteFailed": "Failed to delete client",
-      "saveFailed": "Failed to save client",
-      "unexpectedError": "Unexpected error",
-      "allFieldsRequired": "All required fields must be filled"
+      "deleteFailed": "Could not delete the client",
+      "saveFailed": "Could not save the client"
     },
     "dialog": {
-      "confirmDelete": "Confirm Deletion",
-      "deleteWarning": "Are you sure you want to delete this client? This action cannot be undone."
+      "confirmDelete": "Delete {name}?",
+      "deleteWarning": "This action cannot be undone."
     }
   },
   "Common": {

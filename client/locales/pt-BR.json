@@ -341,55 +341,75 @@
     "cancelAppointment": "Desmarcar"
   },
   "ClientsPage": {
-    "title": "Gerenciar Clientes",
+    "title": "Clientes",
+    "subtitle": {
+      "none": "Nenhum cliente ainda",
+      "count": "{count, plural, one {# cliente cadastrado} other {# clientes cadastrados}}"
+    },
+    "search": {
+      "label": "Buscar clientes",
+      "placeholder": "Nome, telefone ou CPF",
+      "clear": "Limpar busca",
+      "results": "{count, plural, one {# resultado} other {# resultados}} para “{q}”",
+      "noResultsTitle": "Nenhum cliente encontrado para “{q}”",
+      "noResultsHint": "Confira a grafia ou busque pelo telefone."
+    },
     "modal": {
-      "addClient": "Adicionar Cliente",
-      "editClient": "Editar Cliente"
+      "addClient": "Novo cliente",
+      "editClient": "Editar cliente"
     },
     "form": {
-      "name": "Nome",
+      "name": "Nome completo",
       "email": "E-mail",
       "phone": "Telefone",
       "identifier": "CPF",
-      "identifierHelper": "CPF opcional (apenas números, 11 dígitos)",
-      "error": "Preencha todos os campos",
-      "description": "Todos os campos são obrigatórios",
+      "identifierHelper": "Opcional. Apenas números, 11 dígitos.",
       "placeholders": {
         "identifier": "12345678901"
-      }
+      },
+      "required": "Campo obrigatório"
     },
     "table": {
       "name": "Nome",
-      "email": "E-mail",
       "phone": "Telefone",
+      "identifier": "CPF",
       "actions": "Ações"
     },
     "buttons": {
-      "edit": "Editar",
-      "remove": "Remover",
-      "delete": "Excluir",
-      "addClient": "Adicionar Cliente",
+      "addClient": "Novo cliente",
+      "register": "Cadastrar cliente",
       "cancel": "Cancelar",
-      "save": "Salvar",
-      "saving": "Salvando..."
+      "save": "Salvar cliente",
+      "saving": "Salvando…",
+      "delete": "Excluir cliente",
+      "schedule": "Agendar para {name}",
+      "edit": "Editar {name}",
+      "remove": "Excluir {name}"
     },
-    "clients": {
-      "noClientsFound": "Nenhum cliente encontrado"
+    "empty": {
+      "title": "Nenhum cliente cadastrado",
+      "description": "Clientes também são criados ao marcar um agendamento. Você pode cadastrar um agora."
+    },
+    "loadError": {
+      "title": "Não foi possível carregar os clientes"
+    },
+    "pagination": {
+      "showing": "Mostrando {from}–{to} de {total}",
+      "prev": "Anterior",
+      "next": "Próxima"
     },
     "notifications": {
-      "clientDeleted": "Cliente excluído com sucesso",
-      "clientCreated": "Cliente criado com sucesso",
-      "clientUpdated": "Cliente atualizado com sucesso"
+      "clientDeleted": "Cliente excluído",
+      "clientCreated": "Cliente cadastrado",
+      "clientUpdated": "Cliente atualizado"
     },
     "errors": {
-      "deleteFailed": "Erro ao excluir cliente",
-      "saveFailed": "Erro ao salvar cliente",
-      "unexpectedError": "Erro inesperado",
-      "allFieldsRequired": "Todos os campos obrigatórios devem ser preenchidos"
+      "deleteFailed": "Não foi possível excluir o cliente",
+      "saveFailed": "Não foi possível salvar o cliente"
     },
     "dialog": {
-      "confirmDelete": "Confirmar Exclusão",
-      "deleteWarning": "Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita."
+      "confirmDelete": "Excluir {name}?",
+      "deleteWarning": "Esta ação não pode ser desfeita."
     }
   },
   "OrganizationDisabled": {

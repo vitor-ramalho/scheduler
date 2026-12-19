@@ -173,7 +173,9 @@ test.describe("PRD#5 command palette", () => {
       await page.keyboard.type("xyzw");
       await expect(page.getByText("Nada encontrado para “xyzw”")).toBeVisible();
       await page.getByRole("button", { name: "Cadastrar “xyzw” como cliente" }).click();
-      await expect(page).toHaveURL(/\/dashboard\/clients\?new=xyzw/);
+      // the clients page consumes ?new (T8): it opens the dialog prefilled and drops the param
+      await expect(page).toHaveURL(/\/dashboard\/clients$/);
+      await expect(page.getByRole("dialog").getByLabel("Nome completo")).toHaveValue("xyzw");
     });
   });
 });

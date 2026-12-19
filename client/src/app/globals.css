@@ -31,3 +31,8 @@ body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
 }
+
+/* Tailwind v4 borders default to currentColor; keep unstyled borders on the light token */
+@layer base {
+  *, ::before, ::after { border-color: var(--color-border); }
+}

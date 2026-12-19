@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { fetchClients, type Client } from "@/services/clientService";
 import { useProfessionalStore } from "@/store/professionalStore";
 import { useUiStore } from "@/store/uiStore";
+import { clientMatches, initialsOf, norm } from "@/utils/search";
 
 type Group = "clients" | "professionals" | "pages" | "actions";
 interface Item {
@@ -25,10 +26,6 @@ interface Item {
 }
 
 const MAX_PER_GROUP = 6;
-const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const digits = (s: string) => s.replace(/\D/g, "");
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default function CommandPalette() {
   const t = useTranslations("Palette");
@@ -86,7 +83,6 @@ export default function CommandPalette() {
 
   const items = useMemo<Item[]>(() => {
     const q = norm(query.trim());
-    const qd = digits(query);
     const has = q.length > 0;
     const pages: Item[] = ([
       ["dashboard", "/dashboard", LayoutDashboard],
@@ -103,10 +99,7 @@ export default function CommandPalette() {
     ];
     const match = (list: Item[]) => (has ? list.filter((i) => norm(i.label).includes(q)) : list);
     const cl: Item[] = !has ? [] : (clients ?? [])
-      .filter((c) =>
-        norm(c.name).includes(q) ||
-        (qd !== "" && (digits(c.phone ?? "").includes(qd) || digits(c.identifier ?? "").includes(qd))) ||
-        norm(c.identifier ?? "").includes(q))
+      .filter((c) => clientMatches(c, query))
       .map((c) => ({
         id: `client-${c.id}`, group: "clients" as const, label: c.name,
         sub: `${t("kind.client")} · ${c.phone}`, initials: initialsOf(c.name),
