@@ -25,6 +25,8 @@ services:
       context: ./api
       dockerfile: Dockerfile
       target: production
+    # CI (.github/workflows/ci-cd.yml) builds and pushes this image; "up -d --build" on the VPS still works as a fallback.
+    image: ghcr.io/vitor-ramalho/scheduler-api:${IMAGE_TAG:-latest}
     container_name: scheduler-api-prod
     restart: unless-stopped
     ports:
@@ -80,6 +82,7 @@ services:
       args:
         # NEXT_PUBLIC_* is inlined at build time; a runtime env var is ignored.
         NEXT_PUBLIC_API_URL: ${API_URL}
+    image: ghcr.io/vitor-ramalho/scheduler-client:${IMAGE_TAG:-latest}
     container_name: scheduler-client-prod
     restart: unless-stopped
     ports:

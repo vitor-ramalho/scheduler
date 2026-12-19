@@ -1,0 +1,114 @@
+# CI on every PR and push; on push to main it also deploys to the VPS.
+# Images are built here, so the 1-vCPU VPS (shared with stock-control) only pulls and restarts.
+# Secret required: VPS_SSH_KEY (private key whose public half is in deploy@VPS ~/.ssh/authorized_keys).
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  VPS: deploy@189.12.85.39
+  VPS_HOST_KEY: 189.12.85.39 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEPFLsBiFhojIuQBiH31nkgQv9dw7aT6gVGeQR9JBNEq
+  IMAGE_PREFIX: ghcr.io/vitor-ramalho/scheduler
+  # must match API_URL in the VPS .env (NEXT_PUBLIC_* is baked into the client at build time)
+  NEXT_PUBLIC_API_URL: https://api.agendador.softv.cloud
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            client/package-lock.json
+      - name: API tests + build
+        working-directory: api
+        run: npm ci && npm test && npm run build
+      - name: Client build
+        working-directory: client
+        run: npm ci && npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # one deploy at a time; a newer push waits instead of cancelling a half-done deploy
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: api
+          target: production
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-api:${{ github.sha }},${{ env.IMAGE_PREFIX }}-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Build and push client image
+        uses: docker/build-push-action@v6
+        with:
+          context: client
+          target: production
+          push: true
+          build-args: NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
+          tags: ${{ env.IMAGE_PREFIX }}-client:${{ github.sha }},${{ env.IMAGE_PREFIX }}-client:latest
+          cache-from: type=gha,scope=client
+          cache-to: type=gha,mode=max,scope=client
+
+      - name: SSH setup
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+
+      # job token (expires with the job) lets the VPS pull the private images; logged out at the end
+      - name: Registry login on VPS
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$VPS" docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      # migrations run inside the api at boot (api/src/main.ts)
+      - name: Deploy (backup, pull, restart)
+        run: |
+          ssh "$VPS" "IMAGE_TAG=${{ github.sha }} flock /tmp/vps-deploy.lock bash -s" <<'EOF'
+          set -euo pipefail
+          cd /opt/scheduler
+          git pull -q --ff-only origin main
+          ./scripts/backup.sh
+          dc() { docker compose -f docker-compose.prod.yml "$@"; }
+          dc pull -q api client
+          dc up -d --no-build
+          for i in $(seq 1 40); do
+            curl -fs -o /dev/null http://127.0.0.1:3000/api/health && curl -fs -o /dev/null http://127.0.0.1:3001 && break
+            [ "$i" = 40 ] && { dc logs --tail=50 api client; exit 1; }
+            sleep 3
+          done
+          docker image prune -af --filter until=168h >/dev/null
+          EOF
+
+      - name: Smoke test
+        run: curl -fsS -o /dev/null https://api.agendador.softv.cloud/api/health && curl -fsS -o /dev/null https://agendador.softv.cloud
+
+      - name: Registry logout on VPS
+        if: always()
+        run: ssh "$VPS" docker logout ghcr.io || true

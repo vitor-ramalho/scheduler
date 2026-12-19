@@ -119,6 +119,14 @@ Para o stock-control, use `deploy/restore.sh`.
 
 ## 7. Atualizar
 
+Automático: merge na `main` (scheduler) ou na `master` (stock-control) dispara `.github/workflows/ci-cd.yml`.
+O GitHub Actions roda os testes, builda as imagens (e o `out/` do stock-control), publica no GHCR e a VPS só
+faz `pull` + `up -d` (os dois deploys se serializam com `flock /tmp/vps-deploy.lock`). Precisa do secret
+`VPS_SSH_KEY` em cada repo (chave cuja parte pública está em `~deploy/.ssh/authorized_keys`).
+Rollback: re-rode o workflow de um commit antigo (as imagens têm tag por SHA).
+
+Manual (fallback, builda na VPS):
+
 - Scheduler: `cd /opt/scheduler && ./scripts/deploy.sh`.
 - Stock control: gere o `out/` de novo se o front mudou, depois rode
   `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build`.

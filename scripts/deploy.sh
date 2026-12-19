@@ -5,7 +5,7 @@
 # ===========================================
 # This script deploys the Scheduler application
 # Usage: ./deploy.sh [environment]
-# Example: ./deploy.sh production
+# Example: ./deploy.sh prod  (manual fallback; CI deploys via .github/workflows/ci-cd.yml)
 
 set -e  # Exit on error
 
@@ -40,7 +40,7 @@ if [ "$EUID" -eq 0 ]; then
 fi
 
 # Default environment
-ENVIRONMENT=${1:-production}
+ENVIRONMENT=${1:-prod}
 COMPOSE_FILE="docker-compose.${ENVIRONMENT}.yml"
 
 log_info "Starting deployment for environment: ${ENVIRONMENT}"
