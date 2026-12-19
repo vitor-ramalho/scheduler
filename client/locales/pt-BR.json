@@ -255,50 +255,52 @@
     }
   },
   "ProfessionalsPage": {
-    "title": "Gerenciar Profissionais",
-    "table": {
-      "name": "Nome",
-      "email": "E-mail",
-      "phone": "Telefone",
-      "actions": "Ações",
-      "noEmail": "Sem E-mail",
-      "noPhone": "Sem Telefone"
-    },
+    "title": "Profissionais",
+    "subtitle": "{count, plural, one {# profissional ativo} other {# profissionais ativos}}",
+    "agendaColor": "Cor na agenda",
     "buttons": {
-      "addProfessional": "Adicionar Profissional",
-      "edit": "Editar",
-      "remove": "Remover",
+      "new": "Novo profissional",
+      "register": "Cadastrar profissional",
+      "edit": "Editar {name}",
+      "remove": "Excluir {name}",
+      "delete": "Excluir profissional",
       "cancel": "Cancelar",
-      "save": "Salvar",
-      "loading": "Salvando..."
+      "save": "Salvar profissional",
+      "saving": "Salvando…",
+      "viewAgenda": "Ver agenda",
+      "viewAgendaOf": "Ver agenda de {name}"
+    },
+    "form": {
+      "name": "Nome completo",
+      "email": "E-mail (opcional)",
+      "phone": "Telefone (opcional)"
     },
     "modal": {
-      "createTitle": "Criar Profissional",
-      "editTitle": "Editar Profissional"
+      "createTitle": "Novo profissional",
+      "editTitle": "Editar profissional"
     },
-    "placeholders": {
-      "name": "Digite o nome",
-      "email": "Digite o e-mail",
-      "phone": "Digite o telefone"
+    "empty": {
+      "title": "Nenhum profissional cadastrado",
+      "description": "Cadastre quem atende para liberar a agenda. Cada profissional ganha uma cor na Agenda."
+    },
+    "loadError": {
+      "title": "Não foi possível carregar os profissionais"
+    },
+    "dialog": {
+      "confirmDelete": "Excluir {name}?",
+      "deleteWarning": "Esta ação não pode ser desfeita."
     },
     "errors": {
-      "name": "O nome é obrigatório.",
-      "email": "Endereço de e-mail inválido.",
-      "phone": "Número de telefone inválido."
+      "name": "Campo obrigatório",
+      "email": "E-mail inválido",
+      "phone": "Telefone inválido"
     },
     "toasts": {
-      "success": {
-        "title": "Sucesso",
-        "create": "Profissional criado com sucesso.",
-        "update": "Profissional atualizado com sucesso.",
-        "remove": "Profissional removido com sucesso."
-      },
-      "error": {
-        "title": "Erro",
-        "fetch": "Falha ao buscar profissionais.",
-        "save": "Falha ao salvar profissional.",
-        "remove": "Falha ao remover profissional."
-      }
+      "created": "Profissional cadastrado",
+      "updated": "Profissional atualizado",
+      "deleted": "Profissional excluído",
+      "saveFailed": "Não foi possível salvar o profissional",
+      "deleteFailed": "Não foi possível excluir o profissional"
     }
   },
   "Onboarding": {
@@ -419,6 +421,50 @@
     "contactSupport": "Entrar em Contato",
     "logout": "Sair da Conta",
     "additionalInfo": "Nosso suporte responderá em até 24 horas"
+  },
+  "OverviewPage": {
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "kpi": {
+      "label": {
+        "today": "Agendamentos hoje",
+        "total": "Total de agendamentos",
+        "clients": "Clientes",
+        "professionals": "Profissionais"
+      },
+      "hint": {
+        "next": "próximo às {time}",
+        "none": "nenhum hoje",
+        "total": "desde o início",
+        "clients": "cadastrados",
+        "professionals": "ativos",
+        "empty": "nenhum ainda"
+      }
+    },
+    "upcoming": {
+      "title": "Próximos de hoje",
+      "seeAgenda": "Ver agenda",
+      "next": "Próximo",
+      "meta": "{professional} · {minutes} min",
+      "none": "Nenhum atendimento para hoje"
+    },
+    "monthly": {
+      "title": "Atendimentos por mês",
+      "aria": "Atendimentos por mês: {values}",
+      "none": "Sem dados ainda"
+    },
+    "error": {
+      "title": "Não foi possível carregar a visão geral"
+    },
+    "empty": {
+      "title": "Sua agenda está vazia",
+      "description": "Cadastre um profissional e marque o primeiro atendimento. Ele aparece aqui e na Agenda.",
+      "create": "Criar primeiro agendamento",
+      "addProfessional": "Cadastrar profissional"
+    }
   },
   "Common": {
     "retry": "Tentar novamente"

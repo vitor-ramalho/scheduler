@@ -73,6 +73,13 @@ test.describe("@gallery", () => {
     });
   });
 
+  test("professionals-dialog-new", async ({ page }, info) => {
+    await page.goto("/dashboard/professionals");
+    await page.getByRole("button", { name: "Novo profissional" }).click();
+    await page.getByRole("dialog").waitFor();
+    await shot(page, info.project.name, "professionals-dialog-new");
+  });
+
   test.describe("palette", () => {
     const open = async (page: Page) => {
       await page.goto("/dashboard");

@@ -6,10 +6,11 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: { baseURL: "http://localhost:3001" },
   webServer: {
-    command: "npm run dev",
+    // production build: dev mode compiles routes on first hit and made parallel runs time out
+    command: "npm run build && npx next start -p 3001",
     url: "http://localhost:3001",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 300_000,
   },
   projects: [
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },

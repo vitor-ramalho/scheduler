@@ -1,70 +1,39 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui/skeleton";
 
-interface MonthlyStats {
-  month: string;
-  appointments: number;
-}
+interface MonthlyStats { month: string; appointments: number }
 
-interface MonthlyChartProps {
-  data: MonthlyStats[];
-}
-
-export function MonthlyChart({ data }: MonthlyChartProps) {
-  if (data.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-teal-600" />
-            Agendamentos por Mês
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-500 text-center py-8">
-            Dados não disponíveis
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const maxAppointments = Math.max(...data.map(item => item.appointments));
+export function MonthlyChart({ data, loading }: { data: MonthlyStats[]; loading?: boolean }) {
+  const t = useTranslations("OverviewPage.monthly");
+  const months = data.slice(-6);
+  const max = Math.max(1, ...months.map((m) => m.appointments));
+  const label = months.map((m) => `${m.month.toLowerCase()}: ${m.appointments}`).join(", ");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-teal-600" />
-          Agendamentos por Mês
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {data.map((item, index) => (
-            <div key={index} className="flex items-center justify-between">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-sm font-medium text-gray-700 min-w-[80px]">
-                  {item.month}
-                </span>
-                <div className="flex-1 bg-gray-200 rounded-full h-4 relative">
-                  <div
-                    className="bg-teal-600 h-4 rounded-full transition-all duration-300"
-                    style={{
-                      width: `${maxAppointments > 0 ? (item.appointments / maxAppointments) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
+    <section className="rounded-xl border border-border bg-white" aria-labelledby="monthly-title">
+      <div className="px-5 py-4"><h3 id="monthly-title" className="text-base font-semibold text-foreground">{t("title")}</h3></div>
+      <div className="border-t border-border p-5">
+        {loading ? (
+          <Skeleton className="h-[200px] w-full" />
+        ) : months.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted">{t("none")}</p>
+        ) : (
+          <div role="img" aria-label={t("aria", { values: label })} className="flex h-[200px] items-end gap-3">
+            {months.map((m, i) => (
+              <div key={`${m.month}-${i}`} className="flex h-full flex-1 flex-col justify-end gap-1.5 text-center" aria-hidden>
+                <span className="text-[13px] font-semibold tabular-nums text-foreground">{m.appointments}</span>
+                <div
+                  className="rounded-t-md bg-primary"
+                  style={{ height: `${(m.appointments / max) * 80}%`, minHeight: 4, ...(i === months.length - 1 ? { background: "#5EB8AE" } : {}) }}
+                />
+                <span className="text-xs text-muted">{m.month.toLowerCase()}</span>
               </div>
-              <span className="text-sm font-bold text-gray-900 ml-3">
-                {item.appointments}
-              </span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

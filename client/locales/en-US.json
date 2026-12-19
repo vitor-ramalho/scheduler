@@ -247,50 +247,52 @@
     }
   },
   "ProfessionalsPage": {
-    "title": "Manage Professionals",
-    "table": {
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "actions": "Actions",
-      "noEmail": "No Email",
-      "noPhone": "No Phone"
-    },
+    "title": "Professionals",
+    "subtitle": "{count, plural, one {# active professional} other {# active professionals}}",
+    "agendaColor": "Calendar colour",
     "buttons": {
-      "addProfessional": "Add Professional",
-      "edit": "Edit",
-      "remove": "Remove",
+      "new": "New professional",
+      "register": "Add professional",
+      "edit": "Edit {name}",
+      "remove": "Delete {name}",
+      "delete": "Delete professional",
       "cancel": "Cancel",
-      "save": "Save",
-      "loading": "Saving..."
+      "save": "Save professional",
+      "saving": "Saving…",
+      "viewAgenda": "View calendar",
+      "viewAgendaOf": "View calendar of {name}"
+    },
+    "form": {
+      "name": "Full name",
+      "email": "Email (optional)",
+      "phone": "Phone (optional)"
     },
     "modal": {
-      "createTitle": "Create Professional",
-      "editTitle": "Edit Professional"
+      "createTitle": "New professional",
+      "editTitle": "Edit professional"
     },
-    "placeholders": {
-      "name": "Enter name",
-      "email": "Enter email",
-      "phone": "Enter phone"
+    "empty": {
+      "title": "No professionals yet",
+      "description": "Add the people who see clients to unlock the calendar. Each professional gets a colour on the Calendar."
+    },
+    "loadError": {
+      "title": "Could not load professionals"
+    },
+    "dialog": {
+      "confirmDelete": "Delete {name}?",
+      "deleteWarning": "This action cannot be undone."
     },
     "errors": {
-      "name": "Name is required.",
-      "email": "Invalid email address.",
-      "phone": "Invalid phone number."
+      "name": "Required field",
+      "email": "Invalid email",
+      "phone": "Invalid phone"
     },
     "toasts": {
-      "success": {
-        "title": "Success",
-        "create": "Professional created successfully.",
-        "update": "Professional updated successfully.",
-        "remove": "Professional removed successfully."
-      },
-      "error": {
-        "title": "Error",
-        "fetch": "Failed to fetch professionals.",
-        "save": "Failed to save professional.",
-        "remove": "Failed to remove professional."
-      }
+      "created": "Professional added",
+      "updated": "Professional updated",
+      "deleted": "Professional deleted",
+      "saveFailed": "Could not save the professional",
+      "deleteFailed": "Could not delete the professional"
     }
   },
   "Onboarding": {
@@ -387,6 +389,50 @@
     "dialog": {
       "confirmDelete": "Delete {name}?",
       "deleteWarning": "This action cannot be undone."
+    }
+  },
+  "OverviewPage": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "kpi": {
+      "label": {
+        "today": "Appointments today",
+        "total": "Total appointments",
+        "clients": "Clients",
+        "professionals": "Professionals"
+      },
+      "hint": {
+        "next": "next at {time}",
+        "none": "none today",
+        "total": "since the start",
+        "clients": "registered",
+        "professionals": "active",
+        "empty": "none yet"
+      }
+    },
+    "upcoming": {
+      "title": "Up next today",
+      "seeAgenda": "View calendar",
+      "next": "Next",
+      "meta": "{professional} · {minutes} min",
+      "none": "No appointments today"
+    },
+    "monthly": {
+      "title": "Appointments per month",
+      "aria": "Appointments per month: {values}",
+      "none": "No data yet"
+    },
+    "error": {
+      "title": "Could not load the overview"
+    },
+    "empty": {
+      "title": "Your calendar is empty",
+      "description": "Add a professional and book the first appointment. It shows up here and on the Calendar.",
+      "create": "Create first appointment",
+      "addProfessional": "Add professional"
     }
   },
   "Common": {
