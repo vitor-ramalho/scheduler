@@ -7,22 +7,10 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { NotFoundException } from '@nestjs/common';
 import { Organization } from '../organizations/entities/organization.entity';
-import { Plan } from '../plans/entities/plan.entity';
 
 describe('UsersService', () => {
   let service: UsersService;
   let repository: Repository<User>;
-
-  const mockPlan: Plan = {
-    id: 'plan-1',
-    name: 'Basic Plan',
-    description: 'Basic plan description',
-    price: 0,
-    features: [],
-    organizations: [],
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
 
   const mockOrganization: Organization = {
     id: 'org-1',
@@ -31,8 +19,7 @@ describe('UsersService', () => {
     identifier: '123456',
     phone: '+1234567890',
     email: 'test@org.com',
-    plan: mockPlan,
-    isActive: true,
+    enabled: true,
     users: [],
     clients: [],
     professionals: [],
