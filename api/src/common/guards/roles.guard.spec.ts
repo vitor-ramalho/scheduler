@@ -23,7 +23,7 @@ describe('RolesGuard', () => {
         getClass: jest.fn(),
         switchToHttp: jest.fn().mockReturnValue({
           getRequest: jest.fn().mockReturnValue({
-            user: { role: 'user' },
+            user: { orgRole: 'staff' },
           }),
         }),
       } as unknown as ExecutionContext;
@@ -45,7 +45,7 @@ describe('RolesGuard', () => {
         getClass: jest.fn(),
         switchToHttp: jest.fn().mockReturnValue({
           getRequest: jest.fn().mockReturnValue({
-            user: { role: 'admin' },
+            user: { role: 'user', orgRole: 'admin' },
           }),
         }),
       } as unknown as ExecutionContext;
@@ -65,7 +65,7 @@ describe('RolesGuard', () => {
         getClass: jest.fn(),
         switchToHttp: jest.fn().mockReturnValue({
           getRequest: jest.fn().mockReturnValue({
-            user: { role: 'user' },
+            user: { orgRole: 'staff' },
           }),
         }),
       } as unknown as ExecutionContext;

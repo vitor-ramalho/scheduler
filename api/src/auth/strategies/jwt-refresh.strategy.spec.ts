@@ -31,6 +31,12 @@ describe('JwtRefreshStrategy', () => {
   });
 
   describe('validate', () => {
+    it('rejects an access token (no typ=refresh)', () => {
+      expect(() =>
+        jwtRefreshStrategy.validate({ headers: {} } as any, { sub: 'user-id' }),
+      ).toThrow();
+    });
+
     it('should extract refresh token from request and add it to payload', () => {
       const mockRequest = {
         headers: {
@@ -43,6 +49,7 @@ describe('JwtRefreshStrategy', () => {
         email: 'test@example.com',
         role: 'admin',
         organizationId: 'org-id',
+        typ: 'refresh',
       };
 
       const result = jwtRefreshStrategy.validate(mockRequest as any, payload);
@@ -63,6 +70,7 @@ describe('JwtRefreshStrategy', () => {
         email: 'test@example.com',
         role: 'admin',
         organizationId: 'org-id',
+        typ: 'refresh',
       };
 
       const result = jwtRefreshStrategy.validate(mockRequest as any, payload);

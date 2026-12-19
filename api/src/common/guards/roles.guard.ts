@@ -17,6 +17,7 @@ export class RolesGuard implements CanActivate {
     }
 
     const { user } = context.switchToHttp().getRequest();
-    return requiredRoles.includes(user.role);
+    // @Roles guards clinic-scoped routes, so it checks the clinic role (orgRole), not the platform role.
+    return requiredRoles.includes(user?.orgRole);
   }
 }

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { IsString, IsEmail, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class ProfessionalDto {
@@ -17,3 +17,5 @@ export class ProfessionalDto {
   @IsNotEmpty()
   phone: string;
 }
+
+export class UpdateProfessionalDto extends PartialType(ProfessionalDto) {}

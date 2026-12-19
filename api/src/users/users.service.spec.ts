@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcrypt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -108,7 +109,6 @@ describe('UsersService', () => {
         firstName: 'New',
         lastName: 'User',
         password: 'password',
-        role: 'user',
       };
 
       jest.spyOn(repository, 'create').mockReturnValue(mockUser);
@@ -116,10 +116,14 @@ describe('UsersService', () => {
 
       const result = await service.create(createUserDto, 'org-1');
       expect(result).toEqual(mockUser);
-      expect(repository.create).toHaveBeenCalledWith({
-        ...createUserDto,
+      const created = (repository.create as jest.Mock).mock.calls[0][0];
+      expect(created).toMatchObject({
+        email: 'new@example.com',
         organizationId: 'org-1',
       });
+      // the password is stored as a bcrypt hash, never in plaintext
+      expect(created.password).not.toBe('password');
+      expect(await bcrypt.compare('password', created.password)).toBe(true);
       expect(repository.save).toHaveBeenCalledWith(mockUser);
     });
   });

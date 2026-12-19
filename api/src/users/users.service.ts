@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -33,6 +34,7 @@ export class UsersService {
   ) {
     const user = this.usersRepository.create({
       ...createUserDto,
+      password: await bcrypt.hash(createUserDto.password, 10),
       organizationId,
     });
     return this.usersRepository.save(user);
@@ -45,6 +47,9 @@ export class UsersService {
   ) {
     const user = await this.findOne(id, organizationId);
     Object.assign(user, updateUserDto);
+    if (updateUserDto.password) {
+      user.password = await bcrypt.hash(updateUserDto.password, 10);
+    }
     return this.usersRepository.save(user);
   }
 

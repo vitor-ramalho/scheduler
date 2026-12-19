@@ -355,7 +355,7 @@ describe('AuthService', () => {
       const result = await authService.logout(mockUser.id);
 
       expect(usersRepository.update).toHaveBeenCalledWith(mockUser.id, {
-        refreshToken: undefined,
+        refreshToken: null,
       });
       expect(result).toEqual({ success: true });
     });

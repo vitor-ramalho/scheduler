@@ -22,7 +22,7 @@ import {
 import { GetUser } from '../common/decorators/get-user.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
-import { ClientDto } from './dto/client.dto';
+import { ClientDto, UpdateClientDto } from './dto/client.dto';
 
 @ApiTags('clients')
 @ApiBearerAuth()
@@ -81,7 +81,7 @@ export class ClientsController {
   @Patch(':id')
   update(
     @Param('id') id: string,
-    @Body() clientData: Partial<ClientDto>,
+    @Body() clientData: UpdateClientDto,
     @GetUser('organizationId') organizationId: string,
   ) {
     return this.clientsService.update(id, clientData, organizationId);
