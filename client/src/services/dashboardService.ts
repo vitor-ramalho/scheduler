@@ -7,14 +7,6 @@ interface DashboardStats {
   totalAppointments: number;
 }
 
-interface RecentAppointment {
-  id: string;
-  clientName: string;
-  professionalName: string;
-  startDate: string;
-  endDate: string;
-}
-
 interface UpcomingAppointment {
   id: string;
   clientName: string;
@@ -34,11 +26,6 @@ class DashboardService {
     return response.data;
   }
 
-  async getRecentAppointments(): Promise<RecentAppointment[]> {
-    const response = await api.get('/dashboard/recent-appointments');
-    return response.data;
-  }
-
   async getUpcomingAppointments(): Promise<UpcomingAppointment[]> {
     const response = await api.get('/dashboard/upcoming-appointments');
     return response.data;
@@ -51,4 +38,4 @@ class DashboardService {
 }
 
 export const dashboardService = new DashboardService();
-export type { DashboardStats, RecentAppointment, UpcomingAppointment, MonthlyStats };
+export type { DashboardStats, UpcomingAppointment, MonthlyStats };

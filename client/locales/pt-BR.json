@@ -464,6 +464,8 @@
     }
   },
   "Common": {
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "close": "Fechar",
+    "accessDenied": "Acesso negado: apenas administradores"
   }
 }

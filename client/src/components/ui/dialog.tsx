@@ -7,7 +7,10 @@ const DialogTrigger = DialogPrimitive.Trigger;
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, ...props }, ref) => (
+>(({ className, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  // Store-opened dialogs have no Radix Trigger, so restore focus to whatever opened them.
+  const opener = React.useRef<Element | null>(null);
+  return (
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay
       className={cn(
@@ -20,10 +23,21 @@ const DialogContent = React.forwardRef<
         "fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg transition-transform duration-300 data-[state=open]:scale-100 data-[state=closed]:scale-95",
         className
       )}
+      onOpenAutoFocus={(e) => {
+        opener.current = document.activeElement;
+        onOpenAutoFocus?.(e);
+      }}
+      onCloseAutoFocus={(e) => {
+        onCloseAutoFocus?.(e);
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        (opener.current as HTMLElement | null)?.focus?.();
+      }}
       {...props}
     />
   </DialogPrimitive.Portal>
-));
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ children }: { children: React.ReactNode }) => (

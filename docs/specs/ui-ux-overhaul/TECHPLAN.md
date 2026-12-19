@@ -97,3 +97,4 @@ adiciona seus specs.
   First backend task before any of them: make the API jest suite green (10/17 suites fail in module setup today).
 - 2026-12-18 (cont.): T1–T9 + T11 committed (HEAD a4c409b); suíte e2e 171 verde, 2x sem retries, contra build de produção. API jest 98/98. Gap found: no task covered the approved appointment modal → added T12. Order now: T12 → T10.
 - 2026-12-19: T12 done — single-form appointment modal (client search/new client, pro chips, free slots computed client-side, duration, conflict check), EventActionsModal titled. e2e 199 passed / 0 failed --retries=0. Next: T10.
+- 2026-12-19: T10 done — i18n/a11y sweep (dialog focus restore fix, store errors as codes, dead files removed, a11y + hard-coded-text e2e). e2e 208 passed / 0 failed. Phase 1 build complete → awaiting manual smoke vs real backend + Stakeholder sign-off.

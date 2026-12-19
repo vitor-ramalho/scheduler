@@ -62,7 +62,7 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
               collapsed && "justify-center px-0",
               active
                 ? "bg-primary-tint font-semibold text-primary-hover"
-                : "font-medium text-gray-700 hover:bg-ground",
+                : "font-medium text-foreground hover:bg-ground",
             )}
           >
             <Icon className="size-5 shrink-0" aria-hidden />
@@ -94,7 +94,7 @@ export default function Sidebar() {
         aria-label={collapsed ? label : undefined}
         title={collapsed ? label : undefined}
         className={cn(
-          "mt-auto flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 outline-none hover:bg-ground focus-visible:ring-2 focus-visible:ring-primary",
+          "mt-auto flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground outline-none hover:bg-ground focus-visible:ring-2 focus-visible:ring-primary",
           collapsed && "justify-center px-0",
         )}
       >

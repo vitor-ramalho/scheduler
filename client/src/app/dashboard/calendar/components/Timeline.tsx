@@ -121,8 +121,8 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
           })}
 
       {showNow && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-[#B91C1C]" style={{ top: ((nowMin - START_HOUR * 60) / 60) * HOUR_PX - 1 }}>
-          <span className="absolute -left-1 -top-1 size-2.5 rounded-full bg-[#B91C1C]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-danger" style={{ top: ((nowMin - START_HOUR * 60) / 60) * HOUR_PX - 1 }}>
+          <span className="absolute -left-1 -top-1 size-2.5 rounded-full bg-danger" />
         </div>
       )}
     </div>

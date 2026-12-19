@@ -146,7 +146,6 @@ export default function CommandPalette() {
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
           <Search className="size-5 shrink-0 text-muted" aria-hidden />
           <input
-            autoFocus
             role="combobox"
             aria-expanded
             aria-controls="palette-list"

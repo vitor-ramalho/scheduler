@@ -21,8 +21,8 @@ export const usePlanStore = create<PlanState>((set) => ({
     try {
       const response = await api.get("/plans");
       set({ plans: response.data, loading: false });
-    } catch (error: any) {
-      set({ error: error.message, loading: false });
+    } catch {
+      set({ error: "fetchFailed", loading: false }) // code, never raw axios text;
     }
   },
 }));

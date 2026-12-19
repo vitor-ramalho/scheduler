@@ -437,6 +437,8 @@
     }
   },
   "Common": {
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close",
+    "accessDenied": "Access denied: administrators only"
   }
 }
