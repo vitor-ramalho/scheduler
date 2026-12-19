@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository, Between, Not } from 'typeorm';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Professional } from '../professional/entities/professional.entity';
@@ -37,6 +37,7 @@ export class DashboardService {
       totalProfessionals,
       todayAppointments,
       totalAppointments,
+      noShowsThisMonth,
     ] = await Promise.all([
       this.clientRepository.count({
         where: { organization: { id: organizationId } },
@@ -48,10 +49,24 @@ export class DashboardService {
         where: {
           organization: { id: organizationId },
           startDate: Between(startOfDay, endOfDay),
+          status: Not('cancelado'),
         },
       }),
       this.appointmentRepository.count({
-        where: { organization: { id: organizationId } },
+        where: {
+          organization: { id: organizationId },
+          status: Not('cancelado'),
+        },
+      }),
+      this.appointmentRepository.count({
+        where: {
+          organization: { id: organizationId },
+          status: 'faltou',
+          startDate: Between(
+            new Date(today.getFullYear(), today.getMonth(), 1),
+            new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59),
+          ),
+        },
       }),
     ]);
 
@@ -60,6 +75,7 @@ export class DashboardService {
       totalProfessionals,
       todayAppointments,
       totalAppointments,
+      noShowsThisMonth,
     };
   }
 
@@ -95,6 +111,7 @@ export class DashboardService {
     const appointments = await this.appointmentRepository.find({
       where: {
         organization: { id: organizationId },
+        status: Not('cancelado'),
         startDate: Between(new Date(), endOfDay),
       },
       order: { startDate: 'ASC' },
@@ -139,6 +156,7 @@ export class DashboardService {
       const appointmentCount = await this.appointmentRepository.count({
         where: {
           organization: { id: organizationId },
+          status: Not('cancelado'),
           startDate: Between(startOfMonth, endOfMonth),
         },
       });

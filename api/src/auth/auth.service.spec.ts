@@ -29,6 +29,7 @@ describe('AuthService', () => {
     lastName: 'User',
     password: 'hashed-password',
     role: 'admin',
+    orgRole: 'admin',
     isActive: true,
     organizationId: 'org-id',
     refreshToken: 'hashed-refresh-token',
@@ -131,6 +132,7 @@ describe('AuthService', () => {
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
           role: mockUser.role,
+          orgRole: mockUser.orgRole,
           organization: {
             id: mockUser.organization.id,
             name: mockUser.organization.name,
@@ -192,7 +194,16 @@ describe('AuthService', () => {
       jest.spyOn(usersRepository, 'create').mockReturnValue(mockUser);
       jest.spyOn(usersRepository, 'save').mockResolvedValue(mockUser);
 
+      const jwtService = authService['jwtService'];
       const result = await authService.register(registerDto);
+
+      expect(usersRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ orgRole: 'admin', role: 'user' }),
+      );
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ orgRole: mockUser.orgRole }),
+        expect.anything(),
+      );
 
       expect(result).toEqual({
         user: {
@@ -201,6 +212,7 @@ describe('AuthService', () => {
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
           role: mockUser.role,
+          orgRole: mockUser.orgRole,
           organization: {
             id: mockOrganization.id,
             name: mockOrganization.name,
@@ -273,6 +285,7 @@ describe('AuthService', () => {
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
           role: mockUser.role,
+          orgRole: mockUser.orgRole,
           organization: {
             id: mockUser.organization.id,
             name: mockUser.organization.name,

@@ -30,6 +30,9 @@ export class UserDto {
   @ApiProperty({ example: 'admin' })
   role: string;
 
+  @ApiProperty({ example: 'admin', enum: ['admin', 'staff'] })
+  orgRole: string;
+
   @ApiProperty({ type: OrganizationDto, nullable: true })
   organization: OrganizationDto | null;
 }

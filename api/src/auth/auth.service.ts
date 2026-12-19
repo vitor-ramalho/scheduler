@@ -52,6 +52,7 @@ export class AuthService {
       user.email,
       user.role,
       user.organizationId,
+      user.orgRole,
     );
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
@@ -62,6 +63,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        orgRole: user.orgRole,
         organization: user.organization
           ? {
               id: user.organization.id,
@@ -121,6 +123,7 @@ export class AuthService {
       password: hashedPassword,
       isActive: true,
       role: 'user', // Regular users are 'user', not 'admin'
+      orgRole: 'admin', // the registrant owns the clinic
       organizationId: organization.id,
     });
 
@@ -131,6 +134,7 @@ export class AuthService {
       user.email,
       user.role,
       user.organizationId,
+      user.orgRole,
     );
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
@@ -141,6 +145,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        orgRole: user.orgRole,
         organization: {
           id: organization.id,
           name: organization.name,
@@ -179,6 +184,7 @@ export class AuthService {
       user.email,
       user.role,
       user.organizationId,
+      user.orgRole,
     );
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
@@ -189,6 +195,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        orgRole: user.orgRole,
         organization: user.organization
           ? {
               id: user.organization.id,
@@ -219,12 +226,14 @@ export class AuthService {
     email: string,
     role: string,
     organizationId: string | null,
+    orgRole: string = 'staff',
   ) {
     const jwtPayload = {
       sub: userId,
       email,
       role,
       organizationId,
+      orgRole,
     };
 
     const [accessToken, refreshToken] = await Promise.all([

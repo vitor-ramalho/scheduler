@@ -15,6 +15,7 @@ describe('JwtStrategy', () => {
     email: 'test@example.com',
     isActive: true,
     role: 'admin',
+    orgRole: 'staff',
     organizationId: 'org-id',
   };
 
@@ -94,7 +95,7 @@ describe('JwtStrategy', () => {
 
       const result = await jwtStrategy.validate(payload);
 
-      expect(result).toEqual(payload);
+      expect(result).toEqual({ ...payload, orgRole: 'staff' });
     });
   });
 });

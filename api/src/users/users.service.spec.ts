@@ -35,6 +35,7 @@ describe('UsersService', () => {
     lastName: 'User',
     password: 'hashed',
     role: 'user',
+    orgRole: 'staff',
     isActive: true,
     organizationId: 'org-1',
     organization: mockOrganization,
