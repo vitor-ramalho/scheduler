@@ -1,124 +1,76 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { login } from "@/services/authService";
-import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import toast from "react-hot-toast";
-import { Input } from "@/components/ui/input";
-import { translateError } from "@/utils/errorTranslations";
+import { useTranslations } from "next-intl";
+import { useAuth } from "@/hooks/useAuth";
+import { apiErrorCode, isNetworkError, login } from "@/services/authService";
+import { Button } from "@/components/ui/button";
+import { AuthShell, linkClass } from "@/components/public/auth-shell";
+import { Field, Notice, Spinner } from "@/components/public/form-bits";
+
+type Failure = "credentials" | "inactive" | "network" | "generic";
 
 export default function SignIn() {
+  const t = useTranslations("SignIn");
+  const { setLogin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState("");
-  const { setLogin } = useAuth();
-  const t = useTranslations("SignIn");
-  const locale = useLocale();
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [failure, setFailure] = useState<Failure | null>(null);
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    if (!email || !/\S+@\S+\.\S+/.test(email)) newErrors.email = t("errors.email");
-    if (!password) newErrors.password = t("errors.password");
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSignIn = async () => {
-    if (!validateForm()) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const next = {
+      email: /\S+@\S+\.\S+/.test(email) ? undefined : t("errors.email"),
+      password: password ? undefined : t("errors.password"),
+    };
+    setErrors(next);
+    setFailure(null);
+    if (next.email || next.password) return;
 
     setLoading(true);
-    setErrors({});
-    setServerError("");
-    
     try {
       await login(email, password);
-      toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
       setLogin();
-    } catch (error: unknown) {
-      console.error("Login error:", error);
-      
-      // Capturar mensagem específica do backend
-      let errorMessage = t("toasts.error.description");
-      
-      if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response?: { data?: { message?: string } } };
-        if (apiError.response?.data?.message) {
-          const backendMessage = apiError.response.data.message;
-          errorMessage = translateError(backendMessage, locale);
-        }
-      } else if (error instanceof Error) {
-        errorMessage = translateError(error.message, locale);
-      }
-      
-      setServerError(errorMessage);
-      
-      toast.error(`${t("toasts.error.title")}: ${errorMessage}`);
-    } finally {
+    } catch (error) {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      setFailure(
+        isNetworkError(error) ? "network"
+          : status === 403 && apiErrorCode(error) === "ORGANIZATION_INACTIVE" ? "inactive"
+          : status === 401 ? "credentials"
+          : "generic",
+      );
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-8 rounded shadow">
-        <h2 className="text-2xl font-bold mb-6 text-center text-gray-900">
-          {t("title")}
-        </h2>
-        
-        {/* Erro do servidor */}
-        {serverError && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-            {serverError}
-          </div>
-        )}
-        
-        <div className="space-y-4">
-          <div>
-            <Input
-              type="email"
-              placeholder={t("email")}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
-          </div>
-          <div>
-            <Input
-              type="password"
-              placeholder={t("password")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border rounded text-gray-600"
-              disabled={loading}
-              required
-            />
-            {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
-          </div>
-        </div>
-        <button
-          onClick={handleSignIn}
-          className={`w-full mt-4 py-2 rounded ${loading
-              ? "bg-teal-400 cursor-not-allowed"
-              : "bg-teal-600 hover:bg-teal-700 text-white"
-            }`}
-          disabled={loading}
-        >
-          {loading ? t("loading") : t("signInButton")}
-        </button>
-        <p className="text-center mt-4 text-sm text-gray-600">
-          {t("noAccount")}
-          <Link href="/sign-up" className="text-teal-600 hover:underline">
-            {t("signUpLink")}
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthShell
+      brand={t("brand")}
+      footer={<>{t("noAccount")} <Link href="/sign-up" className={linkClass}>{t("signUpLink")}</Link></>}
+    >
+      <h1 className="mb-1 text-[22px] font-bold text-foreground">{t("title")}</h1>
+      <p className="mb-5 text-muted">{t("lead")}</p>
+      {failure && (
+        <Notice kind={failure === "network" ? "network" : failure === "inactive" ? "info" : "error"}>
+          {t(`errors.${failure}`)}
+        </Notice>
+      )}
+      <form onSubmit={handleSubmit} noValidate>
+        <Field
+          id="email" type="email" autoComplete="email" label={t("email")} placeholder={t("emailPlaceholder")}
+          value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} error={errors.email}
+        />
+        <Field
+          id="password" type="password" autoComplete="current-password" label={t("password")} placeholder={t("passwordPlaceholder")}
+          value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} error={errors.password}
+        />
+        <Button type="submit" className="h-11 w-full" disabled={loading}>
+          {loading ? <><Spinner />{t("loading")}</> : t("submit")}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

@@ -10,3 +10,10 @@ Ordem: P1 em paralelo com F1 (agendamento-completo); F3 depois de F1 (um escrito
 
 ## Resume point
 - 2026-12-19: gate aprovado; P1 disparado.
+- 2026-12-19: F3 built in `client/` (landing, Entrar, Criar conta + tela "Cadastro recebido", organização
+  desativada, backoffice). Removidos: Stripe (deps), CheckoutPage, OnboardingPage, planStore, CompanyForm,
+  onboardingService, utils de moeda/CNPJ/erros, Navbar/Hero/Footer antigos. Contato de suporte numa constante
+  (`client/src/config/support.ts`, vazia = contato escondido). Desvios do contrato: tela "Cadastro recebido"
+  (não estava no contrato), coluna "Cadastro" (data) e botão "Liberar acesso" no backoffice, aviso de
+  "clínica não liberada" no Entrar, copy da org. desativada sem contato enquanto o e-mail não existe.
+  Pendente: gate visual do Stakeholder nas capturas `e2e/gallery/<projeto>/public-*.png`.

@@ -1,40 +1,4 @@
 {
-  "HomePage": {
-    "title": "Otimize Sua Agenda Médica",
-    "description": "Nosso sistema de gerenciamento de consultas ajuda os profissionais de saúde a oferecer um melhor atendimento ao paciente com menos carga administrativa.",
-    "features": {
-      "smartScheduling": {
-        "title": "Agendamento Inteligente",
-        "description": "Calendário inteligente com visualizações diárias e semanais"
-      },
-      "patientRecords": {
-        "title": "Registros de Pacientes",
-        "description": "Banco de dados abrangente de pacientes ao seu alcance"
-      },
-      "consultationTypes": {
-        "title": "Tipos de Consulta",
-        "description": "Personalize os tipos e durações das consultas"
-      },
-      "automatedReminders": {
-        "title": "Lembretes Automatizados",
-        "description": "Reduza ausências com notificações automáticas"
-      }
-    },
-    "stats": {
-      "reductionNoShows": "Redução de Faltas",
-      "medicalProfessionals": "Profissionais de Saúde",
-      "hoursSaved": "Horas Economizadas Semanalmente"
-    },
-    "pricing": {
-      "title": "Preços Simples e Transparentes",
-      "description": "Escolha o plano perfeito para o tamanho da sua agenda. Sem taxas ocultas."
-    },
-    "cta": {
-      "title": "Pronto para Transformar Sua Agenda?",
-      "description": "Junte-se a milhares de profissionais de saúde que confiam em nossa plataforma para gerenciar suas consultas de pacientes.",
-      "button": "Acessar Painel"
-    }
-  },
   "Shell": {
     "brand": "Agendador",
     "nav": {
@@ -76,92 +40,70 @@
     "hint": "Busque por nome, telefone ou CPF.",
     "register": "Cadastrar “{q}” como cliente"
   },
-  "Navbar": {
-    "dashboard": "Dashboard",
-    "calendar": "Calendário",
-    "clients": "Clientes",
-    "professionals": "Profissionais",
-    "brand": "Agendador",
-    "links": {
-      "features": "Funcionalidades",
-      "pricing": "Preços",
-      "support": "Suporte",
-      "signIn": "Entrar",
-      "signUp": "Cadastrar-se",
-      "dashboard": "Painel"
-    }
-  },
-  "Hero": {
-    "title": "Otimize o Atendimento ao Paciente com Nosso Sistema de Agendamento",
-    "description": "Simplifique o gerenciamento de consultas para sua agenda médica. Junte-se a profissionais de saúde que transformaram seu fluxo de agendamento de pacientes.",
-    "cta": {
-      "dashboard": "Acessar Painel",
-      "pricing": "Ver Preços"
-    },
-    "features": {
-      "smartScheduling": "Agendamento inteligente",
-      "patientManagement": "Gerenciamento de pacientes",
-      "automatedReminders": "Lembretes automatizados",
-      "onlineBooking": "Agendamento online 24/7"
-    }
-  },
   "SignIn": {
-    "title": "Entrar na Sua Conta",
+    "brand": "Agendador",
+    "title": "Entrar na sua conta",
+    "lead": "Use o e-mail e a senha do seu cadastro.",
     "email": "E-mail",
+    "emailPlaceholder": "voce@clinica.com.br",
     "password": "Senha",
-    "signInButton": "Entrar",
-    "loading": "Entrando...",
+    "passwordPlaceholder": "Sua senha",
+    "submit": "Entrar",
+    "loading": "Entrando…",
     "noAccount": "Não tem uma conta?",
-    "signUpLink": "Cadastre-se",
+    "signUpLink": "Criar conta",
     "errors": {
-      "email": "Email válido é obrigatório",
-      "password": "Senha é obrigatória"
-    },
-    "toasts": {
-      "success": {
-        "title": "Login realizado com sucesso!",
-        "description": "Bem-vindo de volta"
-      },
-      "error": {
-        "title": "Erro no login",
-        "description": "Email ou senha incorretos"
-      }
+      "email": "Informe um e-mail válido.",
+      "password": "Informe sua senha.",
+      "credentials": "E-mail ou senha incorretos.",
+      "inactive": "O acesso da sua clínica ainda não foi liberado. Assim que for liberado, você poderá entrar.",
+      "network": "Não foi possível conectar. Verifique sua conexão e tente novamente.",
+      "generic": "Não foi possível entrar agora. Tente novamente."
     }
   },
   "SignUp": {
-    "title": "Crie Sua Conta",
-    "organizationName": "Nome da Empresa",
-    "organizationIdentifier": "CNPJ/CPF da Organização",
-    "organizationPhone": "Telefone da Organização",
-    "organizationEmail": "Email da Organização",
+    "brand": "Agendador",
+    "title": "Crie sua conta",
+    "lead": "Primeiro os seus dados, depois os da clínica.",
+    "groups": {
+      "user": "Seus dados",
+      "organization": "Sua clínica"
+    },
+    "firstName": "Nome",
+    "firstNamePlaceholder": "Nome",
+    "lastName": "Sobrenome",
+    "lastNamePlaceholder": "Sobrenome",
     "email": "E-mail",
+    "emailPlaceholder": "voce@clinica.com.br",
     "password": "Senha",
-    "confirmPassword": "Confirme a Senha",
-    "signUpButton": "Cadastrar-se",
+    "passwordPlaceholder": "Mínimo de 8 caracteres",
+    "passwordHint": "Mínimo de 8 caracteres.",
+    "organizationName": "Nome da clínica",
+    "organizationNamePlaceholder": "Nome da clínica",
+    "organizationIdentifier": "CNPJ ou CPF",
+    "organizationIdentifierPlaceholder": "Somente números",
+    "organizationPhone": "Telefone da clínica",
+    "organizationPhonePlaceholder": "(11) 91234-5678",
+    "organizationEmail": "E-mail da clínica",
+    "organizationEmailPlaceholder": "contato@clinica.com.br",
+    "submit": "Criar conta",
+    "loading": "Criando conta…",
     "alreadyHaveAccount": "Já tem uma conta?",
     "signInLink": "Entrar",
-    "firstName": "Nome",
-    "lastName": "Sobrenome",
-    "loading": "Cadastrando...",
     "errors": {
-      "firstName": "Nome é obrigatório",
-      "lastName": "Sobrenome é obrigatório",
-      "email": "Email válido é obrigatório",
-      "password": "Senha deve ter no mínimo 8 caracteres",
-      "organizationName": "Nome da organização é obrigatório",
-      "organizationIdentifier": "CNPJ/CPF é obrigatório",
-      "organizationPhone": "Telefone é obrigatório",
-      "organizationEmail": "Email da organização é obrigatório"
-    },
-    "toasts": {
-      "success": {
-        "title": "Conta criada com sucesso!",
-        "description": "Bem-vindo ao sistema"
-      },
-      "error": {
-        "title": "Erro ao criar conta",
-        "description": "Tente novamente"
-      }
+      "firstName": "Informe seu nome.",
+      "lastName": "Informe seu sobrenome.",
+      "email": "Informe um e-mail válido.",
+      "password": "A senha deve ter no mínimo 8 caracteres.",
+      "organizationName": "Informe o nome da clínica.",
+      "organizationIdentifier": "Informe o CNPJ ou CPF.",
+      "organizationPhone": "Informe o telefone.",
+      "organizationEmail": "Informe um e-mail válido.",
+      "emailInUse": "Este e-mail já está cadastrado. Entre na sua conta ou use outro e-mail.",
+      "organizationNameInUse": "Já existe uma clínica com este nome. Use outro nome.",
+      "fixField": "Não foi possível criar a conta. Corrija o campo destacado.",
+      "network": "Não foi possível conectar. Verifique sua conexão e tente novamente. Seus dados foram mantidos.",
+      "generic": "Não foi possível criar a conta agora. Tente novamente. Seus dados foram mantidos."
     }
   },
   "CalendarPage": {
@@ -310,38 +252,6 @@
       "deleteFailed": "Não foi possível excluir o profissional"
     }
   },
-  "Onboarding": {
-    "companyIdentifier": "CNPJ",
-    "title": "Cadastre sua empresa",
-    "step1Title": "Informações da Empresa",
-    "companyName": "Nome da Empresa",
-    "phone": "Telefone",
-    "email": "E-mail",
-    "step2Title": "Escolha um Plano",
-    "basicPlan": "Plano Básico",
-    "proPlan": "Plano Pro",
-    "enterprisePlan": "Plano Empresarial",
-    "step3Title": "Finalizar Configuração",
-    "step3Description": "Parabéns! Você está pronto para começar.",
-    "nextButton": "Próximo",
-    "finishButton": "Finalizar"
-  },
-  "Pricing": {
-    "features": {
-      "smartScheduling": "Agendamento inteligente",
-      "clientManagement": "Gerenciamento de clientes",
-      "emailReminders": "Lembretes por e-mail",
-      "hundredClients": " Até 100 clientes",
-      "oneProfessional": "1 profissional"
-    },
-    "plans": {
-      "Basic": "Básico"
-    },
-    "interval": {
-      "monthly": "mensal",
-      "yearly": "anual"
-    }
-  },
   "ClientsPage": {
     "title": "Clientes",
     "subtitle": {
@@ -415,12 +325,12 @@
     }
   },
   "OrganizationDisabled": {
-    "title": "Organização Desabilitada",
-    "description": "Sua organização está temporariamente desabilitada. Entre em contato com o suporte para reativar o acesso.",
-    "status": "Status: Aguardando Aprovação",
-    "contactSupport": "Entrar em Contato",
-    "logout": "Sair da Conta",
-    "additionalInfo": "Nosso suporte responderá em até 24 horas"
+    "title": "Organização desativada",
+    "description": "O acesso da sua organização está temporariamente desativado. Fale com o suporte para reativar.",
+    "descriptionNoContact": "O acesso da sua organização está temporariamente desativado. Assim que for reativado, você poderá voltar a usar o sistema.",
+    "contactSupport": "Falar com o suporte",
+    "supportLine": "Suporte: {email}",
+    "logout": "Sair da conta"
   },
   "OverviewPage": {
     "greeting": {
@@ -507,6 +417,156 @@
       "body": "O horário fica livre para novos agendamentos e o agendamento sai da grade (use “Mostrar cancelados” para vê-lo). O cliente não é avisado.",
       "keep": "Manter",
       "cancelling": "Cancelando…"
+    }
+  },
+  "Meta": {
+    "default": {
+      "title": "Agendador — agenda para clínicas",
+      "description": "Organize os atendimentos de cada profissional, cadastre seus clientes e encontre tudo com uma busca."
+    },
+    "signIn": {
+      "title": "Entrar"
+    },
+    "signUp": {
+      "title": "Criar conta"
+    }
+  },
+  "Landing": {
+    "brand": "Agendador",
+    "nav": {
+      "signIn": "Entrar",
+      "start": "Começar"
+    },
+    "eyebrow": "Agendamento para clínicas",
+    "title": "A agenda da sua clínica, simples de usar.",
+    "subtitle": "Organize os atendimentos de cada profissional, cadastre seus clientes e encontre tudo com uma busca. Sem planilhas e sem papel.",
+    "signUp": "Criar conta",
+    "signIn": "Entrar",
+    "shot": {
+      "bar": "agendador — Agenda",
+      "alt": "Agenda semanal do Agendador com dados de exemplo"
+    },
+    "features": {
+      "title": "O que você faz no Agendador",
+      "lead": "Tudo o que a recepção e os profissionais usam no dia a dia, em um só lugar.",
+      "agenda": {
+        "title": "Agenda semanal e diária",
+        "description": "Veja a semana ou o dia de cada profissional, com os horários ocupados à vista, e marque um atendimento em poucos cliques."
+      },
+      "people": {
+        "title": "Clientes e profissionais",
+        "description": "Cadastre os clientes da clínica e os profissionais que atendem. Cada profissional tem a sua própria agenda."
+      },
+      "search": {
+        "title": "Busca rápida com Ctrl K",
+        "description": "Encontre um cliente ou profissional de qualquer tela, sem navegar por menus."
+      },
+      "email": {
+        "title": "Confirmação por e-mail",
+        "description": "O cliente recebe a confirmação do agendamento por e-mail."
+      }
+    },
+    "steps": {
+      "title": "Como funciona",
+      "lead": "Três passos para sair do papel.",
+      "one": {
+        "title": "Crie sua conta",
+        "description": "Informe seus dados e os da clínica. Leva poucos minutos."
+      },
+      "two": {
+        "title": "Cadastre profissionais e clientes",
+        "description": "Monte a equipe e a lista de clientes que você atende."
+      },
+      "three": {
+        "title": "Comece a agendar",
+        "description": "Marque atendimentos na agenda e acompanhe tudo na visão geral."
+      }
+    },
+    "cta": {
+      "title": "Comece a organizar a sua agenda hoje",
+      "description": "Crie a conta da sua clínica e faça o primeiro agendamento."
+    },
+    "footer": {
+      "support": "Suporte: {email}",
+      "copyright": "© {year} Agendador"
+    },
+    "redirecting": "Redirecionando…"
+  },
+  "SignUpDone": {
+    "title": "Cadastro recebido",
+    "description": "Recebemos o cadastro de {organization}. O acesso será liberado pela nossa equipe. Assim que for liberado, você poderá entrar com o e-mail e a senha que cadastrou.",
+    "signIn": "Ir para Entrar",
+    "home": "Voltar para o início"
+  },
+  "Backoffice": {
+    "brand": "Agendador",
+    "subtitle": "Backoffice",
+    "nav": {
+      "main": "Navegação do backoffice",
+      "organizations": "Organizações"
+    },
+    "title": "Organizações",
+    "openMenu": "Abrir menu",
+    "account": "Menu da conta",
+    "logout": "Sair",
+    "stats": {
+      "total": "Organizações",
+      "enabled": "Habilitadas",
+      "disabled": "Desabilitadas",
+      "users": "Usuários",
+      "appointments": "Agendamentos"
+    },
+    "search": {
+      "label": "Buscar organizações",
+      "placeholder": "Buscar por nome, slug ou e-mail…"
+    },
+    "table": {
+      "organization": "Organização",
+      "contact": "Contato",
+      "users": "Usuários",
+      "clients": "Clientes",
+      "appointments": "Agend.",
+      "createdAt": "Cadastro",
+      "status": "Status",
+      "actions": "Ações"
+    },
+    "counts": {
+      "users": "{count, plural, one {# usuário} other {# usuários}}",
+      "clients": "{count, plural, one {# cliente} other {# clientes}}",
+      "appointments": "{count, plural, one {# agend.} other {# agend.}}"
+    },
+    "createdOn": "Cadastro em {date}",
+    "status": {
+      "enabled": "Habilitada",
+      "disabled": "Desabilitada"
+    },
+    "actions": {
+      "disable": "Desabilitar",
+      "release": "Liberar acesso",
+      "disableAria": "Desabilitar {name}",
+      "releaseAria": "Liberar acesso de {name}"
+    },
+    "empty": {
+      "title": "Ainda não há organizações",
+      "description": "Quando alguém criar uma conta, a organização aparece aqui."
+    },
+    "noResults": {
+      "title": "Nenhuma organização encontrada",
+      "description": "Nada corresponde a “{q}”. Revise a busca."
+    },
+    "error": {
+      "title": "Não foi possível carregar as organizações",
+      "description": "Verifique sua conexão e tente de novo."
+    },
+    "confirm": {
+      "title": "Desabilitar {name}?",
+      "description": "Os usuários desta organização perdem o acesso ao sistema até você habilitar de novo. Os dados são mantidos.",
+      "cancel": "Cancelar",
+      "confirm": "Desabilitar organização"
+    },
+    "toggleError": {
+      "disable": "Não foi possível desabilitar a organização. Tente novamente.",
+      "enable": "Não foi possível liberar o acesso da organização. Tente novamente."
     }
   }
 }

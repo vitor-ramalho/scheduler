@@ -13,7 +13,6 @@ interface User {
     id: string;
     name: string;
     slug: string;
-    plan: string;
     enabled: boolean;
   };
 }

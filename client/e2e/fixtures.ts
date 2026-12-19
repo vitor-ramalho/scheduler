@@ -3,7 +3,7 @@ import { mockApi, NOW, type Scenario } from "./mocks";
 
 const user = {
   id: "u1", email: "marina@clinica.com", firstName: "Marina", lastName: "Alves", role: "user", orgRole: "admin",
-  organization: { id: "o1", name: "Clínica Bem Estar", slug: "bem-estar", plan: "pro", enabled: true },
+  organization: { id: "o1", name: "Clínica Bem Estar", slug: "bem-estar", enabled: true },
 };
 
 type Fixtures = {
