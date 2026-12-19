@@ -3,6 +3,8 @@ import { ClientsController } from './clients.controller';
 import { ClientsService } from './clients.service';
 import { Appointment } from '../appointments/entities/appointment.entity'; // Corrected import path
 import { NotFoundException } from '@nestjs/common';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
 describe('ClientsController', () => {
   let controller: ClientsController;
@@ -23,7 +25,12 @@ describe('ClientsController', () => {
           },
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(OrganizationEnabledGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<ClientsController>(ClientsController);
     service = module.get<ClientsService>(ClientsService);

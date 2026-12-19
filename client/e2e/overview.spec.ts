@@ -1,0 +1,64 @@
+import { test, expect } from "./fixtures";
+
+test("greeting and date follow the frozen clock; single h1", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page.getByText("Bom dia, Marina")).toBeVisible();
+  await expect(page.getByText("Sexta-feira, 18 de dezembro")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+test("KPI values and hints come from the fixtures", async ({ page }) => {
+  await page.goto("/dashboard");
+  const kpi = (label: string) => page.locator("main").getByText(label, { exact: true }).locator("..");
+  await expect(kpi("Agendamentos hoje")).toContainText("5");
+  await expect(kpi("Agendamentos hoje")).toContainText("próximo às 09:00");
+  await expect(kpi("Total de agendamentos")).toContainText("1.284");
+  await expect(kpi("Clientes")).toContainText("214");
+  await expect(kpi("Profissionais")).toContainText("3");
+});
+
+test("next appointment is flagged and the chart is described", async ({ page }) => {
+  await page.goto("/dashboard");
+  const upcoming = page.getByRole("region", { name: "Próximos de hoje" });
+  await expect(upcoming.getByRole("listitem")).toHaveCount(4);
+  await expect(upcoming.getByText("Próximo", { exact: true })).toHaveCount(1);
+  await expect(upcoming.getByRole("listitem").first()).toContainText("Próximo");
+  await expect(upcoming.getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/dashboard/calendar");
+  await expect(page.getByRole("img", { name: /jul: 80.*dez: 165/ })).toBeVisible();
+});
+
+test.describe("empty", () => {
+  test.use({ scenario: "empty" });
+  test("empty state with both CTAs", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByText("Sua agenda está vazia")).toBeVisible();
+    await expect(page.getByText("nenhum ainda")).toHaveCount(4);
+    await page.getByRole("button", { name: "Criar primeiro agendamento" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+  test("register professional link", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "Cadastrar profissional" })).toHaveAttribute("href", "/dashboard/professionals?new=1");
+  });
+});
+
+test.describe("error", () => {
+  test.use({ scenario: "error" });
+  test("one alert, retry re-requests, no raw text", async ({ page, hits }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByRole("alert").filter({ hasText: "Não foi possível carregar a visão geral" })).toBeVisible();
+    await expect(page.getByText(/status code/i)).toHaveCount(0);
+    const before = hits["dashboard/stats"];
+    await page.getByRole("button", { name: "Tentar novamente" }).click();
+    await expect.poll(() => hits["dashboard/stats"]).toBeGreaterThan(before);
+  });
+});
+
+test.describe("loading", () => {
+  test.use({ scenario: "loading" });
+  test("skeletons while pending", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.locator(".animate-pulse").first()).toBeVisible();
+    await expect(page.getByText("Bom dia, Marina")).toBeVisible();
+  });
+});

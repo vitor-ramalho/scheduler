@@ -3,6 +3,7 @@ import { ProfessionalController } from './professional.controller';
 import { ProfessionalService } from './professional.service';
 import { ProfessionalDto } from './dto/professional.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
 describe('ProfessionalController', () => {
   let controller: ProfessionalController;
@@ -34,6 +35,8 @@ describe('ProfessionalController', () => {
       ],
     })
       .overrideGuard(JwtAuthGuard)
+      .useValue(mockJwtGuard)
+      .overrideGuard(OrganizationEnabledGuard)
       .useValue(mockJwtGuard)
       .compile();
 

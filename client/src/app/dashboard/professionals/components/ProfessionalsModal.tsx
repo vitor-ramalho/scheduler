@@ -1,36 +1,90 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { useTranslations } from "next-intl"
-import { Professional } from "./ProfessionalsPage";
-import ProfessionalsForm from "./ProfessionalsForm";
+"use client";
 
-interface ProfessionalsModalProps {
-    isModalOpen: boolean
-    setIsModalOpen: (value: React.SetStateAction<boolean>) => void
-    currentProfessional: Professional
-    setCurrentProfessional: (value: React.SetStateAction<Professional>) => void
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useProfessionalStore } from "@/store/professionalStore";
+import { addProfessional, updateProfessional } from "@/services/professionalService";
+import { formatPhoneInput } from "@/utils/utils";
+import type { Professional } from "./ProfessionalsPage";
+
+interface Props {
+  isModalOpen: boolean;
+  setIsModalOpen: (open: boolean) => void;
+  currentProfessional: Professional;
+  setCurrentProfessional: (value: React.SetStateAction<Professional>) => void;
 }
 
+type FormErrors = Partial<Record<"name" | "email" | "phone", string>>;
 
-const ProfessionalsModal = ({ isModalOpen, setIsModalOpen, currentProfessional, setCurrentProfessional }: ProfessionalsModalProps) => {
-    const t = useTranslations('ProfessionalsPage');
-    return (
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>
-                        {currentProfessional.id
-                            ? t("modal.editTitle")
-                            : t("modal.createTitle")}
-                    </DialogTitle>
-                </DialogHeader>
-                <ProfessionalsForm
-                    currentProfessional={currentProfessional}
-                    setCurrentProfessional={setCurrentProfessional}
-                    setIsModalOpen={setIsModalOpen}
-                />
-            </DialogContent>
-        </Dialog>
-    )
+// Shared by the Profissionais page and the calendar.
+export default function ProfessionalsModal({ isModalOpen, setIsModalOpen, currentProfessional: form, setCurrentProfessional: setForm }: Props) {
+  const t = useTranslations("ProfessionalsPage");
+  const fetchProfessionals = useProfessionalStore((s) => s.fetchProfessionals);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => { if (isModalOpen) setErrors({}); }, [isModalOpen]);
+
+  const handleSave = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const e: FormErrors = {};
+    if (!form.name.trim()) e.name = t("errors.name");
+    if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = t("errors.email");
+    if (form.phone && !/^\+?\d{10,15}$/.test(form.phone)) e.phone = t("errors.phone");
+    setErrors(e);
+    if (Object.keys(e).length) return;
+    setSubmitting(true);
+    try {
+      if (form.id) await updateProfessional(form.id, form);
+      else await addProfessional(form);
+      toast.success(t(form.id ? "toasts.updated" : "toasts.created"));
+      setIsModalOpen(false);
+      fetchProfessionals();
+    } catch (err) {
+      console.error("Error saving professional:", err);
+      toast.error(t("toasts.saveFailed"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const field = (id: "name" | "email" | "phone") => (
+    <div className="space-y-2">
+      <Label htmlFor={`prof-${id}`}>{t(`form.${id}`)}</Label>
+      <Input
+        id={`prof-${id}`}
+        type={id === "email" ? "email" : "text"}
+        maxLength={id === "phone" ? 15 : undefined}
+        value={id === "phone" ? formatPhoneInput(form.phone ?? "") ?? "" : form[id] ?? ""}
+        aria-invalid={!!errors[id]}
+        aria-describedby={errors[id] ? `prof-${id}-err` : undefined}
+        onChange={(e) => setForm((f) => ({ ...f, [id]: id === "phone" ? e.target.value.replace(/\D/g, "") : e.target.value }))}
+      />
+      {errors[id] && <p id={`prof-${id}-err`} className="text-[13px] text-danger">{errors[id]}</p>}
+    </div>
+  );
+
+  return (
+    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{form.id ? t("modal.editTitle") : t("modal.createTitle")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSave} noValidate className="space-y-4">
+          {field("name")}
+          {field("email")}
+          {field("phone")}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? t("buttons.saving") : t("buttons.save")}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
-
-export default ProfessionalsModal

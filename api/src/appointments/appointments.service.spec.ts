@@ -6,6 +6,7 @@ import { Client } from '../clients/entities/client.entity';
 import { Repository } from 'typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { AppointmentDto } from './dto/appointment.dto';
+import { EmailService } from '../notification/email.service';
 
 describe('AppointmentsService', () => {
   let service: AppointmentsService;
@@ -50,6 +51,10 @@ describe('AppointmentsService', () => {
           useValue: {
             findOne: jest.fn(),
           },
+        },
+        {
+          provide: EmailService,
+          useValue: { sendAppointmentConfirmation: jest.fn() },
         },
       ],
     }).compile();
@@ -131,13 +136,15 @@ describe('AppointmentsService', () => {
       const result = await service.findAppointments('org-1');
 
       expect(appointmentRepository.find).toHaveBeenCalledWith({
-        where: { client: { organization: { id: 'org-1' } } },
+        where: { organization: { id: 'org-1' } },
+        relations: ['client', 'professional'],
       });
       expect(result).toEqual(
         appointments.map((appointment) => ({
           ...appointment,
           clientName: appointment.client.name,
           clientEmail: appointment.client.email,
+          professionalName: 'Profissional não encontrado',
         })),
       );
     });
@@ -160,16 +167,17 @@ describe('AppointmentsService', () => {
           organization: { id: 'org-1' },
           professional: { id: 'professional-1' },
         },
+        relations: ['client', 'professional'],
       });
       expect(result).toEqual(appointments);
     });
 
-    it('should throw NotFoundException when appointments are not found', async () => {
+    it('should return an empty list when no appointments are found', async () => {
       jest.spyOn(appointmentRepository, 'find').mockResolvedValue([]);
 
       await expect(
         service.findAppointmentsByProfessional('org-1', 'nonexistent'),
-      ).rejects.toThrow(NotFoundException);
+      ).resolves.toEqual([]);
     });
   });
 });

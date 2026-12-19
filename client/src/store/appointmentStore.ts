@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from '@/services/apiService';
 import { create } from 'zustand';
 
@@ -36,8 +35,8 @@ export const useAppointmentStore = create<AppointmentState>((set) => ({
       const response = await api.get(`/appointments/${professionalId}`);
       const data: Appointment[] = response.data;
       set({ appointments: data, loading: false });
-    } catch (error: any) {
-      set({ error: error.message, loading: false });
+    } catch {
+      set({ error: "fetchFailed", loading: false }) // code, never raw axios text;
     }
   },
   setAppointment: (appointment) =>

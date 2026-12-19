@@ -4,6 +4,7 @@ import { AppointmentsService } from './appointments.service';
 import { AppointmentDto } from './dto/appointment.dto';
 import { NotFoundException } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
 describe('AppointmentsController', () => {
   let controller: AppointmentsController;
@@ -39,6 +40,8 @@ describe('AppointmentsController', () => {
       ],
     })
       .overrideGuard(JwtAuthGuard)
+      .useValue(mockJwtGuard)
+      .overrideGuard(OrganizationEnabledGuard)
       .useValue(mockJwtGuard)
       .compile();
 

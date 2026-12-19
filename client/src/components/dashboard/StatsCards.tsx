@@ -1,63 +1,37 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserCheck, Calendar, CalendarDays } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface StatsCardsProps {
-  stats: {
-    totalClients: number;
-    totalProfessionals: number;
-    todayAppointments: number;
-    totalAppointments: number;
-  };
+  stats: { totalClients: number; totalProfessionals: number; todayAppointments: number; totalAppointments: number } | null;
+  /** HH:MM of the next appointment today, if any. */
+  nextTime?: string;
+  empty?: boolean;
 }
 
-export function StatsCards({ stats }: StatsCardsProps) {
+export function StatsCards({ stats, nextTime, empty }: StatsCardsProps) {
+  const t = useTranslations("OverviewPage.kpi");
   const cards = [
-    {
-      title: "Total de Clientes",
-      value: stats.totalClients,
-      icon: Users,
-      color: "text-blue-600",
-    },
-    {
-      title: "Profissionais",
-      value: stats.totalProfessionals,
-      icon: UserCheck,
-      color: "text-green-600",
-    },
-    {
-      title: "Agendamentos Hoje",
-      value: stats.todayAppointments,
-      icon: Calendar,
-      color: "text-teal-600",
-    },
-    {
-      title: "Total de Agendamentos",
-      value: stats.totalAppointments,
-      icon: CalendarDays,
-      color: "text-purple-600",
-    },
+    { key: "today", value: stats?.todayAppointments, hint: nextTime ? t("hint.next", { time: nextTime }) : t("hint.none") },
+    { key: "total", value: stats?.totalAppointments, hint: t("hint.total") },
+    { key: "clients", value: stats?.totalClients, hint: t("hint.clients") },
+    { key: "professionals", value: stats?.totalProfessionals, hint: t("hint.professionals") },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {cards.map((card, index) => {
-        const Icon = card.icon;
-        return (
-          <Card key={index}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">
-                {card.title}
-              </CardTitle>
-              <Icon className={`h-4 w-4 ${card.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{card.value}</div>
-            </CardContent>
-          </Card>
-        );
-      })}
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+      {cards.map((c) => (
+        <div key={c.key} className="rounded-xl border border-border bg-white p-5">
+          <p className="text-[13px] font-medium text-muted">{t(`label.${c.key}`)}</p>
+          {c.value === undefined ? (
+            <Skeleton className="mt-2 h-8 w-20" />
+          ) : (
+            <p className="mt-1 text-[30px] font-bold leading-tight text-foreground">{c.value.toLocaleString("pt-BR")}</p>
+          )}
+          <p className="mt-1 text-xs text-muted">{c.value === undefined ? "\u00a0" : empty ? t("hint.empty") : c.hint}</p>
+        </div>
+      ))}
     </div>
   );
 }

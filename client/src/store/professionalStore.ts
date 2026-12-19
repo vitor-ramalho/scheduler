@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { create } from "zustand";
@@ -28,8 +27,8 @@ export const useProfessionalStore = create<ProfessionalState>((set) => ({
     try {
       const response = await api.get("/professionals");
       set({ professionals: response.data, loading: false });
-    } catch (error: any) {
-      set({ error: error.message, loading: false });
+    } catch {
+      set({ error: "fetchFailed", loading: false }) // code, never raw axios text;
     }
   },
 }));

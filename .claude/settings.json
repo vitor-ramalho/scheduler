@@ -1,0 +1,5 @@
+{
+  "env": {
+    "SDLC_TEST_CMD": "cd client && npm run lint && npm run build"
+  }
+}

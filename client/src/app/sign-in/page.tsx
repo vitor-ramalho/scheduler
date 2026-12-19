@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { login } from "@/services/authService";
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { toast } from "@/components/ui/use-toast";
+import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
 import { translateError } from "@/utils/errorTranslations";
 
@@ -36,10 +36,7 @@ export default function SignIn() {
     
     try {
       await login(email, password);
-      toast({
-        title: t("toasts.success.title"),
-        description: t("toasts.success.description"),
-      });
+      toast.success(`${t("toasts.success.title")}: ${t("toasts.success.description")}`);
       setLogin();
     } catch (error: unknown) {
       console.error("Login error:", error);
@@ -59,11 +56,7 @@ export default function SignIn() {
       
       setServerError(errorMessage);
       
-      toast({
-        title: t("toasts.error.title"),
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error(`${t("toasts.error.title")}: ${errorMessage}`);
     } finally {
       setLoading(false);
     }

@@ -1,11 +1,10 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { Clock } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui/skeleton";
 
-interface UpcomingAppointment {
+interface Upcoming {
   id: string;
   clientName: string;
   professionalName: string;
@@ -13,70 +12,40 @@ interface UpcomingAppointment {
   endDate: string;
 }
 
-interface UpcomingAppointmentsProps {
-  appointments: UpcomingAppointment[];
-}
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-export function UpcomingAppointments({ appointments }: UpcomingAppointmentsProps) {
-  if (appointments.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-teal-600" />
-            Próximos Agendamentos
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-500 text-center py-8">
-            Nenhum agendamento para hoje
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+export function UpcomingAppointments({ appointments, loading }: { appointments: Upcoming[]; loading?: boolean }) {
+  const t = useTranslations("OverviewPage.upcoming");
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-teal-600" />
-          Próximos Agendamentos
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {appointments.map((appointment) => (
-            <div
-              key={appointment.id}
-              className="flex items-center gap-4 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
-            >
-              <div className="flex-shrink-0">
-                <div className="text-center">
-                  <p className="text-lg font-bold text-teal-600">
-                    {format(new Date(appointment.startDate), "HH:mm", {
-                      locale: ptBR,
-                    })}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {format(new Date(appointment.endDate), "HH:mm", {
-                      locale: ptBR,
-                    })}
-                  </p>
-                </div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="font-medium text-gray-900 truncate">
-                  {appointment.clientName}
-                </h4>
-                <p className="text-sm text-gray-600 truncate">
-                  {appointment.professionalName}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <section className="rounded-xl border border-border bg-white" aria-labelledby="upcoming-title">
+      <div className="flex items-center justify-between px-5 py-4">
+        <h3 id="upcoming-title" className="text-base font-semibold text-foreground">{t("title")}</h3>
+        <Link href="/dashboard/calendar" className="text-[13px] font-medium text-primary-hover hover:underline">{t("seeAgenda")}</Link>
+      </div>
+      <ul className="border-t border-border" aria-busy={loading}>
+        {loading && [0, 1, 2].map((n) => (
+          <li key={n} className="flex items-center gap-3 px-5 py-3" aria-hidden>
+            <Skeleton className="h-9 w-[52px]" />
+            <div className="space-y-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-3 w-24" /></div>
+          </li>
+        ))}
+        {!loading && appointments.length === 0 && <li className="px-5 py-8 text-center text-sm text-muted">{t("none")}</li>}
+        {!loading && appointments.map((a, i) => {
+          const minutes = Math.round((new Date(a.endDate).getTime() - new Date(a.startDate).getTime()) / 60000);
+          return (
+            <li key={a.id} className="flex items-center gap-3 px-5 py-3">
+              <span className={`flex h-9 w-[52px] shrink-0 items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${i === 0 ? "bg-primary text-white" : "bg-primary-tint text-primary-hover"}`}>
+                {hhmm(a.startDate)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-foreground">{a.clientName}</span>
+                <span className="block truncate text-[13px] text-muted">{t("meta", { professional: a.professionalName, minutes })}</span>
+              </span>
+              {i === 0 && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-semibold text-primary-hover">{t("next")}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

@@ -1,273 +1,213 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, ChevronDown } from "lucide-react";
-import CreateAppointmentModal from "@/components/modals/CreateAppointmentModal";
-import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useUiStore } from "@/store/uiStore";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { useProfessionalStore } from "@/store/professionalStore";
+import { colorFor } from "@/utils/professionalColors";
+import { addDays, startOfWeek } from "@/utils/dateUtils";
 import MonthView from "./MonthView";
 import Timeline from "./Timeline";
 import WeekView from "./WeekView";
-import ProfessionalsModal from "../../professionals/components/ProfessionalsModal";
-import { Professional } from "../../professionals/components/ProfessionalsPage";
 
 export interface IEvent {
-  id: string,
-  start: Date,
-  end: Date,
-  clientName: string,
-  color: string
+  id: string;
+  start: Date;
+  end: Date;
+  clientName: string;
 }
 
-const CalendarPage = () => {
+export interface GridProps {
+  currentDate: Date;
+  events: IEvent[];
+  color: ReturnType<typeof colorFor>;
+  loading: boolean;
+  now: Date | null;
+  onBook: (start: string) => void;
+}
+
+type View = "day" | "week" | "month";
+const VIEWS: View[] = ["day", "week", "month"];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function CalendarContent() {
   const t = useTranslations("CalendarPage");
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [view, setView] = useState("month");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProfessional, setSelectedProfessional] = useState<string>();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [currentProfessional, setCurrentProfessional] = useState<Professional>({
-    id: "",
-    name: "",
-    email: "",
-    phone: "",
-  });
-  const [isProfessionalModalOpen, setIsProfessionalModalOpen] = useState(false);
-  const [isProfessionalsLoading, setIsProfessionalsLoading] = useState(true);
+  const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const param = useSearchParams().get("professional");
+  const openNewAppointment = useUiStore((s) => s.openNewAppointment);
+  const { appointments, loading: apptLoading, error: apptError, fetchAppointments } = useAppointmentStore();
+  const { professionals, error: profError, fetchProfessionals } = useProfessionalStore();
 
-  const { appointments, loading, error, fetchAppointments } = useAppointmentStore();
-  const { professionals, fetchProfessionals } = useProfessionalStore();
+  const [view, setView] = useState<View>("week");
+  // on phones the 7-column week scrolls sideways and hides today: start on the day view
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setView("day");
+  }, []);
+  const [currentDate, setCurrentDate] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null); // client-only: keeps SSR markup stable
+  const [profLoaded, setProfLoaded] = useState(false);
+  const [fetchedFor, setFetchedFor] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchInitialData = async () => {
-      setIsProfessionalsLoading(true);
-      await fetchProfessionals();
-      setIsProfessionalsLoading(false);
-    };
-    fetchInitialData();
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const loadProfessionals = useCallback(async () => {
+    setProfLoaded(false);
+    await fetchProfessionals();
+    setProfLoaded(true);
   }, [fetchProfessionals]);
+  useEffect(() => { loadProfessionals(); }, [loadProfessionals]);
 
-  useEffect(() => {
+  // Route state owns the selection: ?professional=<id> (palette, "Ver agenda"), else the first professional.
+  const selectedIndex = Math.max(0, professionals.findIndex((p) => p.id === param));
+  const selected = professionals[selectedIndex];
+  const selectedId = selected?.id;
+  const color = colorFor(selectedIndex);
 
-    if (!isProfessionalsLoading) {
-      if (professionals.length > 0 && !selectedProfessional) {
-        setSelectedProfessional(professionals[0].id);
-      } else if (professionals.length === 0) {
-        setIsProfessionalModalOpen(true);
-      }
-    }
-  }, [professionals, selectedProfessional, isProfessionalsLoading]);
+  const loadAppointments = useCallback(async (id: string) => {
+    await fetchAppointments(id);
+    setFetchedFor(id);
+  }, [fetchAppointments]);
+  useEffect(() => { if (selectedId) loadAppointments(selectedId); }, [selectedId, loadAppointments]);
 
-  useEffect(() => {
-    if (selectedProfessional) {
-      fetchAppointments(selectedProfessional);
-    }
-  }, [selectedProfessional, fetchAppointments]);
+  const events: IEvent[] = useMemo(() => appointments.map((a) => ({
+    id: a.id,
+    start: new Date(a.startDate),
+    end: new Date(a.endDate),
+    clientName: a.client?.name || t("unknownClient"),
+  })), [appointments, t]);
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen((prev) => !prev);
+  const navigate = (dir: number) => setCurrentDate((d) => {
+    if (view === "day") return addDays(d, dir);
+    if (view === "week") return addDays(d, dir * 7);
+    return new Date(d.getFullYear(), d.getMonth() + dir, 1);
+  });
+
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale, o);
+  const title = (() => {
+    if (view === "day") return cap(fmt(currentDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+    if (view === "month") return cap(fmt(currentDate, { month: "long", year: "numeric" }));
+    const a = startOfWeek(currentDate);
+    const b = addDays(a, 6);
+    return a.getMonth() === b.getMonth()
+      ? `${a.getDate()} – ${b.getDate()} ${locale.startsWith("pt") ? "de " : ""}${fmt(b, { month: "long", year: "numeric" })}`
+      : `${fmt(a, { day: "numeric", month: "short" })} – ${fmt(b, { day: "numeric", month: "short", year: "numeric" })}`;
+  })();
+
+  const book = (start: string) => openNewAppointment({ initialStart: start, initialProfessionalId: selectedId });
+  const retry = () => {
+    if (!professionals.length) loadProfessionals();
+    else if (selectedId) loadAppointments(selectedId);
   };
 
-  const selectProfessional = (professionalId: string) => {
-    setSelectedProfessional(professionalId);
-    setIsDropdownOpen(false);
-  };
-
-  const mapAppointmentsToEvents: () => IEvent[] = () => {
-    return appointments.map((appointment) => {
-      const start = new Date(appointment.startDate);
-      const end = new Date(appointment.endDate);
-
-      // Ensure the start and end dates are properly set
-      start.setSeconds(0, 0); // Remove any sub-second precision
-      end.setSeconds(0, 0);
-
-      return {
-        id: appointment.id,
-        start,
-        end,
-        color: "bg-blue-200",
-        clientName: appointment.client?.name || "Unknown Client", // Include client name
-      };
-    });
-  };
-  const events = mapAppointmentsToEvents();
-
-  // Month navigation method
-  const navigate = (direction: number) => {
-    setCurrentDate((prev) => {
-      const newDate = new Date(prev);
-      if (view === "day") {
-        newDate.setDate(prev.getDate() + direction); // Move by one day
-      } else if (view === "week") {
-        newDate.setDate(prev.getDate() + direction * 7); // Move by one week
-      } else {
-        newDate.setMonth(prev.getMonth() + direction); // Move by one month
-      }
-      return newDate;
-    });
-  };
-
-  const renderContent = () => {
-    if (loading) {
-      return <div className="text-center p-4">{t("loading")}</div>;
-    }
-
-    if (error) {
-      return (
-        <div className="text-center p-4 text-red-500">
-          {t("error")}: {error}
-        </div>
-      );
-    }
-
+  if (profLoaded && !profError && professionals.length === 0) {
     return (
-      <>
-        {view === "month" && (
-          <MonthView
-            currentDate={currentDate}
-            events={events}
-            setView={setView}
-            setCurrentDate={setCurrentDate}
-          />
-        )}
-        {view === "day" && (
-          <Timeline currentDate={currentDate} events={events} />
-        )}
-        {view === "week" && (
-          <WeekView currentDate={currentDate} events={events} />
-        )}
-      </>
+      <EmptyState
+        icon={<CalendarDays aria-hidden />}
+        title={t("noProfessionals.title")}
+        description={t("noProfessionals.description")}
+        action={<Button asChild><Link href="/dashboard/professionals?new=1">{t("noProfessionals.action")}</Link></Button>}
+      />
     );
+  }
+
+  const loading = !profLoaded || (!!selectedId && (apptLoading || fetchedFor !== selectedId));
+  const error = !loading && (professionals.length ? apptError : profError);
+  const range = (d: Date) => {
+    if (view === "day") return events.some((e) => e.start.toDateString() === d.toDateString());
+    if (view === "month") return events.some((e) => e.start.getFullYear() === d.getFullYear() && e.start.getMonth() === d.getMonth());
+    const a = startOfWeek(d);
+    return events.some((e) => e.start >= a && e.start < addDays(a, 7));
   };
+  const showEmpty = !loading && !error && !range(currentDate);
+  const gridProps: GridProps = { currentDate, events, color, loading, now, onBook: book };
 
   return (
-    <div className="h-screen flex flex-col bg-white overflow-hidden">
-      {/* Header */}
-      <div className="flex justify-between items-center p-4 border-b">
-        <div className="flex items-center space-x-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="hover:bg-gray-100 p-2 rounded"
-            title={t("navigation.previous")}
-          >
-            <ChevronLeft />
-          </button>
-          <h2 className="text-xl font-bold">
-            {t(
-              "months." +
-              currentDate
-                .toLocaleDateString("en-US", { month: "long" })
-                .toLowerCase()
-            )}{" "}
-            {currentDate.getFullYear()}
-            <span className="text-gray-500 text-lg ml-2">
-              (
-              {t(
-                "weekdays." +
-                currentDate
-                  .toLocaleDateString("en-US", { weekday: "short" })
-                  .toLowerCase()
-              )}
-              , {currentDate.getDate()})
-            </span>
-          </h2>
-          <button
-            onClick={() => navigate(1)}
-            className="hover:bg-gray-100 p-2 rounded"
-            title={t("navigation.next")}
-          >
-            <ChevronRight />
-          </button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+        <Button variant="outline" onClick={() => setCurrentDate(new Date())}>{t("today")}</Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" aria-label={t("previous")} onClick={() => navigate(-1)}><ChevronLeft className="size-5" aria-hidden /></Button>
+          <Button variant="ghost" size="icon" aria-label={t("next")} onClick={() => navigate(1)}><ChevronRight className="size-5" aria-hidden /></Button>
         </div>
-
-        {/* View Selector */}
-        <div className="flex space-x-2">
-          {["day", "week", "month"].map((viewOption) => (
-            <button
-              key={viewOption}
-              className={`
-                px-4 py-2 rounded capitalize 
-                ${view === viewOption
-                  ? "bg-teal-600 text-white"
-                  : "bg-gray-200 text-gray-700"
-                }
-              `}
-              onClick={() => setView(viewOption)}
-            >
-              {t(`views.${viewOption}`)}
-            </button>
-          ))}
+        <h2 className="text-[18px] font-semibold text-foreground" aria-live="polite">{title}</h2>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          {professionals.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" aria-label={t("professionalLabel")} className="gap-2">
+                  <span className="size-2.5 rounded-full" style={{ background: color.dot }} aria-hidden />
+                  <span className="max-w-[180px] truncate">{selected?.name}</span>
+                  <ChevronDown className="size-4 text-muted" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={selectedId} onValueChange={(id) => router.replace(`${pathname}?professional=${id}`)}>
+                  {professionals.map((p, i) => (
+                    <DropdownMenuRadioItem key={p.id} value={p.id}>
+                      <span className="mr-2 size-2.5 rounded-full" style={{ background: colorFor(i).dot }} aria-hidden />
+                      {p.name}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-lg bg-[#E9EEEE] p-0.5">
+            {VIEWS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`h-9 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary ${view === v ? "bg-white text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}
+              >
+                {t(`views.${v}`)}
+              </button>
+            ))}
+          </div>
         </div>
-
-        {/* Add Event Button */}
-        <button
-          className="bg-teal-600 text-white p-2 rounded-full hover:bg-teal-700"
-          title={t("addEvent")}
-          onClick={() => setIsModalOpen(true)}
-        >
-          <Plus />
-        </button>
       </div>
 
-      {/* Professional Selector Dropdown */}
-      <div className="relative p-4 border-b bg-gray-50">
-        <h3 className="text-sm font-medium text-gray-700 mb-2">
-          {t("selectProfessionalTitle", {
-            defaultMessage: "Select Professional",
-          })}
-        </h3>
-        <button
-          onClick={toggleDropdown}
-          className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-left border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
-        >
-          <span>
-            {selectedProfessional
-              ? professionals.find((p) => p.id === selectedProfessional)
-                ?.name || t("placeholders.selectProfessional")
-              : t("placeholders.selectProfessional")}
-          </span>
-          <ChevronDown className="w-4 h-4" />
-        </button>
-        {isDropdownOpen && (
-          <div className="absolute z-10 mt-2 w-full bg-white border border-gray-300 rounded-md shadow-lg">
-            {professionals.map((professional) => (
-              <div
-                key={professional.id}
-                onClick={() => selectProfessional(professional.id)}
-                className="px-4 py-2 text-sm cursor-pointer hover:bg-gray-100"
-              >
-                {professional.name}
-              </div>
-            ))}
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#7F1D1D]">
+          <span className="flex-1">{t("loadError", { scope: view })}</span>
+          <Button variant="outline" size="sm" className="border-danger text-danger hover:bg-white" onClick={retry}>{t("retry")}</Button>
+        </div>
+      )}
+
+      <div className="relative">
+        {view === "month" && (
+          <MonthView currentDate={currentDate} events={events} now={now} onPickDay={(d) => { setCurrentDate(d); setView("day"); }} />
+        )}
+        {view === "week" && <WeekView {...gridProps} />}
+        {view === "day" && <Timeline days={[currentDate]} events={events} color={color} loading={loading} now={now} onBook={book} minWidth={0} />}
+        {showEmpty && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+            <div className="pointer-events-auto max-w-sm rounded-xl border border-border bg-white p-6 text-center shadow-lg">
+              <h3 className="text-base font-semibold text-foreground">{t("empty.title", { scope: view })}</h3>
+              <p className="mt-1 text-sm text-muted">{t("empty.hint")}</p>
+              <Button className="mt-4" onClick={() => openNewAppointment({ initialProfessionalId: selectedId })}>{t("empty.action")}</Button>
+            </div>
           </div>
         )}
       </div>
-
-      {/* Calendar View */}
-      <div className="flex-grow overflow-auto w-full">
-        {isProfessionalsLoading ? (
-          <div className="text-center p-4">{t("loading")}</div>
-        ) : (
-          renderContent()
-        )}
-      </div>
-
-      {/* Create Appointment Modal */}
-      <CreateAppointmentModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
-
-      <ProfessionalsModal
-        currentProfessional={currentProfessional}
-        setCurrentProfessional={setCurrentProfessional}
-        isModalOpen={isProfessionalModalOpen}
-        setIsModalOpen={setIsProfessionalModalOpen}
-      />
     </div>
   );
-};
+}
 
-export default CalendarPage;
+export default CalendarContent;

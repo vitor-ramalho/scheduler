@@ -1,120 +1,61 @@
-import { getDaysInMonth, getFirstDayOfMonth } from "@/utils/dateUtils";
-import { useTranslations } from "next-intl";
-import { Dispatch, SetStateAction } from "react";
-import { IEvent } from "./CalendarPage";
+import { useLocale, useTranslations } from "next-intl";
+import { addDays, getDaysInMonth, isSameDay, startOfWeek } from "@/utils/dateUtils";
+import type { IEvent } from "./CalendarPage";
 
 interface MonthViewProps {
   currentDate: Date;
   events: IEvent[];
-  setView: Dispatch<SetStateAction<string>>
-  setCurrentDate: Dispatch<SetStateAction<Date>>
+  now: Date | null;
+  onPickDay: (d: Date) => void;
 }
 
-const MonthView = ({
-  currentDate,
-  events,
-  setView,
-  setCurrentDate,
-}: MonthViewProps) => {
+const MonthView = ({ currentDate, events, now, onPickDay }: MonthViewProps) => {
   const t = useTranslations("CalendarPage");
-  const generateMonthView = () => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-    const daysInMonth = getDaysInMonth(year, month);
-    const firstDay = getFirstDayOfMonth(year, month);
-    const days = [];
-
-    // Previous month's days to fill beginning of grid
-    const prevMonth = month === 0 ? 11 : month - 1;
-    const prevYear = month === 0 ? year - 1 : year;
-    const prevMonthDays = getDaysInMonth(prevYear, prevMonth);
-
-    // Fill in days from previous month
-    for (let i = 0; i < firstDay; i++) {
-      const prevMonthDate = new Date(
-        prevYear,
-        prevMonth,
-        prevMonthDays - firstDay + i + 1
-      );
-      days.push(prevMonthDate);
-    }
-
-    // Current month's days
-    for (let day = 1; day <= daysInMonth; day++) {
-      days.push(new Date(year, month, day));
-    }
-
-    // Next month's days to complete the grid
-    const remainingCells = 42 - days.length; // 6 weeks * 7 days
-    for (let i = 1; i <= remainingCells; i++) {
-      const nextMonth = month === 11 ? 0 : month + 1;
-      const nextYear = month === 11 ? year + 1 : year;
-      const nextMonthDate = new Date(nextYear, nextMonth, i);
-      days.push(nextMonthDate);
-    }
-
-    return days;
-  };
-  const days = generateMonthView();
-  const currentYear = currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth();
+  const locale = useLocale();
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const first = startOfWeek(new Date(year, month, 1));
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const total = Math.ceil((offset + getDaysInMonth(year, month)) / 7) * 7;
+  const days = Array.from({ length: total }, (_, i) => addDays(first, i));
 
   return (
-    <div className="grid grid-cols-7 gap-1 p-2">
-      {["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((dayKey) => (
-        <div key={dayKey} className="text-center font-bold text-gray-600 p-2">
-          {t(`weekdays.${dayKey}`)}
-        </div>
-      ))}
-      {days.map((date, index) => {
-        const eventsForDay = events.filter(
-          (event) =>
-            event.start.getFullYear() === date.getFullYear() &&
-            event.start.getMonth() === date.getMonth() &&
-            event.start.getDate() === date.getDate()
-        );
-
-        const isCurrentMonth =
-          date.getFullYear() === currentYear &&
-          date.getMonth() === currentMonth;
-
-        return (
-          <div
-            key={index}
-            className={`
-                    border min-h-[120px] p-2 cursor-pointer
-                    ${isCurrentMonth ? "bg-white" : "bg-gray-100"}
-                    ${
-                      date.toDateString() === new Date().toDateString()
-                        ? "border-blue-500 border-2"
-                        : "border-gray-200"
-                    }
-                  `}
-            onClick={() => {
-              setCurrentDate(date);
-              setView("day");
-            }}
-          >
-            <div className="flex flex-col">
-              <span
-                className={`
-                        text-sm text-right 
-                        ${!isCurrentMonth ? "text-gray-400" : "text-black"}
-                      `}
-              >
-                {date.getDate()}
-              </span>
-
-              {/* Event Indicator */}
-              {eventsForDay.length > 0 && (
-                <div className="mt-2 flex justify-center">
-                  <div className="w-2 h-2 rounded-full bg-teal-600"></div>
-                </div>
-              )}
+    <div className="overflow-x-auto rounded-xl border border-border bg-white">
+      <div className="min-w-[640px]">
+        <div className="grid grid-cols-7 border-b border-border">
+          {days.slice(0, 7).map((d) => (
+            <div key={d.getDay()} className="py-2 text-center text-xs font-medium uppercase text-muted">
+              {d.toLocaleDateString(locale, { weekday: "short" }).replace(".", "")}
             </div>
-          </div>
-        );
-      })}
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {days.map((d) => {
+            const inMonth = d.getMonth() === month;
+            const today = !!now && isSameDay(d, now);
+            const count = events.filter((e) => isSameDay(e.start, d)).length;
+            const long = d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+            return (
+              <button
+                key={d.toISOString()}
+                type="button"
+                onClick={() => onPickDay(d)}
+                aria-label={count ? `${long}, ${t("count", { count })}` : long}
+                className={`flex min-h-24 flex-col items-start gap-1.5 border-b border-l border-[#EEF2F2] p-2 text-left hover:bg-primary-tint focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${inMonth ? "bg-white" : "bg-[#F6F8F8]"}`}
+              >
+                <span className={`flex size-[26px] items-center justify-center rounded-full text-[13px] font-semibold ${today ? "bg-primary text-white" : inMonth ? "text-foreground" : "text-muted"}`}>
+                  {d.getDate()}
+                </span>
+                {count > 0 && (
+                  <span className="rounded-full bg-primary-tint-strong px-2 py-0.5 text-xs font-semibold text-primary-hover">
+                    {t("count", { count })}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };

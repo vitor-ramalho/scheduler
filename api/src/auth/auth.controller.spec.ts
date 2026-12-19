@@ -27,7 +27,7 @@ describe('AuthController', () => {
       id: 'org-id',
       name: 'Test Org',
       slug: 'test-org',
-      plan: 'basic',
+      enabled: true,
     },
   };
 

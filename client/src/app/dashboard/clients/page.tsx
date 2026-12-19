@@ -1,379 +1,309 @@
 'use client'
 
-import { useEffect, useState, useCallback } from "react";
-import { Loader, AlertCircle, Check } from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CalendarPlus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
+import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 
-import List, { ColumnDef } from "@/components/list/List";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Client, fetchClients, addClient, updateClient, deleteClient } from "@/services/clientService";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/use-toast";
-import { useTranslations } from "next-intl";
+import { Client, fetchClients, addClient, updateClient, deleteClient } from "@/services/clientService";
+import { useUiStore } from "@/store/uiStore";
+import { clientMatches, initialsOf } from "@/utils/search";
 
-const ClientsPage = () => {
+const PAGE_SIZE = 10;
+const EMPTY_FORM = { name: "", email: "", phone: "", identifier: "" };
+type FormErrors = Partial<Record<"name" | "email" | "phone", string>>;
+
+const formatCpf = (v?: string) =>
+  v && /^\d{11}$/.test(v) ? v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : v || "—";
+
+const iconBtn = "inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-primary-tint hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-primary";
+
+function ClientsContent() {
   const t = useTranslations("ClientsPage");
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [currentClient, setCurrentClient] = useState<Client | null>(null);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [formData, setFormData] = useState<Partial<Client>>({
-    name: '',
-    email: '',
-    phone: '',
-    identifier: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
-  const [clientToDelete, setClientToDelete] = useState<string | null>(null);
-  const [notification, setNotification] = useState<{
-    type: 'success' | 'error',
-    message: string
-  } | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const openNewAppointment = useUiStore((s) => s.openNewAppointment);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [status, setStatus] = useState<"loading" | "error" | "ok">("loading");
+  const [query, setQuery] = useState(sp.get("q") ?? "");
+  const [page, setPage] = useState(0);
+  const lastWritten = useRef(sp.get("q") ?? "");
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Client | null>(null);
+  const [form, setForm] = useState<Partial<Client>>(EMPTY_FORM);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [toDelete, setToDelete] = useState<Client | null>(null);
+
+  const load = useCallback(async () => {
+    setStatus("loading");
     try {
-      const data = await fetchClients();
-      setClients(data);
+      setClients(await fetchClients());
+      setStatus("ok");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch clients');
       console.error("Error fetching clients:", err);
-    } finally {
-      setLoading(false);
+      setStatus("error");
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  useEffect(() => { load(); }, [load]);
 
-  // Reset form data when modal opens
+  const openForm = (client: Client | null, name = "") => {
+    setEditing(client);
+    setForm(client ? { name: client.name, email: client.email, phone: client.phone, identifier: client.identifier ?? "" } : { ...EMPTY_FORM, name });
+    setErrors({});
+    setFormOpen(true);
+  };
+
+  const writeQuery = (q: string) => {
+    lastWritten.current = q;
+    router.replace(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, { scroll: false });
+  };
+  const changeQuery = (q: string) => { setQuery(q); setPage(0); writeQuery(q); };
+
+  // External navigation (command palette) while the page is mounted: prefill from ?q / open dialog from ?new.
   useEffect(() => {
-    if (isModalOpen) {
-      if (currentClient) {
-        setFormData({
-          name: currentClient.name,
-          email: currentClient.email,
-          phone: currentClient.phone
-        });
-      } else {
-        setFormData({
-          name: '',
-          email: '',
-          phone: ''
-        });
-      }
+    const q = sp.get("q");
+    if (q !== null && q !== lastWritten.current) { lastWritten.current = q; setQuery(q); setPage(0); }
+    const n = sp.get("new");
+    if (n !== null) {
+      openForm(null, n);
+      router.replace(lastWritten.current ? `${pathname}?q=${encodeURIComponent(lastWritten.current)}` : pathname, { scroll: false });
     }
-  }, [isModalOpen, currentClient]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sp]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target;
-    setFormData(prev => ({ ...prev, [id]: value }));
+  const q = query.trim();
+  const filtered = useMemo(() => (q ? clients.filter((c) => clientMatches(c, q)) : clients), [clients, q]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount - 1);
+  const rows = filtered.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+
+  const validate = (): FormErrors => {
+    const e: FormErrors = {};
+    if (!form.name?.trim()) e.name = t("form.required");
+    if (!form.email?.trim()) e.email = t("form.required");
+    if (!form.phone?.trim()) e.phone = t("form.required");
+    return e;
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setCurrentClient(null);
-  };
-
-  const handleSaveClient = async () => {
-    setIsSubmitting(true);
+  const handleSave = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length) return;
+    setSubmitting(true);
     try {
-      if (!formData.name || !formData.email || !formData.phone) {
-        toast({
-          title: t("form.error"),
-          description: t("form.allFieldsRequired"),
-          variant: "destructive"
-        });
-        return;
-      }
-
-      if (currentClient) {
-        // Update existing client
-        await updateClient(currentClient.id!, formData as Client);
-
-        setNotification({
-          type: 'success',
-          message: t("notifications.clientUpdated")
-        });
-      } else {
-        // Create new client
-        await addClient(formData as Client);
-        setNotification({
-          type: 'success',
-          message: t("notifications.clientCreated")
-        });
-      }
-      handleCloseModal();
-      fetchData(); // Refresh client list
+      if (editing) await updateClient(editing.id!, form as Client);
+      else await addClient(form as Client);
+      toast.success(t(editing ? "notifications.clientUpdated" : "notifications.clientCreated"));
+      setFormOpen(false);
+      load();
     } catch (err) {
-      toast({
-        title: t("errors.saveFailed"),
-        description: err instanceof Error ? err.message : t("errors.unexpectedError"),
-        variant: "destructive"
-      });
+      console.error("Error saving client:", err);
+      toast.error(t("errors.saveFailed"));
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
-  };
-
-  const handleRemove = (clientId: string) => {
-    setClientToDelete(clientId);
-    setIsDeleteDialogOpen(true);
   };
 
   const confirmDelete = async () => {
-    if (!clientToDelete) return;
-
+    if (!toDelete) return;
     try {
-      await deleteClient(clientToDelete);
-      setClients(clients.filter(c => c.id !== clientToDelete));
-      setNotification({
-        type: 'success',
-        message: t("notifications.clientDeleted")
-      });
+      await deleteClient(toDelete.id!);
+      setClients((cs) => cs.filter((c) => c.id !== toDelete.id));
+      toast.success(t("notifications.clientDeleted"));
     } catch (err) {
-      toast({
-        title: t("errors.deleteFailed"),
-        description: err instanceof Error ? err.message : t("errors.unexpectedError"),
-        variant: "destructive"
-      });
+      console.error("Error deleting client:", err);
+      toast.error(t("errors.deleteFailed"));
     } finally {
-      setIsDeleteDialogOpen(false);
-      setClientToDelete(null);
+      setToDelete(null);
     }
   };
 
-  const handleRowClick = (client: Client) => {
-    // Navigate to client details page
-    window.location.href = `/clients/${client.id}`;
-  };
+  const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{t(`form.${id}`)}</Label>
+      <Input
+        id={id}
+        type={type}
+        value={form[id] ?? ""}
+        maxLength={id === "identifier" ? 11 : undefined}
+        inputMode={id === "identifier" ? "numeric" : undefined}
+        placeholder={id === "identifier" ? t("form.placeholders.identifier") : undefined}
+        aria-invalid={!!errors[id as keyof FormErrors]}
+        aria-describedby={errors[id as keyof FormErrors] ? `${id}-err` : undefined}
+        onChange={(e) => setForm((f) => ({ ...f, [id]: e.target.value }))}
+      />
+      {id === "identifier" && <p className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
+      {errors[id as keyof FormErrors] && <p id={`${id}-err`} className="text-[13px] text-danger">{errors[id as keyof FormErrors]}</p>}
+    </div>
+  );
 
-  // Clear notification after 3 seconds
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => {
-        setNotification(null);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
-
-  // Define columns with action buttons - FIXED the cell rendering functions
-  const columns: ColumnDef<Client>[] = [
-    {
-      id: "name",
-      header: t("table.name"),
-      accessorKey: "name"
-    },
-    {
-      id: "email",
-      header: t("table.email"),
-      accessorKey: "email",
-      cell: ({ email }) => (
-        <a
-          href={`mailto:${email}`}
-          className="text-blue-600 hover:underline"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {email}
-        </a>
-      )
-    },
-    {
-      id: "phone",
-      header: t("table.phone"),
-      accessorKey: "phone",
-      cell: ({ phone }) => (
-        <a
-          href={`tel:${phone}`}
-          className="text-blue-600 hover:underline"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {phone}
-        </a>
-      )
-    },
-    {
-      id: "actions",
-      header: t("table.actions"),
-      cell: (row) => (
-        <div className="flex space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent row click
-              setCurrentClient(row);
-              setIsModalOpen(true);
-            }}
-          >
-            {t("buttons.edit")}
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent row click
-              handleRemove(row.id!);
-            }}
-          >
-            {t("buttons.remove")}
-          </Button>
-        </div>
-      )
-    },
-  ];
+  const th = "h-10 bg-[#F9FBFB] px-4 text-xs font-semibold uppercase tracking-wide text-muted";
+  const td = "px-4 py-3";
+  const showTable = status === "loading" || (status === "ok" && clients.length > 0);
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <Button onClick={() => {
-          setCurrentClient(null);
-          setIsModalOpen(true);
-        }}>
-          {t("buttons.addClient")}
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t("title")}
+        description={status === "ok" ? (clients.length ? t("subtitle.count", { count: clients.length }) : t("subtitle.none")) : undefined}
+        actions={
+          <>
+            <div className="relative w-[320px] max-w-full">
+              <Label htmlFor="client-search" className="sr-only">{t("search.label")}</Label>
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <Input
+                id="client-search"
+                type="search"
+                className="pl-9"
+                value={query}
+                placeholder={t("search.placeholder")}
+                onChange={(e) => changeQuery(e.target.value)}
+              />
+            </div>
+            <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("buttons.addClient")}</Button>
+          </>
+        }
+      />
 
-      {notification && (
-        <div className={`mb-4 p-4 rounded-md ${notification.type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-          <div className="flex items-center">
-            {notification.type === 'success' ? <Check className="w-5 h-5 mr-2" /> : <AlertCircle className="w-5 h-5 mr-2" />}
-            <p>{notification.message}</p>
-          </div>
+      {status === "error" && <ErrorState title={t("loadError.title")} onRetry={load} />}
+
+      {status === "ok" && clients.length === 0 && (
+        <EmptyState
+          icon={<UserRound aria-hidden />}
+          title={t("empty.title")}
+          description={t("empty.description")}
+          action={<Button onClick={() => openForm(null)}>{t("buttons.register")}</Button>}
+        />
+      )}
+
+      {showTable && (
+        <div className="overflow-x-auto rounded-xl border border-border bg-white">
+          <Table className="min-w-[720px]">
+            <TableHeader>
+              <TableRow className="hover:bg-[#F9FBFB]">
+                <TableHead className={th}>{t("table.name")}</TableHead>
+                <TableHead className={th}>{t("table.phone")}</TableHead>
+                <TableHead className={th}>{t("table.identifier")}</TableHead>
+                <TableHead className={`${th} text-right`}>{t("table.actions")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody aria-busy={status === "loading"}>
+              {status === "loading" && [0, 1, 2, 3, 4, 5].map((n) => (
+                <TableRow key={n} aria-hidden>
+                  <TableCell className={td}>
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="size-9 rounded-full" />
+                      <div className="space-y-2"><Skeleton className="h-4 w-36" /><Skeleton className="h-3 w-44" /></div>
+                    </div>
+                  </TableCell>
+                  <TableCell className={td}><Skeleton className="h-4 w-28" /></TableCell>
+                  <TableCell className={td}><Skeleton className="h-4 w-28" /></TableCell>
+                  <TableCell className={td}><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+                </TableRow>
+              ))}
+              {status === "ok" && rows.map((c) => (
+                <TableRow key={c.id}>
+                  <th scope="row" className={`${td} text-left font-normal`}>
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-[13px] font-semibold text-primary-hover" aria-hidden>{initialsOf(c.name)}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-foreground">{c.name}</span>
+                        <span className="block truncate text-[13px] text-muted">{c.email}</span>
+                      </span>
+                    </div>
+                  </th>
+                  <TableCell className={`${td} text-foreground`}>{c.phone}</TableCell>
+                  <TableCell className={`${td} tabular-nums text-foreground`}>{formatCpf(c.identifier)}</TableCell>
+                  <TableCell className={`${td} text-right`}>
+                    <div className="flex justify-end gap-1">
+                      <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment()}><CalendarPlus className="size-[18px]" aria-hidden /></button>
+                      <button type="button" className={iconBtn} aria-label={t("buttons.edit", { name: c.name })} title={t("buttons.edit", { name: c.name })} onClick={() => openForm(c)}><Pencil className="size-[18px]" aria-hidden /></button>
+                      <button type="button" className={`${iconBtn} hover:!bg-[#FEE2E2] hover:!text-danger`} aria-label={t("buttons.remove", { name: c.name })} title={t("buttons.remove", { name: c.name })} onClick={() => setToDelete(c)}><Trash2 className="size-[18px]" aria-hidden /></button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {status === "ok" && filtered.length === 0 && (
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <p className="text-base font-semibold text-foreground">{t("search.noResultsTitle", { q })}</p>
+              <p className="mt-1 text-sm text-muted">{t("search.noResultsHint")}</p>
+              <Button variant="outline" className="mt-5" onClick={() => changeQuery("")}>{t("search.clear")}</Button>
+            </div>
+          )}
+
+          {status === "ok" && filtered.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-[13px] text-muted">
+              <span>
+                {q
+                  ? t("search.results", { count: filtered.length, q })
+                  : t("pagination.showing", { from: current * PAGE_SIZE + 1, to: current * PAGE_SIZE + rows.length, total: filtered.length })}
+              </span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>{t("pagination.prev")}</Button>
+                <Button variant="outline" size="sm" disabled={current >= pageCount - 1} onClick={() => setPage(current + 1)}>{t("pagination.next")}</Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        {loading ? (
-          <div className="flex justify-center items-center p-8">
-            <Loader className="w-8 h-8 animate-spin" />
-          </div>
-        ) : error ? (
-          <Alert variant="destructive" className="m-4">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : (
-          <List<Client>
-            columns={columns}
-            data={clients}
-            pageSize={10}
-            onRowClick={handleRowClick}
-            tableProps={{ className: "border-collapse" }}
-            caption={clients.length === 0 ? t("clients.noClientsFound") : undefined}
-          />
-        )}
-      </div>
-
-      {/* Client Edit/Add Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {currentClient ? t("modal.editClient") : t("modal.addClient")}
-            </DialogTitle>
+            <DialogTitle>{editing ? t("modal.editClient") : t("modal.addClient")}</DialogTitle>
           </DialogHeader>
-
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="identifier">{t("form.identifier")}</Label>
-              <Input
-                id="identifier"
-                value={formData.identifier || ''}
-                onChange={handleInputChange}
-                placeholder={t("form.placeholders.identifier")}
-                maxLength={11}
-              />
-              <div className="text-sm text-gray-500">
-                {t("form.identifierHelper")}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="name">{t("form.name")}</Label>
-              <Input
-                id="name"
-                value={formData.name || ''}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">{t("form.email")}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email || ''}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">{t("form.phone")}</Label>
-              <Input
-                id="phone"
-                value={formData.phone || ''}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={handleCloseModal} disabled={isSubmitting}>
-              {t("buttons.cancel")}
-            </Button>
-            <Button onClick={handleSaveClient} disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader className="mr-2 h-4 w-4 animate-spin" />
-                  {t("buttons.saving")}
-                </>
-              ) : (
-                t("buttons.save")
-              )}
-            </Button>
-          </DialogFooter>
+          <form onSubmit={handleSave} noValidate className="space-y-4">
+            {field("name")}
+            {field("email", "email")}
+            {field("phone")}
+            {field("identifier")}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setFormOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
+              <Button type="submit" disabled={submitting}>{submitting ? t("buttons.saving") : t("buttons.save")}</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("dialog.confirmDelete")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("dialog.deleteWarning")}
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("dialog.confirmDelete", { name: toDelete?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("dialog.deleteWarning")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("buttons.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>{t("buttons.delete")}</AlertDialogAction>
+            <AlertDialogAction className="bg-danger text-white hover:bg-danger/90" onClick={confirmDelete}>{t("buttons.delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
   );
-};
+}
 
-export default ClientsPage;
+export default function ClientsPage() {
+  return <Suspense><ClientsContent /></Suspense>;
+}
