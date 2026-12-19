@@ -91,19 +91,24 @@ jobs:
       - name: Deploy (backup, pull, restart)
         run: |
           ssh "$VPS" "IMAGE_TAG=${{ github.sha }} flock /tmp/vps-deploy.lock bash -s" <<'EOF'
+          # wrapped in a function so bash parses it all first: children that read stdin
+          # (compose run/exec) would otherwise eat the rest of the script
           set -euo pipefail
-          cd /opt/scheduler
-          git pull -q --ff-only origin main
-          ./scripts/backup.sh
-          dc() { docker compose -f docker-compose.prod.yml "$@"; }
-          dc pull -q api client
-          dc up -d --no-build
-          for i in $(seq 1 40); do
-            curl -fs -o /dev/null http://127.0.0.1:3000/api/health && curl -fs -o /dev/null http://127.0.0.1:3001 && break
-            [ "$i" = 40 ] && { dc logs --tail=50 api client; exit 1; }
-            sleep 3
-          done
-          docker image prune -af --filter until=168h >/dev/null
+          main() {
+            cd /opt/scheduler
+            git pull -q --ff-only origin main
+            ./scripts/backup.sh
+            dc() { docker compose -f docker-compose.prod.yml "$@"; }
+            dc pull -q api client
+            dc up -d --no-build
+            for i in $(seq 1 40); do
+              curl -fs -o /dev/null http://127.0.0.1:3000/api/health && curl -fs -o /dev/null http://127.0.0.1:3001 && break
+              [ "$i" = 40 ] && { dc logs --tail=50 api client; exit 1; }
+              sleep 3
+            done
+            docker image prune -af --filter until=168h >/dev/null
+          }
+          main </dev/null
           EOF
 
       - name: Smoke test
