@@ -11,13 +11,13 @@ const DialogContent = React.forwardRef<
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 data-[state=open]:opacity-100 data-[state=closed]:opacity-0"
+        "fixed inset-0 z-50 bg-slate-900/45 transition-opacity duration-300 data-[state=open]:opacity-100 data-[state=closed]:opacity-0"
       )}
     />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg transition-transform duration-300 data-[state=open]:scale-100 data-[state=closed]:scale-95",
+        "fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg transition-transform duration-300 data-[state=open]:scale-100 data-[state=closed]:scale-95",
         className
       )}
       {...props}

@@ -47,6 +47,19 @@
     "account": "Menu da conta",
     "logout": "Sair"
   },
+  "Palette": {
+    "title": "Busca global",
+    "placeholder": "Buscar clientes, profissionais ou páginas…",
+    "footer": "↑ ↓ navegar · Enter abrir · Esc fechar",
+    "groups": { "clients": "Clientes", "professionals": "Profissionais", "pages": "Páginas", "actions": "Ações" },
+    "kind": { "client": "Cliente", "professional": "Profissional", "page": "Página", "action": "Ação" },
+    "newClient": "Novo cliente",
+    "loadError": "Não foi possível carregar clientes",
+    "retry": "Tentar novamente",
+    "noResults": "Nada encontrado para “{q}”",
+    "hint": "Busque por nome, telefone ou CPF.",
+    "register": "Cadastrar “{q}” como cliente"
+  },
   "Navbar": {
     "dashboard": "Dashboard",
     "calendar": "Calendário",

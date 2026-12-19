@@ -47,6 +47,19 @@
     "account": "Account menu",
     "logout": "Sign out"
   },
+  "Palette": {
+    "title": "Global search",
+    "placeholder": "Search clients, professionals or pages…",
+    "footer": "↑ ↓ navigate · Enter open · Esc close",
+    "groups": { "clients": "Clients", "professionals": "Professionals", "pages": "Pages", "actions": "Actions" },
+    "kind": { "client": "Client", "professional": "Professional", "page": "Page", "action": "Action" },
+    "newClient": "New client",
+    "loadError": "Could not load clients",
+    "retry": "Try again",
+    "noResults": "Nothing found for “{q}”",
+    "hint": "Search by name, phone or ID.",
+    "register": "Register “{q}” as a client"
+  },
   "Navbar": {
     "brand": "MediSchedule",
     "links": {

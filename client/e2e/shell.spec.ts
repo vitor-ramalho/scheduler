@@ -104,11 +104,76 @@ test.describe("PRD#7 dashboard states", () => {
   });
 });
 
-// T5 — command palette not built yet
-test.fixme("PRD#5 Ctrl+K opens the command palette", async ({ page }) => {
-  await page.goto("/dashboard");
-  await page.keyboard.press("Control+K");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.type("Ana");
-  await expect(page.getByRole("option", { name: /Ana Souza/ })).toBeVisible();
+test.describe("PRD#5 command palette", () => {
+  const input = (page: import("@playwright/test").Page) => page.getByRole("combobox");
+
+  test("header search button opens it with focus in the input", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(input(page)).toBeFocused();
+  });
+
+  test.describe("keyboard (desktop)", () => {
+    test.beforeEach(async ({ page, isMobile }) => {
+      test.skip(!!isMobile, "needs a physical keyboard");
+      await page.goto("/dashboard");
+      await page.locator("header h1").waitFor();
+      await page.keyboard.press("Control+K");
+      await expect(input(page)).toBeFocused();
+    });
+
+    test("empty query lists actions and pages", async ({ page }) => {
+      await expect(page.getByRole("group", { name: "Ações" })).toBeVisible();
+      await expect(page.getByRole("group", { name: "Páginas" }).getByRole("option")).toHaveCount(4);
+    });
+
+    test("client by name, Enter navigates with q", async ({ page }) => {
+      await page.keyboard.type("ana");
+      await expect(page.getByRole("group", { name: "Clientes" }).getByRole("option", { name: /Ana Souza/ })).toBeVisible();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/dashboard\/clients\?q=Ana(%20|\+)Souza/);
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+
+    test("client by digits of the phone", async ({ page }) => {
+      await page.keyboard.type("98003");
+      await expect(page.getByRole("option", { name: /Juliana Alves/ })).toBeVisible();
+    });
+
+    test("professional by name", async ({ page }) => {
+      await page.keyboard.type("rafael");
+      await page.getByRole("group", { name: "Profissionais" }).getByRole("option", { name: /Rafael Costa/ }).click();
+      await expect(page).toHaveURL(/\/dashboard\/calendar\?professional=p2/);
+    });
+
+    test("page by name", async ({ page }) => {
+      await page.keyboard.type("agenda");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/dashboard\/calendar$/);
+    });
+
+    test("arrows move aria-selected, Esc closes", async ({ page }) => {
+      await page.keyboard.type("car");
+      const opts = page.getByRole("option");
+      await expect(opts.first()).toHaveAttribute("aria-selected", "true");
+      await page.keyboard.press("ArrowDown");
+      await expect(opts.nth(1)).toHaveAttribute("aria-selected", "true");
+      await expect(opts.first()).toHaveAttribute("aria-selected", "false");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+
+    test("Ctrl+K again toggles it closed", async ({ page }) => {
+      await page.keyboard.press("Control+K");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+
+    test("no results offers to register a client", async ({ page }) => {
+      await page.keyboard.type("xyzw");
+      await expect(page.getByText("Nada encontrado para “xyzw”")).toBeVisible();
+      await page.getByRole("button", { name: "Cadastrar “xyzw” como cliente" }).click();
+      await expect(page).toHaveURL(/\/dashboard\/clients\?new=xyzw/);
+    });
+  });
 });

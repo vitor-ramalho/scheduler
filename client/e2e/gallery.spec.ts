@@ -52,4 +52,37 @@ test.describe("@gallery", () => {
     await page.getByRole("dialog").waitFor();
     await shot(page, info.project.name, "appointment-dialog-open");
   });
+
+  test.describe("palette", () => {
+    const open = async (page: Page) => {
+      await page.goto("/dashboard");
+      await page.getByRole("button", { name: "Buscar", exact: true }).click();
+      await page.getByRole("combobox").waitFor();
+    };
+    test("palette-empty", async ({ page }, info) => {
+      await open(page);
+      await shot(page, info.project.name, "palette-empty");
+    });
+    test("palette-results", async ({ page }, info) => {
+      await open(page);
+      await page.getByRole("combobox").fill("car");
+      await page.getByRole("option").first().waitFor();
+      await shot(page, info.project.name, "palette-results");
+    });
+    test("palette-no-results", async ({ page }, info) => {
+      await open(page);
+      await page.getByRole("combobox").fill("xyzw");
+      await page.getByText("Nada encontrado").waitFor();
+      await shot(page, info.project.name, "palette-no-results");
+    });
+    test.describe("loading", () => {
+      test.use({ scenario: "loading" });
+      test("palette-loading", async ({ page }, info) => {
+        await open(page);
+        await page.getByRole("combobox").fill("car");
+        await page.locator("[role=group] .animate-pulse").first().waitFor();
+        await shot(page, info.project.name, "palette-loading");
+      });
+    });
+  });
 });

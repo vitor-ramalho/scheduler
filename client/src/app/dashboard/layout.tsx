@@ -5,6 +5,7 @@ import AuthGuard from "@/components/AuthGuard";
 import Sidebar from "@/components/ui/sidebar";
 import Header from "@/components/ui/header";
 import CreateAppointmentModal from "@/components/modals/CreateAppointmentModal";
+import CommandPalette from "@/components/command-palette";
 import { useUiStore } from "@/store/uiStore";
 
 export default function DashboardLayout({
@@ -29,6 +30,7 @@ export default function DashboardLayout({
           <main className="flex-1 p-4 md:p-6">{children}</main>
         </div>
       </div>
+      <CommandPalette />
       <CreateAppointmentModal
         isOpen={open}
         onClose={closeNewAppointment}

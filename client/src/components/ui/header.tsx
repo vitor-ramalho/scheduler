@@ -32,6 +32,8 @@ export default function Header() {
   const openSearch = useUiStore((s) => s.openSearch);
   const openNewAppointment = useUiStore((s) => s.openNewAppointment);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => setIsMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
 
   useEffect(() => setDrawerOpen(false), [pathname]);
 
@@ -63,7 +65,7 @@ export default function Header() {
         >
           <Search className="size-4 shrink-0" aria-hidden />
           <span className="hidden flex-1 truncate text-left md:block">{t("search")}</span>
-          <kbd className="hidden rounded border border-input-border bg-white px-1.5 text-xs md:block">Ctrl K</kbd>
+          <kbd className="hidden rounded border border-input-border bg-white px-1.5 text-xs md:block">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
         </button>
 
         <Button onClick={() => openNewAppointment()} aria-label={t("newAppointment")}>
