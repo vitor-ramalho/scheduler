@@ -15,6 +15,8 @@ import { useAppointmentStore } from "@/store/appointmentStore";
 import { useProfessionalStore } from "@/store/professionalStore";
 import { colorFor } from "@/utils/professionalColors";
 import { addDays, startOfWeek } from "@/utils/dateUtils";
+import type { AppointmentStatus } from "@/components/ui/status-badge";
+import { cn } from "@/lib/utils";
 import MonthView from "./MonthView";
 import Timeline from "./Timeline";
 import WeekView from "./WeekView";
@@ -24,6 +26,11 @@ export interface IEvent {
   start: Date;
   end: Date;
   clientName: string;
+  clientId?: string;
+  clientPhone?: string;
+  clientIdentifier?: string;
+  status: AppointmentStatus;
+  notes: string;
 }
 
 export interface GridProps {
@@ -33,6 +40,8 @@ export interface GridProps {
   loading: boolean;
   now: Date | null;
   onBook: (start: string) => void;
+  professionalId: string;
+  professionalName: string;
 }
 
 type View = "day" | "week" | "month";
@@ -50,6 +59,7 @@ function CalendarContent() {
   const { professionals, error: profError, fetchProfessionals } = useProfessionalStore();
 
   const [view, setView] = useState<View>("week");
+  const [showCancelled, setShowCancelled] = useState(false); // page-local, off by default, not persisted
   // on phones the 7-column week scrolls sideways and hides today: start on the day view
   useEffect(() => {
     if (window.matchMedia("(max-width: 767px)").matches) setView("day");
@@ -89,7 +99,12 @@ function CalendarContent() {
     start: new Date(a.startDate),
     end: new Date(a.endDate),
     clientName: a.client?.name || t("unknownClient"),
-  })), [appointments, t]);
+    clientId: a.clientId,
+    clientPhone: a.client?.phone,
+    clientIdentifier: a.client?.identifier,
+    status: a.status ?? "agendado",
+    notes: a.notes ?? "",
+  })).filter((e) => showCancelled || e.status !== "cancelado"), [appointments, t, showCancelled]);
 
   const navigate = (dir: number) => setCurrentDate((d) => {
     if (view === "day") return addDays(d, dir);
@@ -134,7 +149,7 @@ function CalendarContent() {
     return events.some((e) => e.start >= a && e.start < addDays(a, 7));
   };
   const showEmpty = !loading && !error && !range(currentDate);
-  const gridProps: GridProps = { currentDate, events, color, loading, now, onBook: book };
+  const gridProps: GridProps = { currentDate, events, color, loading, now, onBook: book, professionalId: selectedId ?? "", professionalName: selected?.name ?? "" };
 
   return (
     <div className="space-y-4">
@@ -167,6 +182,18 @@ function CalendarContent() {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showCancelled}
+            onClick={() => setShowCancelled((v) => !v)}
+            className="inline-flex h-9 items-center gap-2 rounded-lg text-sm text-foreground focus-visible:outline-2 focus-visible:outline-primary max-md:order-last max-md:w-full"
+          >
+            <span aria-hidden className={cn("relative h-5 w-9 rounded-full transition-colors", showCancelled ? "bg-primary" : "bg-input-border")}>
+              <span className={cn("absolute top-0.5 size-4 rounded-full bg-white transition-all", showCancelled ? "left-[18px]" : "left-0.5")} />
+            </span>
+            {t("showCancelled")}
+          </button>
           <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-lg bg-[#E9EEEE] p-0.5">
             {VIEWS.map((v) => (
               <button
@@ -195,7 +222,7 @@ function CalendarContent() {
           <MonthView currentDate={currentDate} events={events} now={now} onPickDay={(d) => { setCurrentDate(d); setView("day"); }} />
         )}
         {view === "week" && <WeekView {...gridProps} />}
-        {view === "day" && <Timeline days={[currentDate]} events={events} color={color} loading={loading} now={now} onBook={book} minWidth={0} />}
+        {view === "day" && <Timeline days={[currentDate]} events={events} color={color} loading={loading} now={now} onBook={book} minWidth={0} professionalId={selectedId ?? ""} professionalName={selected?.name ?? ""} />}
         {showEmpty && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
             <div className="pointer-events-auto max-w-sm rounded-xl border border-border bg-white p-6 text-center shadow-lg">

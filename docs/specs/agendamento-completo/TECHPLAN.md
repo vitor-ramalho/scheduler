@@ -85,3 +85,4 @@ Ordem: B1 e D1 em paralelo (diretórios diferentes) → gate D1 → F1.
 ## Resume point
 - 2026-12-19: plano escrito. B1 (backend) e D1 (contrato) disparados em paralelo.
 - 2026-12-19 (2): B1 feito: jest 18 suites / 114 testes, tsc e build ok. A migration CONVERTE o `status` varchar que já existia no InitialSchema (SCHEDULED→agendado etc.); up/down/up testado no Postgres de dev. Orquestrador: upcoming e gráfico mensal também excluem cancelados. Aguarda gate D1 + D3.
+- 2026-12-19 (3): F1 (client) feito: painel de detalhe (admin/staff, status 1 clique otimista, notas com autosave, Remarcar = modal em edição, Cancelar com confirmação, Reativar), toggle "Mostrar cancelados", status na grade/mês, KPI "Faltas no mês", tokens `--color-status-*`. Desvios: ver relatório F1 (sem % no KPI; limite de notas 2000 sem contador; ícones lucide).

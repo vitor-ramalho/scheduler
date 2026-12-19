@@ -29,11 +29,11 @@ test("events show 24h times (short ones: start + name, range in the tooltip) and
   await gotoWeek(page);
   const ev = page.getByRole("button", { name: /Ana Souza/ });
   await expect(ev).toContainText("09:00");
-  await expect(ev).toHaveAttribute("title", "Ana Souza · 09:00–09:30");
-  await expect(page.getByRole("button", { name: /Bruno Lima/ })).toHaveAttribute("title", "Bruno Lima · 10:30–11:00");
+  await expect(ev).toHaveAttribute("title", "Ana Souza · 09:00–09:30 · Agendado");
+  await expect(page.getByRole("button", { name: /Bruno Lima/ })).toHaveAttribute("title", "Bruno Lima · 10:30–11:00 · Confirmado");
   expect(await page.locator("body").innerText()).not.toMatch(/\b[AP]M\b/i);
   await ev.click();
-  await expect(page.getByRole("dialog")).toContainText("09:00 - 09:30");
+  await expect(page.getByRole("dialog")).toContainText("09:00–09:30");
 });
 
 test("Dia / Mês switch update title and aria-pressed; prev/next/Hoje navigate", async ({ page }) => {
@@ -91,7 +91,7 @@ test("professional filter switches via the URL", async ({ page }) => {
 test("month cell shows the count and goes to the day view", async ({ page }) => {
   await page.goto("/dashboard/calendar");
   await view(page, "Mês").click();
-  const cell = page.getByRole("button", { name: "sexta-feira, 18 de dezembro, 4 agendamentos" });
+  const cell = page.getByRole("button", { name: "sexta-feira, 18 de dezembro, 4 agendamentos, 1 falta" });
   await expect(cell).toContainText("4 agendamentos");
   await cell.click();
   await expect(title(page)).toHaveText("Sexta-feira, 18 de dezembro de 2026");

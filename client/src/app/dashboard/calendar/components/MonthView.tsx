@@ -33,14 +33,17 @@ const MonthView = ({ currentDate, events, now, onPickDay }: MonthViewProps) => {
           {days.map((d) => {
             const inMonth = d.getMonth() === month;
             const today = !!now && isSameDay(d, now);
-            const count = events.filter((e) => isSameDay(e.start, d)).length;
+            const dayEvents = events.filter((e) => isSameDay(e.start, d));
+            const count = dayEvents.filter((e) => e.status !== "cancelado").length;
+            const noShows = dayEvents.filter((e) => e.status === "faltou").length;
+            const cancelled = dayEvents.length - count; // only present when "Mostrar cancelados" is on
             const long = d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
             return (
               <button
                 key={d.toISOString()}
                 type="button"
                 onClick={() => onPickDay(d)}
-                aria-label={count ? `${long}, ${t("count", { count })}` : long}
+                aria-label={[long, count && t("count", { count }), noShows && t("noShows", { count: noShows }), cancelled && t("cancelledCount", { count: cancelled })].filter(Boolean).join(", ")}
                 className={`flex min-h-24 flex-col items-start gap-1.5 border-b border-l border-[#EEF2F2] p-2 text-left hover:bg-primary-tint focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${inMonth ? "bg-white" : "bg-[#F6F8F8]"}`}
               >
                 <span className={`flex size-[26px] items-center justify-center rounded-full text-[13px] font-semibold ${today ? "bg-primary text-white" : inMonth ? "text-foreground" : "text-muted"}`}>
@@ -50,6 +53,12 @@ const MonthView = ({ currentDate, events, now, onPickDay }: MonthViewProps) => {
                   <span className="rounded-full bg-primary-tint-strong px-2 py-0.5 text-xs font-semibold text-primary-hover">
                     {t("count", { count })}
                   </span>
+                )}
+                {noShows > 0 && (
+                  <span className="rounded-full bg-status-faltou-tint px-2 py-0.5 text-xs font-semibold text-status-faltou">{t("noShows", { count: noShows })}</span>
+                )}
+                {cancelled > 0 && (
+                  <span className="rounded-full bg-status-cancelado-tint px-2 py-0.5 text-xs font-semibold text-status-cancelado line-through">{t("cancelledCount", { count: cancelled })}</span>
                 )}
               </button>
             );

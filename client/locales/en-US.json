@@ -188,7 +188,10 @@
       "title": "Add a professional to start booking",
       "description": "Every appointment belongs to a professional. It takes under a minute.",
       "action": "Add professional"
-    }
+    },
+    "showCancelled": "Show cancelled",
+    "noShows": "{count, plural, one {# no-show} other {# no-shows}}",
+    "cancelledCount": "{count, plural, one {+# cancelled} other {+# cancelled}}"
   },
   "CreateAppointmentModal": {
     "title": "New appointment",
@@ -244,8 +247,15 @@
     "toasts": {
       "created": "Appointment created",
       "error": "Could not create the appointment. Try again.",
-      "clientError": "Could not register the client. Try again."
-    }
+      "clientError": "Could not register the client. Try again.",
+      "rescheduled": "Appointment rescheduled",
+      "rescheduleError": "Could not reschedule the appointment. Try again."
+    },
+    "titleEdit": "Reschedule appointment",
+    "submitEdit": "Save",
+    "savingEdit": "Saving…",
+    "summaryEdit": "From {from} → {to}",
+    "summaryEditProfessional": "From {from} → {to} with {professional}"
   },
   "ProfessionalsPage": {
     "title": "Professionals",
@@ -403,7 +413,8 @@
         "today": "Appointments today",
         "total": "Total appointments",
         "clients": "Clients",
-        "professionals": "Professionals"
+        "professionals": "Professionals",
+        "noShows": "No-shows this month"
       },
       "hint": {
         "next": "next at {time}",
@@ -411,7 +422,8 @@
         "total": "since the start",
         "clients": "registered",
         "professionals": "active",
-        "empty": "none yet"
+        "empty": "none yet",
+        "noShows": "this month"
       }
     },
     "upcoming": {
@@ -440,5 +452,41 @@
     "retry": "Try again",
     "close": "Close",
     "accessDenied": "Access denied: administrators only"
+  },
+  "AppointmentStatus": {
+    "agendado": "Scheduled",
+    "confirmado": "Confirmed",
+    "realizado": "Done",
+    "faltou": "No-show",
+    "cancelado": "Cancelled"
+  },
+  "AppointmentPanel": {
+    "description": "Appointment details, status and notes.",
+    "subtitle": "Appointment · {minutes} min",
+    "client": "Client",
+    "viewClient": "View client",
+    "professional": "Professional",
+    "dateTime": "Date and time",
+    "status": "Status",
+    "staffHint": "Only clinic administrators can change the status.",
+    "notes": "Notes",
+    "notesHint": "Saved automatically when you leave the field",
+    "notesSaving": "Saving…",
+    "notesSaved": "Saved",
+    "notesError": "Could not save.",
+    "notesRetry": "Try again",
+    "reschedule": "Reschedule",
+    "cancel": "Cancel appointment",
+    "reactivate": "Reactivate",
+    "statusError": "Could not change the status. Try again.",
+    "cancelled": "Appointment cancelled",
+    "reactivated": "Appointment reactivated",
+    "confirm": {
+      "title": "Cancel {name}'s appointment?",
+      "when": "{date} · {range} with {professional}.",
+      "body": "The time slot becomes free and the appointment leaves the grid (use “Show cancelled” to see it). The client is not notified.",
+      "keep": "Keep",
+      "cancelling": "Cancelling…"
+    }
   }
 }

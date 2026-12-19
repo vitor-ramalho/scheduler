@@ -64,7 +64,7 @@ cp .env.production.example .env && nano .env
 #   POSTGRES_PASSWORD, JWT_SECRET (openssl rand -base64 64)
 #   API_URL=https://api.agenda.seudominio.com.br   (entra no build do front)
 #   CLIENT_URL=https://agenda.seudominio.com.br     (links dos e-mails)
-#   MAIL_*, ABACATE_PAY_SECRET_KEY, BACKUP_REMOTE
+#   MAIL_*, BACKUP_REMOTE
 ./scripts/deploy.sh
 ```
 

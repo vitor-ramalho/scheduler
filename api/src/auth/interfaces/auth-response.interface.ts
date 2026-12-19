@@ -9,9 +9,6 @@ export class OrganizationDto {
 
   @ApiProperty({ example: 'acme-inc' })
   slug: string;
-
-  @ApiProperty({ example: 'basic' })
-  plan: string;
 }
 
 export class UserDto {
@@ -46,6 +43,26 @@ export class AuthResponseDto {
 
   @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
   refreshToken: string;
+}
+
+export class RegisterResponseDto {
+  @ApiProperty({ example: 'pending_activation' })
+  status: 'pending_activation';
+
+  @ApiProperty({
+    example: {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      email: 'john.doe@example.com',
+      firstName: 'John',
+      lastName: 'Doe',
+    },
+  })
+  user: { id: string; email: string; firstName: string; lastName: string };
+
+  @ApiProperty({
+    example: { id: '550e8400-e29b-41d4-a716-446655440000', name: 'Acme Inc' },
+  })
+  organization: { id: string; name: string };
 }
 
 export class LogoutResponseDto {

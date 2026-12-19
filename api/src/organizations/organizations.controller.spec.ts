@@ -13,7 +13,6 @@ describe('OrganizationsController', () => {
     id: '1',
     name: 'Test Organization',
     email: 'test@example.com',
-    plan: { id: 'plan-1' },
   };
 
   const mockJwtGuard = { canActivate: jest.fn().mockReturnValue(true) };
@@ -50,7 +49,6 @@ describe('OrganizationsController', () => {
       const organizationDto: OrganizationDto = {
         name: 'Test Organization',
         email: 'test@example.com',
-        planId: 'plan-1',
       };
 
       jest.spyOn(service, 'create').mockResolvedValue(mockOrganization as any);

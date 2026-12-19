@@ -2,10 +2,12 @@
 
 import React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import EventActionsModal from "@/components/modals/EventActionsModal";
+import AppointmentDetailPanel from "@/components/modals/AppointmentDetailPanel";
+import { STATUS_META, useStatusLabel } from "@/components/ui/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { colorFor } from "@/utils/professionalColors";
 import { fmtTime, isSameDay, pad2, toLocalInput } from "@/utils/dateUtils";
+import { cn } from "@/lib/utils";
 import type { IEvent } from "./CalendarPage";
 
 export const START_HOUR = 8;
@@ -30,9 +32,11 @@ interface TimelineProps {
   now: Date | null;
   onBook: (start: string) => void;
   minWidth: number;
+  professionalId: string;
+  professionalName: string;
 }
 
-interface ColumnProps extends Omit<TimelineProps, "days" | "minWidth"> {
+interface ColumnProps extends Omit<TimelineProps, "days" | "minWidth" | "professionalId" | "professionalName"> {
   day: Date;
   onOpen: (e: IEvent) => void;
 }
@@ -40,6 +44,7 @@ interface ColumnProps extends Omit<TimelineProps, "days" | "minWidth"> {
 function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnProps) {
   const t = useTranslations("CalendarPage");
   const locale = useLocale();
+  const statusLabel = useStatusLabel();
   const [slot, setSlot] = React.useState<number | null>(null);
   const today = !!now && isSameDay(day, now);
   const weekend = day.getDay() === 0 || day.getDay() === 6;
@@ -94,26 +99,43 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
           ))
         : events.filter((e) => isSameDay(e.start, day)).map((e) => {
             const top = ((minutesOf(e.start) - START_HOUR * 60) / 60) * HOUR_PX;
-            const height = Math.max(((e.end.getTime() - e.start.getTime()) / 3_600_000) * HOUR_PX, SLOT_PX);
+            const minutes = Math.round((e.end.getTime() - e.start.getTime()) / 60_000);
+            const height = Math.max((minutes / 60) * HOUR_PX, SLOT_PX);
+            const { icon: Icon, edge, ink } = STATUS_META[e.status];
+            const cancelled = e.status === "cancelado";
+            const short = minutes < 45; // the status label does not fit: icon + name, label in title / aria-label
+            const status = statusLabel(e.status);
             return (
               <button
                 key={e.id}
                 type="button"
                 onClick={() => onOpen(e)}
-                className={`absolute inset-x-0.5 z-10 overflow-hidden rounded-lg px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-primary ${height < 40 ? "flex items-center gap-2" : ""}`}
-                style={{ top: top + 1, height: height - 2, background: color.tint, color: color.ink }}
-                title={`${e.clientName} · ${fmtTime(e.start)}–${fmtTime(e.end)}`}
+                aria-label={`${fmtTime(e.start)} ${e.clientName} — ${status}`}
+                className={cn(
+                  "absolute inset-x-0.5 z-10 overflow-hidden rounded-lg px-2 text-left focus-visible:outline-2 focus-visible:outline-primary",
+                  short ? "flex items-center gap-1.5 py-1" : "py-0.5 text-xs leading-[14px]",
+                  edge,
+                  cancelled && "border-2 border-dashed border-status-cancelado opacity-75",
+                )}
+                style={{ top: top + 1, height: height - 2, background: cancelled ? undefined : color.tint, color: cancelled ? undefined : color.ink }}
+                title={`${e.clientName} · ${fmtTime(e.start)}–${fmtTime(e.end)} · ${status}`}
               >
-                {/* short events: start time first, then the name gets the remaining width */}
-                {height < 40 ? (
+                {/* short events: start time first, then icon + name get the remaining width */}
+                {short ? (
                   <>
                     <span className="block shrink-0 text-xs font-medium opacity-85">{fmtTime(e.start)}</span>
-                    <span className="block min-w-0 truncate text-xs font-semibold">{e.clientName}</span>
+                    <Icon className="size-3.5 shrink-0" aria-hidden />
+                    <span className={cn("block min-w-0 truncate text-xs font-semibold", cancelled && "line-through")}>{e.clientName}</span>
                   </>
                 ) : (
                   <>
-                    <span className="block min-w-0 truncate text-xs font-semibold">{e.clientName}</span>
-                    <span className="block truncate text-xs font-medium opacity-85">{fmtTime(e.start)}–{fmtTime(e.end)}</span>
+                    <span className="flex items-center gap-1">
+                      <Icon className="size-3.5 shrink-0" aria-hidden />
+                      <span className={cn("min-w-0 truncate font-semibold", cancelled && "line-through")}>{e.clientName}</span>
+                    </span>
+                    <span className="block truncate font-medium opacity-85">
+                      {fmtTime(e.start)}–{fmtTime(e.end)} · <span className={cn(cancelled && "text-status-cancelado", !cancelled && e.status !== "agendado" && ink)}>{status}</span>
+                    </span>
                   </>
                 )}
               </button>
@@ -130,10 +152,10 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
 }
 
 /** Time grid shared by the Day (1 column) and Week (7 columns) views. */
-const Timeline = ({ days, events, color, loading, now, onBook, minWidth }: TimelineProps) => {
+const Timeline = ({ days, events, color, loading, now, onBook, minWidth, professionalId, professionalName }: TimelineProps) => {
   const locale = useLocale();
-  const [selected, setSelected] = React.useState<IEvent | null>(null);
-  const [open, setOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const selected = events.find((e) => e.id === selectedId);
   const cols = `${GUTTER}px repeat(${days.length}, minmax(0, 1fr))`;
   const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
 
@@ -176,12 +198,21 @@ const Timeline = ({ days, events, color, loading, now, onBook, minWidth }: Timel
               loading={loading}
               now={now}
               onBook={onBook}
-              onOpen={(e) => { setSelected(e); setOpen(true); }}
+              onOpen={(e) => setSelectedId(e.id)}
             />
           ))}
         </div>
       </div>
-      {selected && <EventActionsModal isOpen={open} onClose={() => setOpen(false)} event={selected} />}
+      {selected && (
+        <AppointmentDetailPanel
+          key={selected.id}
+          event={selected}
+          professionalId={professionalId}
+          professionalName={professionalName}
+          dot={color.dot}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -47,6 +48,8 @@ export class AuthService {
       throw new UnauthorizedException('User is not active');
     }
 
+    this.assertOrganizationEnabled(user);
+
     const tokens = await this.getTokens(
       user.id,
       user.email,
@@ -83,7 +86,11 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new BadRequestException('Email already in use');
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'EMAIL_IN_USE',
+        message: 'Email already in use',
+      });
     }
 
     // Create slug from organization name
@@ -98,7 +105,11 @@ export class AuthService {
     });
 
     if (existingOrg) {
-      throw new BadRequestException('Organization name already in use');
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'ORGANIZATION_NAME_IN_USE',
+        message: 'Organization name already in use',
+      });
     }
 
     // Create organization
@@ -108,6 +119,7 @@ export class AuthService {
       identifier: registerDto.organizationIdentifier,
       phone: registerDto.organizationPhone,
       email: registerDto.organizationEmail,
+      enabled: false, // released manually by a platform admin
     });
 
     await this.organizationsRepository.save(organization);
@@ -129,30 +141,15 @@ export class AuthService {
 
     await this.usersRepository.save(user);
 
-    const tokens = await this.getTokens(
-      user.id,
-      user.email,
-      user.role,
-      user.organizationId,
-      user.orgRole,
-    );
-    await this.updateRefreshToken(user.id, tokens.refreshToken);
-
     return {
+      status: 'pending_activation' as const,
       user: {
         id: user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        role: user.role,
-        orgRole: user.orgRole,
-        organization: {
-          id: organization.id,
-          name: organization.name,
-          slug: organization.slug,
-        },
       },
-      ...tokens,
+      organization: { id: organization.id, name: organization.name },
     };
   }
 
@@ -178,6 +175,8 @@ export class AuthService {
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Access denied');
     }
+
+    this.assertOrganizationEnabled(user);
 
     const tokens = await this.getTokens(
       user.id,
@@ -207,6 +206,16 @@ export class AuthService {
       },
       ...tokens,
     };
+  }
+
+  private assertOrganizationEnabled(user: User) {
+    if (user.role !== 'admin' && !user.organization?.enabled) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'ORGANIZATION_INACTIVE',
+        message: 'Organization access not released yet',
+      });
+    }
   }
 
   async logout(userId: string) {

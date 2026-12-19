@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface StatsCardsProps {
-  stats: { totalClients: number; totalProfessionals: number; todayAppointments: number; totalAppointments: number } | null;
+  stats: { totalClients: number; totalProfessionals: number; todayAppointments: number; totalAppointments: number; noShowsThisMonth?: number } | null;
   /** HH:MM of the next appointment today, if any. */
   nextTime?: string;
   empty?: boolean;
@@ -17,6 +17,7 @@ export function StatsCards({ stats, nextTime, empty }: StatsCardsProps) {
     { key: "total", value: stats?.totalAppointments, hint: t("hint.total") },
     { key: "clients", value: stats?.totalClients, hint: t("hint.clients") },
     { key: "professionals", value: stats?.totalProfessionals, hint: t("hint.professionals") },
+    { key: "noShows", value: stats ? (stats.noShowsThisMonth ?? 0) : undefined, hint: t("hint.noShows") },
   ];
 
   return (

@@ -13,7 +13,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { open, initialStart, initialProfessionalId } = useUiStore((s) => s.newAppointment);
+  const { open, initialStart, initialProfessionalId, editing } = useUiStore((s) => s.newAppointment);
   const closeNewAppointment = useUiStore((s) => s.closeNewAppointment);
 
   // Render expanded on server/first paint, then apply the persisted value.
@@ -36,6 +36,7 @@ export default function DashboardLayout({
         onClose={closeNewAppointment}
         initialStart={initialStart}
         initialProfessionalId={initialProfessionalId}
+        editing={editing}
       />
     </AuthGuard>
   );

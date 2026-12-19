@@ -41,9 +41,11 @@ export class OrganizationEnabledGuard implements CanActivate {
     }
 
     if (!organization.enabled) {
-      throw new ForbiddenException(
-        'Organization is disabled. Please contact support.',
-      );
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'ORGANIZATION_INACTIVE',
+        message: 'Organization is disabled. Please contact support.',
+      });
     }
 
     return true;

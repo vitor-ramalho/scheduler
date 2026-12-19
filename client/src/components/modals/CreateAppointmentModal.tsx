@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { useProfessionalStore } from "@/store/professionalStore";
-import { bookAppointment, fetchProfessionalAppointments } from "@/services/appointmentService";
+import { bookAppointment, conflictStartOf, fetchProfessionalAppointments, updateAppointmentDetails } from "@/services/appointmentService";
+import type { EditingAppointment } from "@/store/uiStore";
 import { addClient, fetchClients, type Client } from "@/services/clientService";
 import { clientMatches, digits, initialsOf } from "@/utils/search";
 import { colorFor } from "@/utils/professionalColors";
@@ -83,17 +84,19 @@ export default function CreateAppointmentModal({
   onClose,
   initialStart,
   initialProfessionalId,
+  editing,
 }: {
   isOpen: boolean;
   onClose: () => void;
   initialStart?: string; // local "YYYY-MM-DDTHH:mm"
   initialProfessionalId?: string;
+  editing?: EditingAppointment; // Remarcar: client fixed, PATCH details instead of POST
 }) {
   const t = useTranslations("CreateAppointmentModal");
   const locale = useLocale();
   const uid = useId();
   const { professionals, fetchProfessionals } = useProfessionalStore();
-  const { setAppointment } = useAppointmentStore();
+  const { setAppointment, refresh } = useAppointmentStore();
 
   const [clients, setClients] = useState<Client[]>([]);
   const [clientsStatus, setClientsStatus] = useState<"loading" | "ok" | "error">("loading");
@@ -110,6 +113,7 @@ export default function CreateAppointmentModal({
   const [busyStatus, setBusyStatus] = useState<"loading" | "ok" | "error">("loading");
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [serverConflict, setServerConflict] = useState<string | null>(null); // conflictStart ISO from a 409
 
   useEffect(() => { fetchProfessionals(); }, [fetchProfessionals]);
 
@@ -118,15 +122,25 @@ export default function CreateAppointmentModal({
     if (!isOpen) return;
     setQuery(""); setActive(0); setSelected(null); setCreating(false); setNewClient(EMPTY_NEW);
     setChosenProf(""); setDuration(DEFAULT_DURATION); setSubmitted(false); setSaving(false);
-    setDate(initialStart ? initialStart.slice(0, 10) : toLocalInput(new Date()).slice(0, 10));
-    setTime(initialStart ? initialStart.slice(11, 16) : "");
+    setServerConflict(null);
+    if (editing) {
+      const from = new Date(editing.startDate);
+      setSelected(editing.client as Client);
+      setChosenProf(editing.professionalId);
+      setDuration(Math.round((new Date(editing.endDate).getTime() - from.getTime()) / 60_000));
+      setDate(toLocalInput(from).slice(0, 10));
+      setTime(fmtTime(from));
+    } else {
+      setDate(initialStart ? initialStart.slice(0, 10) : toLocalInput(new Date()).slice(0, 10));
+      setTime(initialStart ? initialStart.slice(11, 16) : "");
+    }
     setClientsStatus("loading");
     let cancelled = false;
     fetchClients()
       .then((c) => { if (!cancelled) { setClients(c); setClientsStatus("ok"); } })
       .catch(() => { if (!cancelled) setClientsStatus("error"); });
     return () => { cancelled = true; };
-  }, [isOpen, initialStart]);
+  }, [isOpen, initialStart, editing]);
 
   const profId = chosenProf || (professionals.some((p) => p.id === initialProfessionalId) ? initialProfessionalId! : professionals[0]?.id ?? "");
   const profIndex = professionals.findIndex((p) => p.id === profId);
@@ -138,10 +152,12 @@ export default function CreateAppointmentModal({
     let cancelled = false;
     setBusyStatus("loading");
     fetchProfessionalAppointments(profId)
-      .then((a) => { if (!cancelled) { setBusy(a); setBusyStatus("ok"); } })
+      .then((a) => { if (!cancelled) { setBusy(a.filter((b) => b.status !== "cancelado" && b.id !== editing?.id)); setBusyStatus("ok"); } })
       .catch(() => { if (!cancelled) setBusyStatus("error"); });
     return () => { cancelled = true; };
-  }, [isOpen, profId]);
+  }, [isOpen, profId, editing?.id]);
+
+  useEffect(() => { setServerConflict(null); }, [date, time, duration, profId]);
 
   const results = useMemo(() => {
     const q = query.trim();
@@ -166,7 +182,9 @@ export default function CreateAppointmentModal({
     date: !date ? t("errors.date") : undefined,
     time: !time ? t("errors.time") : undefined,
   };
-  const conflictMsg = conflict ? t("errors.conflict", { professional: profName, time: fmtTime(new Date(conflict.startDate)) }) : undefined;
+  const conflictAt = conflict ? new Date(conflict.startDate) : serverConflict ? new Date(serverConflict) : null;
+  const conflictMsg = conflictAt ? t("errors.conflict", { professional: profName, time: fmtTime(conflictAt) }) : undefined;
+  const changed = !editing || (!!start && !!end && (start.getTime() !== new Date(editing.startDate).getTime() || end.getTime() !== new Date(editing.endDate).getTime() || profId !== editing.professionalId));
   const invalid = Object.values(errors).some(Boolean) || !!conflict;
   const show = (msg?: string) => (submitted ? msg : undefined);
 
@@ -184,6 +202,25 @@ export default function CreateAppointmentModal({
     setSubmitted(true);
     if (invalid || !start || !end) return;
     setSaving(true);
+    if (editing) {
+      try {
+        await updateAppointmentDetails(editing.id, {
+          startDate: start.toISOString(),
+          endDate: end.toISOString(),
+          ...(profId !== editing.professionalId && { professionalId: profId }),
+        });
+        await refresh();
+        toast.success(t("toasts.rescheduled"));
+        onClose();
+      } catch (err) {
+        const at = conflictStartOf(err);
+        if (at) setServerConflict(at);
+        else toast.error(t("toasts.rescheduleError"));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     try {
       let client: Client | null = selected;
       if (!client) {
@@ -207,15 +244,24 @@ export default function CreateAppointmentModal({
       setAppointment({ client: client!, ...response } as Parameters<typeof setAppointment>[0]);
       toast.success(t("toasts.created"));
       onClose();
-    } catch {
-      toast.error(t("toasts.error"));
+    } catch (err) {
+      const at = conflictStartOf(err);
+      if (at) setServerConflict(at);
+      else toast.error(t("toasts.error"));
     } finally {
       setSaving(false);
     }
   };
 
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const summary = start && end && profName
+  const day = (d: Date) => cap(d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, ""));
+  const summary = editing && start && end
+    ? t(profId !== editing.professionalId ? "summaryEditProfessional" : "summaryEdit", {
+        from: `${day(new Date(editing.startDate))} · ${fmtTime(new Date(editing.startDate))}`,
+        to: `${day(start)} · ${fmtTime(start)}`,
+        professional: profName,
+      })
+    : start && end && profName
     ? t("summary", {
         date: cap(start.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "")),
         start: fmtTime(start), end: fmtTime(end), professional: profName,
@@ -230,13 +276,13 @@ export default function CreateAppointmentModal({
     <Dialog open={isOpen} onOpenChange={(o) => { if (!o && !saving) onClose(); }}>
       <DialogContent aria-describedby={undefined} className="flex max-h-[92dvh] max-w-[560px] flex-col gap-0 overflow-hidden rounded-[14px] p-0">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <DialogTitle className="text-lg font-bold text-foreground">{t("title")}</DialogTitle>
+          <DialogTitle className="text-lg font-bold text-foreground">{editing ? t("titleEdit") : t("title")}</DialogTitle>
           <button type="button" onClick={onClose} aria-label={t("close")} className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-primary-tint hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-primary">
             <X className="size-5" aria-hidden />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <div inert={saving} aria-busy={saving} className={cn("flex-1 space-y-5 overflow-y-auto px-6 py-5", saving && "opacity-60")}>
           {/* Cliente */}
           <section aria-labelledby={`${uid}-client`}>
             <div className="mb-2 flex items-center justify-between">
@@ -254,7 +300,7 @@ export default function CreateAppointmentModal({
                   <p className="truncate font-semibold text-foreground">{selected.name}</p>
                   <p className="truncate text-sm text-muted">{[selected.phone, selected.identifier && `${t("client.cpfPrefix")} ${formatCpf(selected.identifier)}`].filter(Boolean).join(" · ")}</p>
                 </div>
-                <button type="button" className={linkBtn} onClick={() => setSelected(null)}>{t("client.change")}</button>
+                {!editing && <button type="button" className={linkBtn} onClick={() => setSelected(null)}>{t("client.change")}</button>}
               </div>
             ) : creating ? (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -393,9 +439,9 @@ export default function CreateAppointmentModal({
           <p data-testid="appointment-summary" className="text-sm text-muted">{summary}</p>
           <div className="flex shrink-0 gap-2">
             <Button variant="outline" onClick={onClose} disabled={saving}>{t("cancel")}</Button>
-            <Button onClick={submit} disabled={saving}>
+            <Button onClick={submit} disabled={saving || !changed}>
               {saving && <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />}
-              {saving ? t("saving") : t("submit")}
+              {editing ? (saving ? t("savingEdit") : t("submitEdit")) : saving ? t("saving") : t("submit")}
             </Button>
           </div>
         </div>

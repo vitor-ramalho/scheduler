@@ -76,7 +76,6 @@ JWT_SECRET=change-this-to-a-secure-random-string
 JWT_EXPIRES_IN=30d
 
 # Payment provider settings
-ABACATE_PAY_SECRET_KEY=your-abacate-pay-secret-key-here
 
 # Email Configuration (NEW - ADD THIS!)
 MAIL_HOST=smtp.gmail.com

@@ -52,6 +52,72 @@ test.describe("@gallery", () => {
     });
   });
 
+  test.describe("appointment detail states", () => {
+    const openPanel = async (page: Page, name: RegExp = /Ana Souza/) => {
+      await page.goto("/dashboard/calendar");
+      await page.getByRole("group", { name: "Visualização" }).getByRole("button", { name: "Dia" }).click();
+      await page.getByRole("button", { name }).click();
+      await page.getByRole("dialog").waitFor();
+      await page.waitForTimeout(600);
+    };
+    test("detail-admin", async ({ page }, info) => {
+      await openPanel(page);
+      await shot(page, info.project.name, "detail-admin");
+    });
+    test("detail-confirm-cancel", async ({ page }, info) => {
+      await openPanel(page);
+      await page.getByRole("button", { name: "Cancelar agendamento" }).click();
+      await page.getByRole("alertdialog").waitFor();
+      await page.waitForTimeout(400);
+      await shot(page, info.project.name, "detail-confirm-cancel");
+    });
+    test("reschedule-dialog", async ({ page }, info) => {
+      await openPanel(page);
+      await page.getByRole("button", { name: "Remarcar" }).click();
+      await page.getByRole("dialog", { name: "Remarcar agendamento" }).waitFor();
+      await page.waitForTimeout(400);
+      await shot(page, info.project.name, "reschedule-dialog");
+    });
+    test("reschedule-conflict", async ({ page }, info) => {
+      await page.route(/localhost:3020\/api\/appointments\/a\d+\/details$/, (r) => r.fulfill({
+        status: 409,
+        json: { statusCode: 409, code: "APPOINTMENT_CONFLICT", message: "conflict", conflictStart: new Date(2026, 11, 18, 10, 30).toISOString() },
+      }));
+      await openPanel(page);
+      await page.getByRole("button", { name: "Remarcar" }).click();
+      const dlg = page.getByRole("dialog", { name: "Remarcar agendamento" });
+      await dlg.getByRole("group", { name: "Horários livres neste dia" }).getByRole("button", { name: "17:00" }).click();
+      await dlg.getByRole("button", { name: "Salvar" }).click();
+      await dlg.getByRole("alert").waitFor();
+      await shot(page, info.project.name, "reschedule-conflict");
+    });
+    test("calendar-show-cancelled", async ({ page }, info) => {
+      await page.goto("/dashboard/calendar");
+      await page.getByRole("button", { name: /Ana Souza/ }).waitFor();
+      await page.getByRole("switch", { name: "Mostrar cancelados" }).click();
+      await page.getByRole("button", { name: /Pedro Santos/ }).waitFor();
+      await shot(page, info.project.name, "calendar-show-cancelled");
+    });
+    test.describe("staff", () => {
+      test.use({ orgRole: "staff" });
+      test("detail-staff", async ({ page }, info) => {
+        await openPanel(page);
+        await shot(page, info.project.name, "detail-staff");
+      });
+    });
+    test.describe("cancelled", () => {
+      test("detail-cancelled-admin", async ({ page }, info) => {
+        await page.goto("/dashboard/calendar");
+        await page.getByRole("group", { name: "Visualização" }).getByRole("button", { name: "Dia" }).click();
+        await page.getByRole("switch", { name: "Mostrar cancelados" }).click();
+        await page.getByRole("button", { name: /Pedro Santos/ }).click();
+        await page.getByRole("dialog").waitFor();
+        await page.waitForTimeout(600);
+        await shot(page, info.project.name, "detail-cancelled-admin");
+      });
+    });
+  });
+
   test("sidebar-collapsed", async ({ page, isMobile }, info) => {
     test.skip(!!isMobile);
     await page.goto("/dashboard");

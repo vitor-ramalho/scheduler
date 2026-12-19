@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsEmail, IsBoolean } from 'class-validator';
+import { IsOptional, IsString, IsEmail } from 'class-validator';
 
 export class OrganizationDto {
   @IsString()
@@ -20,14 +20,4 @@ export class OrganizationDto {
   @IsEmail()
   @ApiProperty({ example: 'acme@inc.com' })
   email?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
-  planId?: string;
-
-  @IsOptional()
-  @IsBoolean()
-  @ApiProperty({ example: true })
-  isActive?: boolean;
 }

@@ -7,6 +7,7 @@ export interface IUser {
   firstName: string;
   lastName: string;
   role: "admin" | "user";
+  orgRole?: "admin" | "staff";
   organization?: {
     id: string;
     name: string;
