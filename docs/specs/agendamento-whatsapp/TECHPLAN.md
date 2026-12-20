@@ -369,3 +369,29 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
   reenviada; `createdAt`/`startDate` são `timestamp` sem fuso, então o `runOnce` assume o Node em UTC (`TZ=UTC`).
 - Testes: `npx jest src/reminders src/whatsapp`; integração real
   `npx jest --config ./test/jest-e2e.json test/reminders`.
+
+## Status: Fase 5 (tarefas 16–17) implementada na working tree de `feat/whatsapp-5-agendamento`
+- `WhatsappInbound.registerMessageHandler(handler, priority = 100)`: menor prioridade roda primeiro, empate mantém a
+  ordem de registro. Lembretes = 10 (`PRIORITY_REMINDER_REPLY`), conversa = 50 (`PRIORITY_CONVERSATION`); a ordem de
+  import no `AppModule` deixou de importar.
+- Migration `1766200000006` (`whatsapp_conversations`, `UNIQUE(organizationId, waId)`, `updatedAt`/`handoffUntil` em
+  `timestamptz`). Up/down/up testado no banco de dev.
+- `api/src/conversation/`: `conversation.store.ts` (transação por mensagem: `INSERT ... ON CONFLICT DO NOTHING` +
+  `SELECT ... FOR UPDATE` da linha), `conversation.service.ts` (handler; toda regra de negócio vem do
+  `BookingService`), `conversation.controller.ts` (`GET /whatsapp/conversations?handoff=true`,
+  `POST /whatsapp/conversations/:waId/release`), `ConversationModule` no `AppModule`.
+- Estados (`state.step`): `menu` > `service` > `professional` (pulado com 1 profissional) > `day` > `slot` > `name`
+  (só se o número não é cliente) > `confirm`; ramos `appointments` > `appointment` (Meus agendamentos). Estado `null` =
+  ocioso: a próxima mensagem mostra o menu (também após 30 min parada, ou ao fim das 24 h de handoff).
+- Ids de resposta (o prefixo diz a qual passo pertencem; id de outro passo = antigo): `menu:book|mine|human`,
+  `svc:<id>`, `pro:<id|any>`, `day:<YYYY-MM-DD>`, `more:days:<página>`, `slot:<iso>|<professionalId>`,
+  `more:slots:<página>`, `confirm:yes|no`, `apt:<id>`, `ap:cancel|back`. Todo id é revalidado contra a lista que o
+  `BookingService` devolve agora (nunca vira consulta direta), e `book` revalida o horário.
+- Mensagem repetida (`lastMessageId`) é ignorada; durante o handoff o robô fica mudo mas devolve `true`.
+- Escolhas: sem checagem extra de "conexão ativa" no handler, pois o webhook só resolve clínicas com conexão ativa;
+  mais de 10 serviços (ou 9 profissionais) são cortados sem paginação; o horário escolhido é gravado com o
+  profissional já resolvido (nunca `any`) no `book`.
+- `test/jest-e2e.json` ganhou `setupFiles` (shim do `SlowBuffer`) e `moduleNameMapper` para `src/*` (o `AppModule`
+  completo usa esse import absoluto).
+- Testes: `npx jest src/conversation`; integração real (AppModule, webhook assinado, Postgres)
+  `npx jest --config ./test/jest-e2e.json test/whatsapp-booking`.

@@ -12,6 +12,7 @@ import {
   InboundContext,
   InboundMessage,
   InboundStatus,
+  PRIORITY_REMINDER_REPLY,
   WhatsappInbound,
 } from '../whatsapp/whatsapp-inbound';
 import { ReminderLog, ReminderStatus } from './entities/reminder-log.entity';
@@ -58,7 +59,10 @@ export class ReminderReplyHandler implements OnModuleInit {
 
   onModuleInit() {
     this.inbound.registerStatusHandler((ctx, s) => this.onStatus(ctx, s));
-    this.inbound.registerMessageHandler((ctx, m) => this.onMessage(ctx, m));
+    this.inbound.registerMessageHandler(
+      (ctx, m) => this.onMessage(ctx, m),
+      PRIORITY_REMINDER_REPLY,
+    );
   }
 
   async onStatus(ctx: InboundContext, status: InboundStatus) {

@@ -1,0 +1,339 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Contrato de UI — WhatsApp (Fase 6)</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{--primary:#0f766e;--ph:#115e59;--pt:#f0fdfa;--pts:#ccfbf1;--ground:#f6f8f8;--border:#e3e8e8;--ib:#d5dddd;--fg:#111827;--muted:#4b5563;--danger:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:#e9eded;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--fg);font-size:14px}
+.wrap{width:1320px;margin:0 auto;padding:32px 20px 80px}
+.t1{font-size:28px;margin:0 0 4px}.lead{color:var(--muted);max-width:900px;line-height:1.5}
+section{margin-top:48px}section>h2{font-size:20px;margin:0;padding-bottom:6px;border-bottom:2px solid var(--primary)}.sd{color:var(--muted);line-height:1.5;max-width:960px}
+.fr{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}figure{margin:0}figcaption{font-size:13px;margin-bottom:8px}figcaption b{background:var(--fg);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px}figcaption span{color:var(--muted)}
+.frame{position:relative;overflow:hidden;background:var(--ground);border:1px solid #c9d2d2;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.frame.d{width:1280px;height:800px;display:flex;border-radius:6px}.frame.m{width:375px;height:812px;border-radius:24px}
+.ic{flex:none}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.mut{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;font:600 14px Inter,sans-serif;border:1px solid var(--ib);background:#fff;color:var(--fg);white-space:nowrap}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}.btn.dgr{border-color:#f1c0c0;color:var(--danger);background:#fff}.btn.dgf{background:var(--danger);border-color:var(--danger);color:#fff}
+.lk{color:var(--primary);font:600 13px Inter;background:none;border:0;padding:0;display:inline-flex;gap:4px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pts);color:var(--ph);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;flex:none}.av.sm{width:36px;height:36px;font-size:13px}
+.side{width:240px;background:#fff;border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex:none}
+.brand{display:flex;gap:12px;align-items:center;padding:0 4px 18px}.brand .logo{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}.brand small{display:block;font-size:12px;color:var(--muted)}
+.nav{display:flex;gap:12px;align-items:center;padding:0 12px;height:44px;border-radius:8px;font-weight:500}.nav.on{background:var(--pt);color:var(--ph);font-weight:600}.collapse{margin-top:auto;display:flex;gap:12px;align-items:center;padding:0 12px;height:44px;font-weight:500}
+.main{flex:1;min-width:0}.top{height:64px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 24px}.top h2{margin:0;font-size:18px;font-weight:600;flex:1}
+.srch{width:340px;height:40px;border:1px solid var(--ib);border-radius:8px;background:var(--ground);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--muted)}.srch kbd{margin-left:auto;font:11px ui-monospace,monospace;border:1px solid var(--ib);border-radius:4px;padding:1px 6px;background:#fff}
+.page{padding:24px}
+.tb{display:flex;align-items:center;gap:10px;margin-bottom:16px}.tb h3{margin:0;font-size:17px;font-weight:600;white-space:nowrap}.sp{flex:1;min-width:0}.ar{width:24px;display:flex;justify-content:center}.sw,.sel,.seg3 span{white-space:nowrap}
+.sel{height:40px;border:1px solid var(--ib);background:#fff;border-radius:8px;padding:0 14px;display:inline-flex;gap:8px;align-items:center;font-weight:500}
+.seg3{display:flex;background:#e6ecec;border-radius:10px;padding:3px;gap:2px}.seg3 span{padding:7px 14px;border-radius:8px;font-weight:600;color:var(--muted)}.seg3 span.on{background:#fff;color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sw{display:flex;align-items:center;gap:8px;font-weight:500}.trk{width:36px;height:20px;border-radius:10px;background:#c4cece;position:relative;display:inline-block}.trk i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}.trk.on{background:var(--primary)}.trk.on i{left:18px}
+.cal{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.wh{display:grid;grid-template-columns:60px repeat(7,1fr);border-bottom:1px solid var(--border)}.dh{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-left:1px solid #eef2f2}.dh small{font-size:12px;font-weight:500;color:var(--muted)}.dh span{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}.today{background:var(--primary);color:#fff}
+.wb{display:grid;grid-template-columns:60px repeat(7,1fr);height:calc(48px*10)}.hrs{position:relative}.hrs span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--muted)}
+.dc{position:relative;border-left:1px solid #eef2f2}.dc.we{background:#fafcfc}.dc i,.dc1 i{position:absolute;left:0;right:0;border-top:1px solid #eef2f2;height:0}.now{position:absolute;left:0;right:0;border-top:2px solid var(--danger);z-index:3}
+.ev{position:absolute;left:3px;right:3px;border-radius:8px;padding:3px 7px;overflow:hidden;font-size:12px;border-left:3px solid transparent;z-index:2}
+.ev .r1{display:flex;align-items:center;gap:5px;line-height:18px;height:18px}.ev .tm{font-weight:500}.ev .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ev .r2{font-weight:500;line-height:14px}
+.st-agendado{background:var(--pts);color:#115e59}.st-confirmado{background:#dbeafe;color:#1e40af}.st-realizado{background:#dcfce7;color:#166534}.st-faltou{background:#fef3c7;color:#92400e}.st-cancelado{background:#f3f4f6;color:#4b5563}
+.ev.st-confirmado{border-left-color:#1e40af}.ev.st-realizado{border-left-color:#166534}.ev.st-faltou{border-left-color:#92400e}
+.ev.cx{border:1.5px dashed #9ca3af;opacity:.75}.ev.cx .nm{text-decoration:line-through}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px 3px 8px;font-weight:600;font-size:12px}.badge.lg{font-size:14px;padding:6px 14px 6px 10px}
+.mh{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);text-align:center;padding:12px 0;font-size:12px;font-weight:500;color:var(--muted)}.mr{display:grid;grid-template-columns:repeat(7,1fr);height:104px}.mc{border-left:1px solid #eef2f2;border-bottom:1px solid #eef2f2;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-weight:500}.mc.out{background:var(--ground);color:var(--muted)}.mc>span:first-child{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:-6px 0 0 -6px}
+.mchip{font-size:12px;font-weight:600;background:var(--pts);color:#115e59;border-radius:999px;padding:1px 8px;display:inline-flex;gap:4px;align-items:center}.mchip.cxc{background:#f3f4f6;color:#4b5563;text-decoration:line-through}.mchip.flt{background:#fef3c7;color:#92400e}
+.scrim{position:absolute;inset:0;background:rgba(17,24,39,.45);z-index:20}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:440px;background:#fff;z-index:30;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 16px;border-bottom:1px solid var(--border)}.sh h4,.dh2 h4,.alrt h4{margin:0;font-size:18px;font-weight:600}.sh small{font-size:13px}.shr{display:flex;gap:12px;align-items:center}.x{display:flex;color:var(--muted)}
+.sb{padding:20px 24px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:18px}.pf{display:flex;gap:12px;padding:16px 24px;border-top:1px solid var(--border);background:var(--ground)}.pf .btn{flex:1}
+.fld>label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}.fld small{display:block;margin-top:4px;font-size:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.val{display:flex;align-items:center;gap:8px;min-height:24px;font-weight:500}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px}.card.cl{display:flex;align-items:center;gap:12px;padding:12px 16px}.g{flex:1;min-width:0}.g b{display:block;font-size:15px}.g span{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;margin-top:2px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ib);border-radius:8px;overflow:hidden;background:#fff}.so{border:0;border-left:1px solid var(--ib);background:#fff;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px Inter;color:var(--fg);padding:0}.so:first-child{border-left:0}.so.on{font-weight:700;box-shadow:inset 0 0 0 2px currentColor}
+.so.st-agendado.on{background:var(--pts)}.so.st-confirmado.on{background:#dbeafe}.so.st-realizado.on{background:#dcfce7}.so.st-faltou.on{background:#fef3c7}
+.so.st-agendado:not(.on),.so.st-confirmado:not(.on),.so.st-realizado:not(.on),.so.st-faltou:not(.on){background:#fff;color:var(--fg)}
+.ta{border:1px solid var(--ib);border-radius:8px;padding:10px 12px;min-height:84px;line-height:1.5;background:#fff}.ta.bad{border-color:var(--danger)}.mrow{min-height:22px;margin-top:6px}.ms{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:500;color:var(--muted)}.ms.ok{color:#166534}.ms.err{color:var(--danger)}.ms.hint{font-weight:400}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.dlg{position:absolute;z-index:30;left:50%;top:34px;transform:translateX(-50%);width:560px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.28);overflow:hidden;display:flex;flex-direction:column}.dlg.dis .db{opacity:.6}
+.dh2{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}.db{padding:20px 24px;display:flex;flex-direction:column;gap:20px}
+.chipsr{display:flex;gap:8px;flex-wrap:wrap}.pc{display:inline-flex;gap:8px;align-items:center;height:38px;padding:0 14px;border:1px solid var(--ib);border-radius:8px;background:#fff}.pc.on{border:1.5px solid var(--primary);background:var(--pt);color:var(--ph);font-weight:600}
+.inp{height:40px;border:1px solid var(--ib);border-radius:8px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}.inp.foc{border:2px solid var(--primary)}.er{color:var(--danger);margin:8px 0 0;font-size:14px;line-height:1.45}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.slot{height:34px;min-width:58px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ib);border-radius:8px}
+.seg4.dur{width:250px}.seg4.dur span{height:36px;display:flex;align-items:center;justify-content:center;font-size:13px;border-left:1px solid var(--ib)}.seg4.dur span:first-child{border-left:0}.seg4.dur .on{background:var(--pts);font-weight:700;color:var(--ph)}
+.df{display:flex;align-items:center;gap:12px;padding:16px 24px;border-top:1px solid var(--border);background:var(--ground)}.sum{flex:1;color:var(--muted);line-height:1.4}.sum b{color:var(--fg);font-weight:600}
+.alrt{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:512px;background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.28)}.alrt p{margin:8px 0 0;color:var(--muted);line-height:1.5}.af{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.toast{position:absolute;right:20px;bottom:20px;z-index:40;background:#111827;color:#fff;border-radius:10px;padding:12px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}.tic{display:flex}.tic.ok{color:#5eead4}.tic.bad{color:#fca5a5}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:16px 0 24px}.kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px}.kpi small{display:block;color:var(--muted);font-size:13px;font-weight:500}.kpi b{display:block;font-size:30px;margin:8px 0 6px}.kpi span{font-size:12px;color:var(--muted)}.kpi.new{outline:2px dashed var(--primary);outline-offset:3px}
+h1{font-size:24px;margin:0}.sub{margin:4px 0 0;color:var(--muted)}.two2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pn{overflow:hidden}.ph{display:flex;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border)}.ar2{display:flex;align-items:center;gap:14px;padding:10px 20px}.tm2{width:52px;height:36px;border-radius:8px;background:var(--pt);color:var(--ph);font-weight:600;display:flex;align-items:center;justify-content:center}.tm2.nx{background:var(--primary);color:#fff}.prox{margin-left:auto;background:var(--pt);color:var(--ph);font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px}.ar2 .badge{margin-left:auto}
+.bars{display:flex;gap:12px;align-items:flex-end;justify-content:center;height:250px;padding:0 20px 14px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}.bars i{display:block;width:100%;background:var(--primary);border-radius:6px 6px 0 0}.bars em{font:600 12px Inter;font-style:normal}.bars small{font-size:12px;color:var(--muted)}
+.mtop{height:60px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border)}.mtop b{font-size:18px}.ib{width:40px;height:40px;border:1px solid var(--ib);border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ground)}.ib.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mbody{padding:16px}.tb.m2{margin-bottom:12px}.mh3{font-size:17px;margin:0 0 12px}.seg3.mm{display:inline-flex;margin-top:12px}.mday{position:relative;height:calc(48px*10);margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:12px;display:grid;grid-template-columns:60px 1fr;overflow:hidden}.dc1{position:relative;border-left:1px solid #eef2f2;background:#fafcfc}
+.bsheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:#fff;border-radius:16px 16px 0 0;z-index:30;display:flex;flex-direction:column}.grab{width:40px;height:4px;border-radius:2px;background:#cbd5d5;margin:8px auto 0}.bsheet .sh{padding:12px 20px}.bsheet .sb{padding:16px 20px;gap:16px}.bsheet .pf{padding:12px 20px}.bsheet .two{grid-template-columns:1fr}
+.bsheet .seg4{grid-template-columns:1fr 1fr}.bsheet .so{flex-direction:row;gap:8px;font-size:14px;border-left:0;border-top:1px solid var(--ib);height:44px}.bsheet .so:nth-child(-n+2){border-top:0}.bsheet .so:nth-child(2n){border-left:1px solid var(--ib)}
+.mdlg{position:absolute;left:0;right:0;bottom:0;top:40px;background:#fff;border-radius:16px 16px 0 0;z-index:30;display:flex;flex-direction:column;overflow:hidden}.mdlg .dlg{position:static;transform:none;width:auto;box-shadow:none;border-radius:0;flex:1;min-height:0}.mdlg .db{overflow:auto;flex:1;padding:16px 20px;gap:16px}.mdlg .df{flex-wrap:wrap;padding:12px 20px}.mdlg .sum{flex-basis:100%}.mdlg .df .btn{flex:1}.mdlg .dh2{padding:16px 20px}.mdlg .seg4.dur{width:100%}
+.lg{border-collapse:collapse;background:#fff;border:1px solid var(--border)}.lg td,.lg th{padding:10px 16px;border-bottom:1px solid var(--border);text-align:left}code{background:#fff;border:1px solid var(--border);border-radius:4px;padding:0 4px}
+.mini{display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;width:440px}
+
+.frame.a{height:auto}.frame.d.a{min-height:0;display:block}.frame.d.a .main{width:100%}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 14px;background:#f9fbfb;border-bottom:1px solid var(--border)}
+.tbl td{padding:12px 14px;border-bottom:1px solid #eef2f2}.tbl.sm td{padding:8px 10px;font-size:13px}.tbl .r{text-align:right;color:var(--muted)}.tbl tr.dim td{opacity:.65}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:#dcfce7;color:#166534}.pill.warn{background:#fef3c7;color:#92400e}.pill.off{background:#f3f4f6;color:#4b5563}.pill.bad{background:#fef2f2;color:#b91c1c}.pill.blue{background:#dbeafe;color:#1e40af}
+.warn-t{color:#92400e;font-weight:600}.err-t{color:var(--danger);font-size:12px;display:block;margin-top:4px}
+.empty{background:#fff;border:1px dashed var(--ib);border-radius:12px;padding:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.empty p{margin:0;max-width:380px}
+.eic{width:44px;height:44px;border-radius:50%;background:var(--pt);display:flex;align-items:center;justify-content:center;font-size:20px}.eic.bad{background:#fef2f2;color:var(--danger);font-weight:700}
+.skl{height:16px;border-radius:6px;background:#e6ecec;margin:10px 0}
+.dlg2{background:#fff;border-radius:14px;padding:20px;margin:16px;box-shadow:0 10px 30px rgba(0,0,0,.15)}.dlg2 h3{margin:0 0 14px;font-size:17px}
+.fl{display:block;font-weight:500;margin-bottom:12px}.inp2,.sel2{display:flex;align-items:center;width:100%;height:40px;border:1px solid var(--ib);border-radius:8px;padding:0 12px;margin-top:6px;font:14px Inter,sans-serif;background:#fff}
+.er2{border-color:var(--danger)!important;box-shadow:0 0 0 3px #fef2f2}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0}.chk.on{color:var(--fg)}
+.df2{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.fsec{font-weight:600;border-top:1px solid var(--border);padding-top:12px;margin-bottom:8px}.fsec small{font-weight:400;margin-left:6px}
+.wd{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #f1f4f4}.wd b{width:40px}.wd.off{color:var(--muted)}
+.rg{border:1px solid var(--ib);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff}
+.note{background:var(--pt);border:1px solid var(--pts);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}.note.warn-n{background:#fffbeb;border-color:#fde68a;color:#78350f}
+.sum2{background:var(--ground);border-radius:8px;padding:10px 12px;font-size:13px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.evx{border-radius:8px;padding:6px 10px;font-size:13px;border-left:3px solid currentColor}
+.wa{display:inline-flex;align-items:center;background:#dcfce7;color:#166534;border-radius:4px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+.pnl{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px}.pr{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #f1f4f4;font-size:13px}
+.card2{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px}.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card2 .sw{margin:8px 0}.sw.dis{opacity:.55}.sm2{font-size:12.5px;line-height:1.45}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #f1f4f4;font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips .c{border:1px solid var(--ib);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;min-height:32px}.chips .c.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.wab{background:#efeae2;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bub{background:#fff;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;max-width:88%}.bub small{display:block;color:#667781;margin-top:4px}
+.qr{background:#fff;border-radius:8px;text-align:center;color:#00a5f4;font-weight:600;font-size:13px;padding:7px;max-width:88%}
+.me{align-self:flex-end;background:#d9fdd3;border-radius:8px;padding:6px 10px;font-size:13px}
+.toast2{background:#111827;color:#fff;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.hrow{padding:8px 0;border-top:1px solid #f1f4f4;font-size:13px}
+</style></head><body><div class="wrap">
+<h1 class="t1">Contrato de UI — WhatsApp: serviços, expediente, lembretes e agendamento (Fase 6)</h1>
+<p class="lead">Telas desta fase, desenhadas sobre o visual atual (tokens de <code>globals.css</code>, Inter, shell com menu lateral). Cada quadro tem um código que bate com a matriz em <code>STATES.md</code>. Estado fora da matriz = lacuna de design: não improvisar. Dados são exemplos.</p>
+
+<!-- ============ MENU ============ -->
+<section><h2>0 · Menu lateral</h2>
+<p class="sd">Dois itens novos: <b>Serviços</b> (depois de Profissionais) e <b>Lembretes</b> (último). Mesmo componente <code>sidebar.tsx</code>, mesmos estados ativo/recolhido.</p>
+<div class="fr"><figure><figcaption><b>0a</b><span>Menu com os itens novos (Lembretes ativo)</span></figcaption>
+<div class="frame a" style="width:260px"><div class="side" style="height:520px">
+<div class="brand"><div class="logo">A</div><div><b>Agendador</b><small>Clínica Sorriso</small></div></div>
+<div class="nav">▦ Visão geral</div><div class="nav">▤ Agenda</div><div class="nav">👥 Clientes</div><div class="nav">🪪 Profissionais</div>
+<div class="nav">🏷 Serviços</div><div class="nav on">🔔 Lembretes</div>
+<div class="collapse">« Recolher</div></div></div></figure></div></section>
+
+<!-- ============ SERVIÇOS ============ -->
+<section><h2>1 · Serviços</h2>
+<p class="sd">Página nova no padrão de Clientes/Profissionais: cabeçalho com ação primária, tabela, modal para criar/editar, AlertDialog para excluir.</p>
+<div class="fr">
+<figure><figcaption><b>1a</b><span>Lista</span></figcaption>
+<div class="frame d a"><div class="main"><div class="top"><h2>Serviços</h2><div class="srch">⌕ Buscar… <kbd>Ctrl K</kbd></div><button class="btn pri">+ Novo agendamento</button></div>
+<div class="page"><div class="tb"><h3>Serviços</h3><span class="mut">O que a clínica oferece e quanto tempo cada um leva.</span><div class="sp"></div><button class="btn pri">+ Novo serviço</button></div>
+<table class="tbl"><thead><tr><th>Nome</th><th>Duração</th><th>Profissionais</th><th>No WhatsApp</th><th></th></tr></thead><tbody>
+<tr><td><b>Limpeza</b></td><td>30 min</td><td>Dra. Carla Mendes, Rafael Costa</td><td><span class="pill ok">✓ Disponível</span></td><td class="r">⋯</td></tr>
+<tr><td><b>Canal</b></td><td>1 h 30 min</td><td>Dra. Carla Mendes</td><td><span class="pill ok">✓ Disponível</span></td><td class="r">⋯</td></tr>
+<tr><td><b>Clareamento</b></td><td>1 h</td><td>Rafael Costa</td><td><span class="pill warn">! Profissional sem expediente</span></td><td class="r">⋯</td></tr>
+<tr><td><b>Avaliação</b></td><td>20 min</td><td class="mut">Nenhum</td><td><span class="pill off">Sem profissional</span></td><td class="r">⋯</td></tr>
+<tr class="dim"><td><b>Ortodontia</b> <span class="pill off">Inativo</span></td><td>45 min</td><td>Dra. Carla Mendes</td><td><span class="pill off">Inativo</span></td><td class="r">⋯</td></tr>
+</tbody></table></div></div></div></figure>
+
+<figure><figcaption><b>1b</b><span>Vazio</span></figcaption>
+<div class="frame a" style="width:620px"><div class="page"><div class="empty"><div class="eic">🏷</div><b>Nenhum serviço cadastrado</b><p class="mut">Cadastre os serviços com a duração de cada um. Eles definem os horários oferecidos no WhatsApp.</p><button class="btn pri">+ Novo serviço</button></div></div></div></figure>
+
+<figure><figcaption><b>1c</b><span>Carregando · <b style="background:none;color:inherit;padding:0">1d</b> Erro</span></figcaption>
+<div class="frame a" style="width:620px"><div class="page"><div class="skl" style="width:60%"></div><div class="skl"></div><div class="skl"></div><div class="skl"></div>
+<div class="empty" style="margin-top:18px"><div class="eic bad">!</div><b>Não foi possível carregar os serviços.</b><button class="btn">Tentar de novo</button></div></div></div></figure>
+
+<figure><figcaption><b>1e</b><span>Modal criar/editar</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Novo serviço</h3>
+<label class="fl">Nome<input class="inp2" value="Limpeza"></label>
+<label class="fl">Duração<div class="sel2">30 min ▾</div><small class="mut">De 5 min a 10 h, de 5 em 5 min.</small></label>
+<div class="fl">Profissionais que fazem este serviço
+<div class="chk on">☑ Dra. Carla Mendes</div><div class="chk on">☑ Rafael Costa</div><div class="chk">☐ Júlia Prado <small class="warn-t">sem expediente</small></div></div>
+<div class="sw"><span class="trk on"><i></i></span> Ativo <small class="mut">Inativo não aparece no WhatsApp nem para novos agendamentos.</small></div>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Salvar</button></div></div></div></figure>
+
+<figure><figcaption><b>1f</b><span>Validação</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Novo serviço</h3>
+<label class="fl">Nome<input class="inp2 er2" value=""><small class="err-t">Informe o nome do serviço.</small></label>
+<label class="fl">Duração<div class="sel2 er2">Selecione ▾</div><small class="err-t">Escolha a duração.</small></label>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Salvar</button></div></div></div></figure>
+
+<figure><figcaption><b>1g</b><span>Excluir</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Excluir o serviço “Canal”?</h3>
+<p class="mut">Ele sai da lista e do WhatsApp. Agendamentos já feitos continuam na Agenda, sem o serviço. Para só esconder, desative o serviço.</p>
+<div class="df2"><button class="btn">Manter</button><button class="btn dgf">Excluir serviço</button></div></div></div></figure>
+</div></section>
+
+<!-- ============ EXPEDIENTE ============ -->
+<section><h2>2 · Expediente no profissional</h2>
+<p class="sd">Nova seção no modal de profissional, abaixo dos dados atuais. Uma linha por dia; cada dia tem interruptor e uma ou mais faixas.</p>
+<div class="fr">
+<figure><figcaption><b>2a</b><span>Preenchido</span></figcaption>
+<div class="frame a" style="width:560px"><div class="dlg2"><h3>Editar profissional</h3>
+<div class="mut" style="margin:-4px 0 8px">Nome, e-mail e telefone (como hoje)…</div>
+<div class="fsec">Expediente <small class="mut">Usado para oferecer horários no WhatsApp.</small></div>
+<div class="wd"><span class="trk on"><i></i></span><b>Seg</b><span class="rg">08:00 – 12:00 ✕</span><span class="rg">14:00 – 18:00 ✕</span><button class="lk">+ faixa</button></div>
+<div class="wd"><span class="trk on"><i></i></span><b>Ter</b><span class="rg">08:00 – 12:00 ✕</span><span class="rg">14:00 – 18:00 ✕</span><button class="lk">+ faixa</button></div>
+<div class="wd"><span class="trk on"><i></i></span><b>Qua</b><span class="rg">08:00 – 12:00 ✕</span><button class="lk">+ faixa</button></div>
+<div class="wd"><span class="trk on"><i></i></span><b>Qui</b><span class="rg">08:00 – 12:00 ✕</span><span class="rg">14:00 – 18:00 ✕</span><button class="lk">+ faixa</button></div>
+<div class="wd"><span class="trk on"><i></i></span><b>Sex</b><span class="rg">08:00 – 17:00 ✕</span><button class="lk">+ faixa</button></div>
+<div class="wd off"><span class="trk"><i></i></span><b>Sáb</b><span class="mut">Não atende</span></div>
+<div class="wd off"><span class="trk"><i></i></span><b>Dom</b><span class="mut">Não atende</span></div>
+<button class="lk" style="margin-top:6px">Copiar segunda para os dias úteis</button>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Salvar</button></div></div></div></figure>
+
+<figure><figcaption><b>2b</b><span>Sem expediente · <b style="background:none;color:inherit;padding:0">2c</b> Faixas inválidas</span></figcaption>
+<div class="frame a" style="width:560px"><div class="dlg2">
+<div class="note">ⓘ Sem expediente, este profissional não aparece no agendamento pelo WhatsApp. Na Agenda tudo continua igual.</div>
+<div class="fsec" style="margin-top:14px">Expediente</div>
+<div class="wd"><span class="trk on"><i></i></span><b>Seg</b><span class="rg er2">08:00 – 12:00 ✕</span><span class="rg er2">11:00 – 13:00 ✕</span></div>
+<small class="err-t" style="margin-left:96px">As faixas de segunda se sobrepõem.</small>
+<div class="wd"><span class="trk on"><i></i></span><b>Ter</b><span class="rg er2">14:00 – 09:00 ✕</span></div>
+<small class="err-t" style="margin-left:96px">O fim precisa ser depois do início.</small>
+</div></div></figure>
+</div></section>
+
+<!-- ============ CLIENTE ============ -->
+<section><h2>3 · Cliente: e-mail opcional e consentimento de WhatsApp</h2>
+<div class="fr">
+<figure><figcaption><b>3a</b><span>Sem consentimento (padrão)</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Novo cliente</h3>
+<label class="fl">Nome<input class="inp2" value="Ana Souza"></label>
+<label class="fl">Telefone (WhatsApp)<input class="inp2" value="(11) 98765-4321"></label>
+<label class="fl">E-mail <span class="mut">(opcional)</span><input class="inp2" placeholder="nome@exemplo.com"></label>
+<div class="chk">☐ <b>Aceita receber lembretes por WhatsApp</b></div>
+<small class="mut" style="display:block;margin-left:24px">Marque só se o cliente concordou. Sem isso ele recebe só e-mail.</small>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Salvar</button></div></div></div></figure>
+
+<figure><figcaption><b>3b</b><span>Com consentimento · <b style="background:none;color:inherit;padding:0">3c</b> pelo WhatsApp · <b style="background:none;color:inherit;padding:0">3d</b> pediu SAIR</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2">
+<div class="chk on">☑ <b>Aceita receber lembretes por WhatsApp</b></div>
+<small class="mut" style="display:block;margin:0 0 14px 24px">Registrado por Marina Alves em 18/12/2026 às 14:03.</small>
+<div class="chk on">☑ <b>Aceita receber lembretes por WhatsApp</b></div>
+<small class="mut" style="display:block;margin:0 0 14px 24px">O cliente iniciou uma conversa pelo WhatsApp em 19/12/2026 às 09:12.</small>
+<div class="chk">☐ <b>Aceita receber lembretes por WhatsApp</b></div>
+<div class="note warn-n" style="margin-left:24px">O cliente respondeu SAIR em 20/12/2026 às 10:40 e não recebe mensagens automáticas. Marque de novo só se ele pedir para voltar.</div>
+</div></div></figure>
+
+<figure><figcaption><b>3e</b><span>Telefone repetido (409)</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Novo cliente</h3>
+<label class="fl">Telefone (WhatsApp)<input class="inp2 er2" value="(11) 98765-4321"><small class="err-t">Já existe um cliente com este telefone: Ana Souza. <a class="lk">Abrir cadastro</a></small></label>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Salvar</button></div></div></div></figure>
+</div></section>
+
+<!-- ============ AGENDA ============ -->
+<section><h2>4 · Agenda: serviço e origem WhatsApp</h2>
+<div class="fr">
+<figure><figcaption><b>4a</b><span>Novo agendamento com serviço</span></figcaption>
+<div class="frame a" style="width:520px"><div class="dlg2"><h3>Novo agendamento</h3>
+<label class="fl">Cliente<div class="sel2">Ana Souza ▾</div></label>
+<label class="fl">Serviço <span class="mut">(opcional)</span><div class="sel2">Canal · 1 h 30 min ▾</div></label>
+<label class="fl">Profissional<div class="sel2">Dra. Carla Mendes ▾</div><small class="mut">Só quem faz este serviço.</small></label>
+<div class="two2"><label class="fl">Data<div class="sel2">Seg, 21 de dez ▾</div></label><label class="fl">Horário<div class="sel2">10:30 ▾</div></label></div>
+<div class="sum2">Seg, 21 de dez · 10:30 – 12:00 (1 h 30 min, pela duração do serviço)</div>
+<div class="df2"><button class="btn">Cancelar</button><button class="btn pri">Agendar</button></div></div></div></figure>
+
+<figure><figcaption><b>4b</b><span>Evento na grade · <b style="background:none;color:inherit;padding:0">4c</b> painel de detalhe</span></figcaption>
+<div class="frame a" style="width:620px;padding:16px">
+<div class="evx st-confirmado">✓ 09:00 <b>Ana Souza</b> <span class="wa">WhatsApp</span><br><small>Limpeza · Confirmado</small></div>
+<div class="evx st-agendado" style="margin-top:8px">◷ 10:30 <b>Pedro Lima</b><br><small>Canal · Agendado</small></div>
+<div class="pnl"><div class="pr"><span class="mut">Serviço</span><b>Limpeza · 30 min</b></div>
+<div class="pr"><span class="mut">Origem</span><span><span class="wa">WhatsApp</span> Marcado pelo cliente em 19/12 às 09:15</span></div>
+<div class="pr"><span class="mut">Lembretes</span><span>✓ WhatsApp entregue 20/12 09:00 · ✓ E-mail enviado · Cliente confirmou pelo WhatsApp</span></div></div>
+</div></figure>
+</div></section>
+
+<!-- ============ LEMBRETES ============ -->
+<section><h2>5 · Lembretes (página nova)</h2>
+<p class="sd">Uma página com blocos empilhados: Conexão do WhatsApp → Lembretes → Agendamento pelo WhatsApp → Prévia → Conversas com a recepção → Histórico. Controles salvam sozinhos (otimista, com volta e toast em caso de erro). Staff vê tudo só leitura.</p>
+<div class="fr">
+<figure><figcaption><b>5a</b><span>Admin, conectado, tudo ligado</span></figcaption>
+<div class="frame d a"><div class="main"><div class="top"><h2>Lembretes</h2><div class="srch">⌕ Buscar… <kbd>Ctrl K</kbd></div><button class="btn pri">+ Novo agendamento</button></div>
+<div class="page cols">
+<div>
+<div class="card2"><div class="ch"><b>WhatsApp</b><span class="pill ok">● Conectado</span></div>
+<p>Número <b>+55 11 3456-7890</b></p>
+<div class="tl"><span>Modelo de lembrete</span><span class="pill ok">Aprovado pela Meta</span></div>
+<div class="tl"><span>Modelo de confirmação</span><span class="pill ok">Aprovado pela Meta</span></div>
+<p class="mut sm2">A Meta cobra da conta WhatsApp da clínica cada lembrete enviado fora de uma conversa aberta (cerca de R$ 0,04 por mensagem). O agendamento pelo WhatsApp, iniciado pelo cliente, não tem essa cobrança.</p></div>
+
+<div class="card2"><div class="ch"><b>Lembretes automáticos</b></div>
+<div class="sw"><span class="trk on"><i></i></span> E-mail</div>
+<div class="sw"><span class="trk on"><i></i></span> WhatsApp <small class="mut">só para clientes que aceitaram</small></div>
+<div class="fl" style="margin-top:10px">Enviar antes da consulta <small class="mut">(até 3)</small>
+<div class="chips"><span class="c">1 h</span><span class="c on">2 h</span><span class="c">12 h</span><span class="c on">24 h</span><span class="c">48 h</span></div></div></div>
+
+<div class="card2"><div class="ch"><b>Agendamento pelo WhatsApp</b></div>
+<div class="sw"><span class="trk on"><i></i></span> Clientes podem marcar consultas pelo WhatsApp</div>
+<p class="mut sm2">3 serviços disponíveis · 2 profissionais com expediente. <a class="lk">Ver serviços</a></p></div>
+</div>
+
+<div>
+<div class="card2"><div class="ch"><b>Prévia</b><span class="mut sm2">Próxima consulta: Ana Souza, seg 21/12 09:00</span></div>
+<div class="seg3" style="width:max-content;margin-bottom:10px"><span class="on">WhatsApp</span><span>E-mail</span></div>
+<div class="wab"><div class="bub">Olá Ana Souza, lembrete da sua consulta de Limpeza com Dra. Carla Mendes em segunda-feira, 21 de dezembro de 2026 às 09:00 na Clínica Sorriso.<small>Responda SAIR para não receber mais.</small></div><div class="qr">Confirmar</div><div class="qr">Não poderei ir</div></div></div>
+
+<div class="card2"><div class="ch"><b>Conversas com a recepção</b><span class="pill warn">1</span></div>
+<div class="tl"><span><b>Pedro Lima</b> · +55 11 91234-5678<br><small class="mut">Pediu atendimento às 10:12 · o robô volta sozinho às 10:12 de amanhã</small></span><button class="btn">Devolver ao robô</button></div></div>
+
+<div class="card2"><div class="ch"><b>Histórico</b><a class="lk">Ver tudo</a></div>
+<table class="tbl sm"><thead><tr><th>Quando</th><th>Cliente · consulta</th><th>Canal</th><th>Status</th></tr></thead><tbody>
+<tr><td>20/12 09:00</td><td>Ana Souza · 21/12 09:00</td><td>WhatsApp</td><td><span class="pill blue">Respondido: Confirmar</span></td></tr>
+<tr><td>20/12 09:00</td><td>Ana Souza · 21/12 09:00</td><td>E-mail</td><td><span class="pill ok">Enviado</span></td></tr>
+<tr><td>20/12 08:00</td><td>João Reis · 21/12 08:00</td><td>WhatsApp</td><td><span class="pill ok">Lido</span></td></tr>
+<tr><td>20/12 07:00</td><td>Bia Rocha · 21/12 07:00</td><td>WhatsApp</td><td><span class="pill bad" title="Número sem WhatsApp">Falhou · número sem WhatsApp</span></td></tr>
+</tbody></table></div>
+</div></div></div></div></figure>
+
+<figure><figcaption><b>5b</b><span>Não conectado</span></figcaption>
+<div class="frame a" style="width:520px"><div class="page"><div class="card2"><div class="ch"><b>WhatsApp</b><span class="pill off">Não conectado</span></div>
+<p class="mut">Conecte o número de WhatsApp da clínica para enviar lembretes e receber agendamentos.</p>
+<p class="mut sm2">Por enquanto a conexão é feita pelo suporte. Fale com a gente pelo e-mail de suporte.</p></div>
+<div class="card2"><div class="ch"><b>Lembretes automáticos</b></div>
+<div class="sw"><span class="trk on"><i></i></span> E-mail</div>
+<div class="sw dis"><span class="trk"><i></i></span> WhatsApp <small class="mut">conecte o WhatsApp para ligar</small></div></div>
+<div class="card2"><div class="ch"><b>Agendamento pelo WhatsApp</b></div><div class="sw dis"><span class="trk"><i></i></span> Clientes podem marcar consultas pelo WhatsApp <small class="mut">conecte o WhatsApp para ligar</small></div></div></div></div></figure>
+
+<figure><figcaption><b>5c</b><span>Modelos em análise / recusado / erro</span></figcaption>
+<div class="frame a" style="width:520px"><div class="page"><div class="card2"><div class="ch"><b>WhatsApp</b><span class="pill ok">● Conectado</span></div>
+<div class="tl"><span>Modelo de lembrete</span><span class="pill warn">Em análise pela Meta</span></div>
+<div class="tl"><span>Modelo de confirmação</span><span class="pill bad">Recusado: conteúdo promocional</span></div>
+<p class="mut sm2">Enquanto o modelo não for aprovado, os lembretes saem só por e-mail. A Meta costuma responder em minutos, às vezes em até 24 h.</p></div>
+<div class="card2"><div class="sw"><span class="trk on"><i></i></span> WhatsApp <small class="warn-t">aguardando aprovação do modelo</small></div></div></div></div></figure>
+
+<figure><figcaption><b>5d</b><span>Agendamento ligado sem serviço oferecível</span></figcaption>
+<div class="frame a" style="width:520px"><div class="page"><div class="card2"><div class="ch"><b>Agendamento pelo WhatsApp</b></div>
+<div class="sw"><span class="trk on"><i></i></span> Clientes podem marcar consultas pelo WhatsApp</div>
+<div class="note warn-n">Nenhum serviço pode ser oferecido ainda: cadastre serviços, ligue-os aos profissionais e preencha o expediente. Até lá o WhatsApp mostra só “Meus agendamentos” e “Falar com a recepção”. <a class="lk">Ir para Serviços</a></div></div></div></div></figure>
+
+<figure><figcaption><b>5e</b><span>Staff (só leitura)</span></figcaption>
+<div class="frame a" style="width:520px"><div class="page"><div class="card2"><div class="ch"><b>Lembretes automáticos</b></div>
+<div class="sw dis"><span class="trk on"><i></i></span> E-mail</div><div class="sw dis"><span class="trk on"><i></i></span> WhatsApp</div>
+<p class="mut sm2">Somente administradores da clínica alteram estas configurações.</p></div></div></div></figure>
+
+<figure><figcaption><b>5f</b><span>Erro ao salvar · <b style="background:none;color:inherit;padding:0">5g</b> histórico vazio · <b style="background:none;color:inherit;padding:0">5h</b> sem conversas</span></figcaption>
+<div class="frame a" style="width:520px"><div class="page">
+<div class="toast2">Não foi possível salvar. A configuração voltou ao que era.</div>
+<div class="card2"><div class="ch"><b>Histórico</b></div><p class="mut">Nenhuma mensagem enviada ainda. Os lembretes aparecem aqui quando forem enviados.</p></div>
+<div class="card2"><div class="ch"><b>Conversas com a recepção</b></div><p class="mut">Nenhum cliente esperando a recepção.</p></div></div></div></figure>
+
+<figure><figcaption><b>5i</b><span>Mobile</span></figcaption>
+<div class="frame m"><div class="page" style="padding:16px">
+<h3 style="margin:4px 0 12px">Lembretes</h3>
+<div class="card2"><div class="ch"><b>WhatsApp</b><span class="pill ok">● Conectado</span></div><p class="sm2">+55 11 3456-7890</p><div class="tl"><span>Lembrete</span><span class="pill ok">Aprovado</span></div></div>
+<div class="card2"><div class="ch"><b>Lembretes automáticos</b></div><div class="sw"><span class="trk on"><i></i></span> E-mail</div><div class="sw"><span class="trk on"><i></i></span> WhatsApp</div>
+<div class="chips"><span class="c on">2 h</span><span class="c on">24 h</span><span class="c">48 h</span></div></div>
+<div class="card2"><div class="ch"><b>Histórico</b></div>
+<div class="hrow"><b>Ana Souza</b> · 21/12 09:00<br><small>WhatsApp · <span class="pill blue">Confirmou</span></small></div>
+<div class="hrow"><b>Bia Rocha</b> · 21/12 07:00<br><small>WhatsApp · <span class="pill bad">Falhou</span></small></div></div>
+</div></div></figure>
+</div></section>
+
+<!-- ============ CONVERSA ============ -->
+<section><h2>6 · Referência: a conversa no WhatsApp (já implementada na Fase 5, não é tela do app)</h2>
+<p class="sd">Para a recepção entender o que o cliente vê. Textos vêm da API; aqui só para revisão de tom.</p>
+<div class="fr"><figure><figcaption><b>6a</b><span>Fluxo resumido</span></figcaption>
+<div class="frame m"><div class="wab" style="padding:14px">
+<div class="me">oi</div>
+<div class="bub">Olá! Aqui é a Clínica Sorriso. Como podemos ajudar?</div><div class="qr">Agendar consulta</div><div class="qr">Meus agendamentos</div><div class="qr">Falar com a recepção</div>
+<div class="me">Agendar consulta</div><div class="bub">Qual serviço? <small>☰ Ver serviços</small></div>
+<div class="me">Limpeza</div><div class="bub">Qual dia? <small>☰ Ver dias</small></div>
+<div class="me">seg 21/12</div><div class="bub">Qual horário? <small>☰ Ver horários</small></div>
+<div class="me">09:00</div><div class="bub">Limpeza com Dra. Carla Mendes, seg 21/12 às 09:00, Rua das Flores, 120. Confirma?</div><div class="qr">Confirmar</div><div class="qr">Cancelar</div>
+<div class="me">Confirmar</div><div class="bub">Pronto! Consulta marcada ✅</div>
+</div></div></figure></div></section>
+</div>
+</body></html>

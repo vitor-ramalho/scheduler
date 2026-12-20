@@ -31,7 +31,7 @@ describe('WhatsappApiClient', () => {
         type: 'text',
         text: { body: 'oi' },
       },
-      { headers },
+      { headers, timeout: 10_000 },
     );
   });
 
@@ -163,7 +163,7 @@ describe('WhatsappApiClient', () => {
           },
         ],
       },
-      { headers },
+      { headers, timeout: 10_000 },
     );
   });
 
@@ -184,6 +184,7 @@ describe('WhatsappApiClient', () => {
     ]);
     expect(get).toHaveBeenCalledWith(`${base}/W1/message_templates`, {
       headers,
+      timeout: 10_000,
       params: {
         name: 'lembrete_consulta',
         fields: 'name,status,id,rejected_reason',

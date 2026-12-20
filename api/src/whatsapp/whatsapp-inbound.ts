@@ -52,15 +52,22 @@ export type StatusHandler = (
   status: InboundStatus,
 ) => Promise<void> | void;
 
-// Reminder replies/statuses (phase 4) and the conversation (phase 5, registered after) plug in here.
+// Reminder replies/statuses and the booking conversation plug in here.
+// Message handlers run by ascending priority (ties: registration order).
+export const PRIORITY_REMINDER_REPLY = 10;
+export const PRIORITY_CONVERSATION = 50;
+
 @Injectable()
 export class WhatsappInbound {
   private readonly logger = new Logger(WhatsappInbound.name);
-  private readonly messageHandlers: MessageHandler[] = [];
+  private readonly messageHandlers: { priority: number; fn: MessageHandler }[] =
+    [];
   private readonly statusHandlers: StatusHandler[] = [];
 
-  registerMessageHandler(handler: MessageHandler) {
-    this.messageHandlers.push(handler);
+  registerMessageHandler(handler: MessageHandler, priority = 100) {
+    this.messageHandlers.push({ priority, fn: handler });
+    // stable sort keeps registration order on ties
+    this.messageHandlers.sort((a, b) => a.priority - b.priority);
   }
 
   registerStatusHandler(handler: StatusHandler) {
@@ -72,9 +79,9 @@ export class WhatsappInbound {
     message: InboundMessage,
     contact?: InboundContact,
   ) {
-    for (const h of this.messageHandlers) {
+    for (const { fn } of this.messageHandlers) {
       try {
-        if ((await h(ctx, message, contact)) === true) return;
+        if ((await fn(ctx, message, contact)) === true) return;
       } catch (err) {
         this.logger.error(`Message handler failed: ${String(err)}`);
       }
