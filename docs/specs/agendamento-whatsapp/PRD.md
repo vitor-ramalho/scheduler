@@ -87,7 +87,7 @@ este PRD inclui o catálogo de serviços e o expediente.
    - Given um serviço inativo, sem profissional ou cujos profissionais não têm expediente, then ele
      não aparece.
    - Given a clínica sem nenhum serviço oferecível, then o menu não oferece "Agendar consulta".
-   - Given o agendamento pelo WhatsApp desligado, then o menu também não oferece "Agendar consulta".
+   - Given o agendamento pelo WhatsApp desligado, then o robô não responde (sem menu). Só lembretes, respostas a eles e SAIR funcionam. (Gate de UI 2026-12-19, decisão 1.)
 10. **Mesma regra nos dois lados.** Given a recepção cria um agendamento pela Agenda num horário livre,
     then esse horário deixa de ser oferecido no WhatsApp.
 11. **Conversa parada.** Given uma conversa parada no meio do fluxo por 30 min, then a próxima mensagem
