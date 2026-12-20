@@ -23,7 +23,8 @@ placeholder e foi escondida.
   - Opt-in: telefone do cliente só recebe WhatsApp se houver consentimento registrado (LGPD); opção de
     parar de receber.
   - Envio feito por job agendado na API; falha de envio não derruba o agendamento e fica no histórico.
-- Out: campanhas/marketing; chatbot conversacional; SMS; mensagens em massa manuais.
+- Out: campanhas/marketing; chatbot conversacional; SMS; mensagens em massa manuais. (Agendamento
+  pelo WhatsApp é tratado em `../agendamento-whatsapp/PRD.md`, que reutiliza a mesma conexão.)
 
 ## Acceptance criteria
 1. Given um agendamento a 24 h de distância e lembretes ligados, when o job roda, then o cliente recebe
