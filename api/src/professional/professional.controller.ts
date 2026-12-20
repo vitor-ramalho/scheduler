@@ -10,7 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ProfessionalService } from './professional.service';
-import { ProfessionalDto } from './dto/professional.dto';
+import { ProfessionalDto, UpdateProfessionalDto } from './dto/professional.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -60,7 +60,7 @@ export class ProfessionalController {
   @Patch(':id')
   update(
     @Param('id') id: string,
-    @Body() data: Partial<ProfessionalDto>,
+    @Body() data: UpdateProfessionalDto,
     @GetUser('organizationId') organizationId: string,
   ) {
     return this.professionalService.update(id, data, organizationId);

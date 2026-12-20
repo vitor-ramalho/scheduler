@@ -20,11 +20,13 @@ import {
   ApiBody,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { AdminGuard } from '../common/guards/admin.guard';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 
 @ApiTags('organizations')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+// Platform-admin only: these operations act on any tenant by id.
+@UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('organizations')
 export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}

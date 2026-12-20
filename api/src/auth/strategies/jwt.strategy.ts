@@ -24,14 +24,15 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       where: { id: payload.sub },
     });
 
-    if (!user || !user.isActive) {
+    // A refresh token must not work as an access token.
+    if (payload.typ === 'refresh' || !user || !user.isActive) {
       throw new UnauthorizedException();
     }
 
     return {
       sub: payload.sub,
       email: payload.email,
-      role: payload.role,
+      role: user.role, // from the DB: never trust a role carried by an older token
       organizationId: payload.organizationId,
       orgRole: user.orgRole, // from the DB so tokens issued before the migration still work
     };

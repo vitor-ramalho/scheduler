@@ -21,8 +21,4 @@ export class CreateUserDto {
   @IsString()
   @MinLength(8)
   password: string;
-
-  @ApiProperty({ example: 'user' })
-  @IsString()
-  role: string;
 }

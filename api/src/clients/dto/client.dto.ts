@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import {
   IsString,
   IsEmail,
@@ -28,3 +28,5 @@ export class ClientDto {
   @IsNotEmpty()
   email: string;
 }
+
+export class UpdateClientDto extends PartialType(ClientDto) {}

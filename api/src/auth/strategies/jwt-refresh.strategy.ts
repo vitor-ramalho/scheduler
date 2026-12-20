@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
@@ -18,6 +18,9 @@ export class JwtRefreshStrategy extends PassportStrategy(
   }
 
   validate(req: Request, payload: any) {
+    if (payload.typ !== 'refresh') {
+      throw new UnauthorizedException();
+    }
     const refreshToken = req.headers.authorization
       ?.replace('Bearer ', '')
       .trim();

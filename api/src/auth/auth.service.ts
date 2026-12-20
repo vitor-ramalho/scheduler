@@ -8,6 +8,11 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
+import { createHash } from 'crypto';
+
+// bcrypt only reads 72 bytes, and every JWT for a user shares its first 72, so hash the whole token first.
+const digest = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
 import { User } from '../users/entities/user.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -163,12 +168,12 @@ export class AuthService {
       relations: ['organization'],
     });
 
-    if (!user || !user.refreshToken) {
+    if (!user || !user.refreshToken || !user.isActive) {
       throw new UnauthorizedException('Access denied');
     }
 
     const refreshTokenMatches = await bcrypt.compare(
-      refreshToken,
+      digest(refreshToken),
       user.refreshToken,
     );
 
@@ -219,12 +224,12 @@ export class AuthService {
   }
 
   async logout(userId: string) {
-    await this.usersRepository.update(userId, { refreshToken: undefined });
+    await this.usersRepository.update(userId, { refreshToken: null });
     return { success: true };
   }
 
   private async updateRefreshToken(userId: string, refreshToken: string) {
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+    const hashedRefreshToken = await bcrypt.hash(digest(refreshToken), 10);
     await this.usersRepository.update(userId, {
       refreshToken: hashedRefreshToken,
     });
@@ -250,10 +255,13 @@ export class AuthService {
         secret: this.configService.get<string>('app.jwt.secret'),
         expiresIn: '15m',
       }),
-      this.jwtService.signAsync(jwtPayload, {
-        secret: this.configService.get<string>('app.jwt.secret'),
-        expiresIn: this.configService.get<string>('app.jwt.expiresIn'),
-      }),
+      this.jwtService.signAsync(
+        { ...jwtPayload, typ: 'refresh' },
+        {
+          secret: this.configService.get<string>('app.jwt.secret'),
+          expiresIn: this.configService.get<string>('app.jwt.expiresIn'),
+        },
+      ),
     ]);
 
     return {

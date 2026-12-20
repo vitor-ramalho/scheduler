@@ -52,6 +52,22 @@ describe('JwtStrategy', () => {
   });
 
   describe('validate', () => {
+    it('rejects a refresh token used as an access token', async () => {
+      usersRepository.findOne.mockResolvedValue(mockUser);
+      await expect(
+        jwtStrategy.validate({ sub: 'user-id', typ: 'refresh' }),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('takes the platform role from the DB, not the token', async () => {
+      usersRepository.findOne.mockResolvedValue({ ...mockUser, role: 'user' });
+      const result = await jwtStrategy.validate({
+        sub: 'user-id',
+        role: 'admin',
+      });
+      expect(result.role).toBe('user');
+    });
+
     it('should throw UnauthorizedException when user is not found', async () => {
       const payload = {
         sub: 'non-existent-id',

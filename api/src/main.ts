@@ -1,6 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  ValidationPipe,
+  Logger,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { DatabaseExceptionFilter } from './common/filters/database-exception.filter';
 import { DataSource } from 'typeorm';
@@ -22,10 +27,10 @@ async function bootstrap() {
 
     await dataSource.initialize();
     logger.log('✅ Database connection established');
-    
+
     logger.log('🔄 Running pending migrations...');
     const migrations = await dataSource.runMigrations();
-    
+
     if (migrations.length > 0) {
       logger.log(`✅ Executed ${migrations.length} migration(s):`);
       migrations.forEach((migration) => {
@@ -34,7 +39,7 @@ async function bootstrap() {
     } else {
       logger.log('✅ No pending migrations');
     }
-    
+
     await dataSource.destroy();
     logger.log('✅ Migration process completed successfully!');
 
@@ -42,6 +47,10 @@ async function bootstrap() {
 
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+    // Applies @Exclude() so password/refreshToken hashes never leave the API.
+    app.useGlobalInterceptors(
+      new ClassSerializerInterceptor(app.get(Reflector)),
+    );
     app.useGlobalFilters(new DatabaseExceptionFilter());
     app.enableCors();
 
