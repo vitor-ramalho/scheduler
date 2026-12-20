@@ -14,3 +14,12 @@ export function normalizePhoneBR(input: string): string[] {
   }
   return [...national, ...[...national].map((n) => `55${n}`)];
 }
+
+// Number to send to: the stored waId, else the stored phone with the 55 country code.
+export function toWaId(client: { waId?: string | null; phone: string }) {
+  if (client.waId) return client.waId;
+  const digits = client.phone.replace(/\D/g, '');
+  return digits.startsWith('55') && [12, 13].includes(digits.length)
+    ? digits
+    : `55${digits}`;
+}

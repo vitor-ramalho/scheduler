@@ -345,3 +345,27 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
 - Teste do webhook: `npx jest --config ./test/jest-e2e.json test/whatsapp-webhook` (sem banco).
 - Limite conhecido: reconectar uma clínica cujos templates já existem na WABA grava `ERROR` (nome duplicado)
   até o próximo `refreshTemplates`.
+
+## Status: Fase 4 (tarefas 12–15) implementada na working tree de `feat/whatsapp-4-lembretes`
+- Migration `1766200000005` (`reminder_log`, enums `reminder_log_channel_enum`/`reminder_log_status_enum`, `UNIQUE`
+  da decisão 8, índice em `providerMessageId`). Up/down/up testado no banco de dev.
+- `api/src/reminders/`: `reminder.service.ts` (`runOnce`: seleciona por clínica e `leadHours`, **reivindica com
+  `INSERT ... ON CONFLICT DO NOTHING` antes de enviar**, retentativa atômica até 3, falha nunca sai do `runOnce`;
+  também a `confirmacao` da tarefa 13), `reminder.job.ts` (`setInterval` de 60 s, guarda de reentrância, desligado em
+  `NODE_ENV=test` ou `REMINDERS_DISABLED=true`), `reminder-reply.handler.ts` (statuses, Confirmar / Não poderei ir,
+  SAIR), `reminders.controller.ts` + `reminders-admin.service.ts` (`GET|PATCH /reminders/settings`,
+  `GET /reminders/preview`, `GET /reminders/history`).
+- `WhatsappInbound`: `contextId` na mensagem normalizada e handler de mensagem que devolve `true` interrompe a
+  cadeia. A Fase 5 deve registrar o handler da conversa **depois** do módulo de lembretes (ordem de import no
+  `AppModule`), para SAIR e os botões não chegarem ao fluxo de agendamento.
+- `formatWhen` virou `common/format-when.ts`; `toWaId()` em `whatsapp/phone.ts`;
+  `WhatsappConnectionService.resolveByOrganizationId`; `EmailService.sendAppointmentReminder` (diferente dos outros
+  envios, **lança** o erro, para o log registrar o motivo).
+- Escolhas: o SAIR é registrado como linha `kind='optout'` (canal whatsapp, `respondido`) no próximo agendamento do
+  cliente; sem agendamento só vai para o log da aplicação. Botão de lembrete antigo (consulta passada, cancelada ou
+  remarcada desde o envio) recebe um texto educado e não muda nada. O refresh dos templates (no máx. a cada 10 min)
+  é chamado dentro do `runOnce`, não no job.
+- Limites conhecidos: uma linha presa em `enviando` (processo morto entre a reivindicação e o envio) não é
+  reenviada; `createdAt`/`startDate` são `timestamp` sem fuso, então o `runOnce` assume o Node em UTC (`TZ=UTC`).
+- Testes: `npx jest src/reminders src/whatsapp`; integração real
+  `npx jest --config ./test/jest-e2e.json test/reminders`.

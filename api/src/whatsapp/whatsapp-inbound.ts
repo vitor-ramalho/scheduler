@@ -15,6 +15,8 @@ interface InboundBase {
   id: string;
   from: string;
   timestamp: string;
+  // wamid this message replies to (template quick-reply / interactive reply)
+  contextId?: string;
 }
 
 export type InboundMessage = InboundBase &
@@ -39,17 +41,18 @@ export interface InboundStatus {
   errors?: { code?: number; title?: string; message?: string }[];
 }
 
+// Returns true when the message was handled: later handlers are skipped.
 export type MessageHandler = (
   ctx: InboundContext,
   message: InboundMessage,
   contact?: InboundContact,
-) => Promise<void> | void;
+) => Promise<boolean | void> | boolean | void;
 export type StatusHandler = (
   ctx: InboundContext,
   status: InboundStatus,
 ) => Promise<void> | void;
 
-// Phase 4 (reminder replies/statuses) and 5 (conversation) register handlers here.
+// Reminder replies/statuses (phase 4) and the conversation (phase 5, registered after) plug in here.
 @Injectable()
 export class WhatsappInbound {
   private readonly logger = new Logger(WhatsappInbound.name);
@@ -71,7 +74,7 @@ export class WhatsappInbound {
   ) {
     for (const h of this.messageHandlers) {
       try {
-        await h(ctx, message, contact);
+        if ((await h(ctx, message, contact)) === true) return;
       } catch (err) {
         this.logger.error(`Message handler failed: ${String(err)}`);
       }
@@ -94,6 +97,7 @@ interface RawMessage {
   from: string;
   timestamp: string;
   type: string;
+  context?: { id?: string };
   text?: { body?: string };
   button?: { payload?: string; text?: string };
   interactive?: {
@@ -104,7 +108,12 @@ interface RawMessage {
 }
 
 export function normalizeMessage(raw: RawMessage): InboundMessage {
-  const base = { id: raw.id, from: raw.from, timestamp: raw.timestamp };
+  const base = {
+    id: raw.id,
+    from: raw.from,
+    timestamp: raw.timestamp,
+    ...(raw.context?.id && { contextId: raw.context.id }),
+  };
   if (raw.type === 'text') {
     return { ...base, type: 'text', body: raw.text?.body ?? '' };
   }

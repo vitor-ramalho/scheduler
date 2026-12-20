@@ -1,4 +1,4 @@
-import { normalizePhoneBR } from './phone';
+import { normalizePhoneBR, toWaId } from './phone';
 
 describe('normalizePhoneBR', () => {
   const stored = ['(11) 98765-4321', '11987654321', '1187654321'];
@@ -27,5 +27,20 @@ describe('normalizePhoneBR', () => {
 
   it('returns nothing for empty input', () => {
     expect(normalizePhoneBR('abc')).toEqual([]);
+  });
+});
+
+describe('toWaId', () => {
+  it('prefers the stored waId', () => {
+    expect(toWaId({ waId: '551187654321', phone: '11987654321' })).toBe(
+      '551187654321',
+    );
+  });
+  it.each([
+    ['(11) 98765-4321', '5511987654321'],
+    ['1187654321', '551187654321'],
+    ['+55 11 98765-4321', '5511987654321'],
+  ])('%s -> %s', (phone, expected) => {
+    expect(toWaId({ waId: null, phone })).toBe(expected);
   });
 });

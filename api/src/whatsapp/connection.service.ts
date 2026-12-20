@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import type { WhatsappConfig } from '../config/whatsapp.config';
 import { Organization } from '../organizations/entities/organization.entity';
 import { ConnectWhatsappDto } from './dto/connect-whatsapp.dto';
@@ -116,12 +116,18 @@ export class WhatsappConnectionService {
     };
   }
 
-  async resolveByPhoneNumberId(
-    phoneNumberId: string,
+  resolveByPhoneNumberId(phoneNumberId: string) {
+    return this.resolve({ phoneNumberId, status: 'active' });
+  }
+
+  resolveByOrganizationId(organizationId: string) {
+    return this.resolve({ organizationId, status: 'active' });
+  }
+
+  private async resolve(
+    where: FindOptionsWhere<WhatsappConnection>,
   ): Promise<ResolvedConnection | null> {
-    const conn = await this.repo.findOne({
-      where: { phoneNumberId, status: 'active' },
-    });
+    const conn = await this.repo.findOne({ where });
     if (!conn) return null;
     return {
       organizationId: conn.organizationId,
