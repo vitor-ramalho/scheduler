@@ -17,6 +17,7 @@ import { Client } from '../clients/entities/client.entity';
 import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
+import { formatWhen } from '../common/format-when';
 
 @Injectable()
 export class AppointmentsService {
@@ -226,34 +227,12 @@ export class AppointmentsService {
     return this.toListItem(await this.appointmentRepository.save(appointment));
   }
 
-  // Dates are stored as UTC; people read them in the clinic's timezone.
-  private formatWhen(start: Date, timeZone: string) {
-    const date = new Date(start);
-    return {
-      date: date.toLocaleDateString('pt-BR', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        timeZone,
-      }),
-      time: date.toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone,
-      }),
-    };
-  }
-
   private async sendRescheduledEmail(appointment: Appointment) {
     await this.emailService.sendAppointmentRescheduled({
       clientEmail: appointment.client.email as string,
       clientName: appointment.client.name,
       professionalName: appointment.professional.name,
-      ...this.formatWhen(
-        appointment.startDate,
-        appointment.organization.timezone,
-      ),
+      ...formatWhen(appointment.startDate, appointment.organization.timezone),
       organizationName: appointment.organization.name,
       organizationPhone: appointment.organization.phone,
       organizationEmail: appointment.organization.email,
@@ -263,7 +242,7 @@ export class AppointmentsService {
   // Send appointment emails asynchronously
   private async sendAppointmentEmails(appointment: Appointment): Promise<void> {
     try {
-      const { date: dateStr, time: timeStr } = this.formatWhen(
+      const { date: dateStr, time: timeStr } = formatWhen(
         appointment.startDate,
         appointment.organization.timezone,
       );

@@ -5,6 +5,11 @@ import { ConfigService } from '@nestjs/config';
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+export const REMINDER_EMAIL_INTRO =
+  'Este é um lembrete da sua consulta. Confira os dados:';
+export const reminderEmailSubject = (organizationName: string) =>
+  `Lembrete de Consulta - ${organizationName}`;
+
 @Injectable()
 export class EmailService {
   private transporter: Transporter;
@@ -51,6 +56,27 @@ export class EmailService {
       this.logger.error(`Failed to send confirmation email: ${message}`);
       // Don't throw - we don't want to block appointment creation if email fails
     }
+  }
+
+  /**
+   * Reminder before the appointment. Unlike the other sends this one THROWS on
+   * failure: the reminder log records the reason and retries. Returns the message id.
+   */
+  async sendAppointmentReminder(
+    data: Parameters<EmailService['sendAppointmentRescheduled']>[0],
+  ): Promise<string> {
+    const html = this.createAppointmentConfirmationTemplate({
+      ...data,
+      heading: 'Lembrete de Consulta',
+      intro: REMINDER_EMAIL_INTRO,
+    });
+    const info = (await this.transporter.sendMail({
+      from: this.configService.get('email.from'),
+      to: data.clientEmail,
+      subject: reminderEmailSubject(data.organizationName),
+      html,
+    })) as { messageId?: string };
+    return info.messageId ?? '';
   }
 
   /**
