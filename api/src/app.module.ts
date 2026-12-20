@@ -15,6 +15,8 @@ import { BackofficeModule } from './backoffice/backoffice.module';
 import { AdminManagementModule } from './admin-management/admin-management.module';
 import { ServicesModule } from './services/services.module';
 import { EmailModule } from './notification/email.module';
+import { WhatsappModule } from './whatsapp/whatsapp.module';
+import { BookingModule } from './booking/booking.module';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { EmailModule } from './notification/email.module';
     AdminManagementModule,
     ServicesModule,
     EmailModule,
+    WhatsappModule,
+    BookingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

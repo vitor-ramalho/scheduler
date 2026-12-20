@@ -43,7 +43,7 @@ async function bootstrap() {
     await dataSource.destroy();
     logger.log('✅ Migration process completed successfully!');
 
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, { rawBody: true });
 
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
