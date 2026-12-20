@@ -11,6 +11,11 @@ import { Client } from '../../clients/entities/client.entity';
 import { Professional } from '../../professional/entities/professional.entity';
 import { Appointment } from '../../appointments/entities/appointment.entity';
 
+export interface OrganizationSettings {
+  reminders: { email: boolean; whatsapp: boolean; leadHours: number[] };
+  whatsappBooking: boolean;
+}
+
 @Entity({ name: 'organizations' })
 export class Organization {
   @PrimaryGeneratedColumn('uuid')
@@ -33,6 +38,20 @@ export class Organization {
 
   @Column({ default: false })
   enabled: boolean;
+
+  // IANA name; the working hours and every date shown to people use it.
+  @Column({ default: 'America/Sao_Paulo' })
+  timezone: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  address?: string | null;
+
+  @Column({
+    type: 'jsonb',
+    default: () =>
+      `'{"reminders":{"email":true,"whatsapp":false,"leadHours":[24]},"whatsappBooking":false}'`,
+  })
+  settings: OrganizationSettings;
 
   @OneToMany(() => User, (user) => user.organization)
   users: User[];

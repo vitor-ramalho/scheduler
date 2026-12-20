@@ -310,3 +310,12 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
   - Fases 1–5 vão para produção com tudo desligado por padrão (`whatsappBooking: false`, sem
     conexão), então não há mudança visível até a Fase 6.
   - As Fases 1–2 podem seguir enquanto o Vitor cuida do app Meta.
+
+## Status: Fase 1 (tarefas 1–5) implementada na working tree de `feat/whatsapp-1-dados`
+- Migrations `1766200000000`–`1766200000003` (unicidade por clínica + consentimento, expediente + serviços,
+  `serviceId`/`source` + exclusion constraint, fuso/endereço/settings da clínica). Up/down/up testado.
+- Os índices antigos eram só `UQ_clients_identifier` no banco de dev (o `unique` de email/phone só existia
+  na entidade); a migration remove qualquer `UNIQUE` de coluna única nessas colunas, qualquer que seja o nome.
+- `409 CLIENT_DUPLICATE|PROFESSIONAL_DUPLICATE {field}` e `409 APPOINTMENT_CONFLICT` (23P01) vêm do
+  `DatabaseExceptionFilter`.
+- Teste de integração com Postgres real: `npx jest --config ./test/jest-e2e.json test/data-foundation`.

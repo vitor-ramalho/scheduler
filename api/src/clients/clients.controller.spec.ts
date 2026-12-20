@@ -48,9 +48,13 @@ describe('ClientsController', () => {
 
       jest.spyOn(service, 'create').mockResolvedValue(createdClient as any);
 
-      const result = await controller.create(clientData, 'org-id');
+      const result = await controller.create(clientData, 'org-id', 'user-id');
 
-      expect(service.create).toHaveBeenCalledWith(clientData, 'org-id');
+      expect(service.create).toHaveBeenCalledWith(
+        clientData,
+        'org-id',
+        'user-id',
+      );
       expect(result).toEqual(createdClient);
     });
   });
@@ -124,9 +128,19 @@ describe('ClientsController', () => {
 
       jest.spyOn(service, 'update').mockResolvedValue(updatedClient as any);
 
-      const result = await controller.update('1', clientData, 'org-id');
+      const result = await controller.update(
+        '1',
+        clientData,
+        'org-id',
+        'user-id',
+      );
 
-      expect(service.update).toHaveBeenCalledWith('1', clientData, 'org-id');
+      expect(service.update).toHaveBeenCalledWith(
+        '1',
+        clientData,
+        'org-id',
+        'user-id',
+      );
       expect(result).toEqual(updatedClient);
     });
 
@@ -140,12 +154,13 @@ describe('ClientsController', () => {
         .mockRejectedValue(new NotFoundException('Client not found'));
 
       await expect(
-        controller.update('nonexistent', clientData, 'org-id'),
+        controller.update('nonexistent', clientData, 'org-id', 'user-id'),
       ).rejects.toThrow(NotFoundException);
       expect(service.update).toHaveBeenCalledWith(
         'nonexistent',
         clientData,
         'org-id',
+        'user-id',
       );
     });
   });

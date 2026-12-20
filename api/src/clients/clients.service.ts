@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Client } from './entities/client.entity';
-import { ClientDto } from './dto/client.dto';
+import { ClientDto, UpdateClientDto } from './dto/client.dto';
 
 @Injectable()
 export class ClientsService {
@@ -11,11 +11,30 @@ export class ClientsService {
     private readonly clientRepository: Repository<Client>,
   ) {}
 
-  create(clientData: ClientDto, organizationId: string) {
+  // Consent audit fields are only ever written here, never from the DTO.
+  private applyConsent(
+    client: Partial<Client>,
+    consent: boolean | undefined,
+    userId?: string,
+  ) {
+    if (consent === true && !client.whatsappConsentAt) {
+      client.whatsappConsentAt = new Date();
+      client.whatsappConsentByUserId = userId ?? null;
+      client.whatsappConsentSource = 'recepcao';
+    } else if (consent === false) {
+      client.whatsappConsentAt = null;
+      client.whatsappConsentByUserId = null;
+      client.whatsappConsentSource = null;
+    }
+  }
+
+  create(clientData: ClientDto, organizationId: string, userId?: string) {
+    const { whatsappConsent, ...fields } = clientData;
     const client = this.clientRepository.create({
-      ...clientData,
+      ...fields,
       organization: { id: organizationId },
     });
+    this.applyConsent(client, whatsappConsent, userId);
     return this.clientRepository.save(client);
   }
 
@@ -39,8 +58,9 @@ export class ClientsService {
 
   async update(
     id: string,
-    clientData: Partial<Client>,
+    clientData: UpdateClientDto,
     organizationId: string,
+    userId?: string,
   ) {
     const client = await this.clientRepository.findOne({
       where: { id, organization: { id: organizationId } },
@@ -48,7 +68,9 @@ export class ClientsService {
     if (!client) {
       throw new NotFoundException('Client not found');
     }
-    Object.assign(client, clientData);
+    const { whatsappConsent, ...fields } = clientData;
+    Object.assign(client, fields);
+    this.applyConsent(client, whatsappConsent, userId);
     return this.clientRepository.save(client);
   }
 

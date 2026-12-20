@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsEmail } from 'class-validator';
+import { IsOptional, IsString, IsEmail, IsTimeZone } from 'class-validator';
 
 export class UpdateOrganizationDto {
   @IsOptional()
@@ -20,4 +20,12 @@ export class UpdateOrganizationDto {
   @IsOptional()
   @IsEmail()
   email?: string;
+
+  @IsOptional()
+  @IsTimeZone()
+  timezone?: string;
+
+  @IsOptional()
+  @IsString()
+  address?: string;
 }

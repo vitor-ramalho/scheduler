@@ -42,8 +42,9 @@ export class ClientsController {
   create(
     @Body() clientData: ClientDto,
     @GetUser('organizationId') organizationId: string,
+    @GetUser('sub') userId: string,
   ) {
-    return this.clientsService.create(clientData, organizationId);
+    return this.clientsService.create(clientData, organizationId, userId);
   }
 
   @ApiOperation({ summary: 'Get all clients for an organization' })
@@ -83,8 +84,9 @@ export class ClientsController {
     @Param('id') id: string,
     @Body() clientData: UpdateClientDto,
     @GetUser('organizationId') organizationId: string,
+    @GetUser('sub') userId: string,
   ) {
-    return this.clientsService.update(id, clientData, organizationId);
+    return this.clientsService.update(id, clientData, organizationId, userId);
   }
 
   @ApiOperation({ summary: 'Delete a client' })

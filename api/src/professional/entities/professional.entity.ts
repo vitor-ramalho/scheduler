@@ -10,6 +10,12 @@ import {
 import { Organization } from '../../organizations/entities/organization.entity';
 import { Appointment } from '../../appointments/entities/appointment.entity';
 
+export interface WorkingHours {
+  weekday: number; // 0 (Sunday) - 6
+  start: string; // HH:mm in the organization timezone
+  end: string;
+}
+
 @Entity({ name: 'professionals' })
 export class Professional {
   @PrimaryGeneratedColumn('uuid')
@@ -18,11 +24,16 @@ export class Professional {
   @Column()
   name: string;
 
-  @Column({ unique: true, nullable: true })
+  // email / phone are unique per organization (partial unique indexes in the
+  // ClientsProfessionalsUniquePerOrg migration), not declared here.
+  @Column({ nullable: true })
   email?: string;
 
-  @Column({ unique: true, nullable: true })
+  @Column({ nullable: true })
   phone?: string;
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  workingHours: WorkingHours[];
 
   @ManyToOne(() => Organization, (organization) => organization.professionals)
   organization: Organization;

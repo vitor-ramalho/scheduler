@@ -9,6 +9,7 @@ import {
 import { Client } from '../../clients/entities/client.entity';
 import { Professional } from '../../professional/entities/professional.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { Service } from '../../services/entities/service.entity';
 
 export const APPOINTMENT_STATUSES = [
   'agendado',
@@ -18,6 +19,9 @@ export const APPOINTMENT_STATUSES = [
   'cancelado',
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+
+export const APPOINTMENT_SOURCES = ['agenda', 'whatsapp'] as const;
+export type AppointmentSource = (typeof APPOINTMENT_SOURCES)[number];
 
 @Entity({ name: 'appointments' })
 export class Appointment {
@@ -29,6 +33,9 @@ export class Appointment {
 
   @ManyToOne(() => Professional, (professional) => professional.appointments)
   professional: Professional;
+
+  @ManyToOne(() => Service, { nullable: true, onDelete: 'SET NULL' })
+  service: Service | null;
 
   @ManyToOne(() => Organization, (organization) => organization.appointments, {
     eager: true,
@@ -48,6 +55,15 @@ export class Appointment {
     default: 'agendado',
   })
   status: AppointmentStatus;
+
+  // Never settable through the HTTP DTO: the WhatsApp flow sets it internally.
+  @Column({
+    type: 'enum',
+    enum: APPOINTMENT_SOURCES,
+    enumName: 'appointments_source_enum',
+    default: 'agenda',
+  })
+  source: AppointmentSource;
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;

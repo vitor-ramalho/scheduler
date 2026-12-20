@@ -13,6 +13,7 @@ import { ProfessionalModule } from './professional/professional.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { BackofficeModule } from './backoffice/backoffice.module';
 import { AdminManagementModule } from './admin-management/admin-management.module';
+import { ServicesModule } from './services/services.module';
 import { EmailModule } from './notification/email.module';
 
 @Module({
@@ -42,6 +43,7 @@ import { EmailModule } from './notification/email.module';
     DashboardModule,
     BackofficeModule,
     AdminManagementModule,
+    ServicesModule,
     EmailModule,
   ],
   controllers: [AppController],

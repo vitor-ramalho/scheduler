@@ -10,6 +10,7 @@ import { Professional } from '../professional/entities/professional.entity';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 import { Appointment, AppointmentStatus } from './entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
+import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 
@@ -22,6 +23,8 @@ export class AppointmentsService {
     private readonly clientRepository: Repository<Client>,
     @InjectRepository(Professional)
     private readonly professionalRepository: Repository<Professional>,
+    @InjectRepository(Service)
+    private readonly serviceRepository: Repository<Service>,
     private readonly emailService: EmailService,
   ) {}
 
@@ -41,15 +44,36 @@ export class AppointmentsService {
       throw new NotFoundException('Client not found');
     }
 
-    await this.assertNoConflict(
-      organizationId,
-      professionalId,
-      new Date(appointmentData.startDate),
-      new Date(appointmentData.endDate),
-    );
+    const { serviceId, ...fields } = appointmentData;
+    const service = serviceId
+      ? await this.serviceRepository.findOne({
+          where: { id: serviceId, organization: { id: organizationId } },
+        })
+      : null;
+    if (serviceId && !service) {
+      throw new NotFoundException('Service not found');
+    }
+
+    const start = new Date(appointmentData.startDate);
+    let end: Date;
+    if (appointmentData.endDate) {
+      end = new Date(appointmentData.endDate);
+    } else if (service) {
+      end = new Date(start.getTime() + service.durationMin * 60_000);
+    } else {
+      throw new BadRequestException('endDate is required without a service');
+    }
+    if (end < start) {
+      throw new BadRequestException('endDate must not be before startDate');
+    }
+
+    await this.assertNoConflict(organizationId, professionalId, start, end);
 
     const appointment = this.appointmentRepository.create({
-      ...appointmentData,
+      ...fields,
+      startDate: start,
+      endDate: end,
+      service,
       client,
       organization: {
         id: organizationId,
@@ -109,7 +133,7 @@ export class AppointmentsService {
   private async findOwned(id: string, organizationId: string) {
     const appointment = await this.appointmentRepository.findOne({
       where: { id, organization: { id: organizationId } },
-      relations: ['client', 'professional', 'organization'],
+      relations: ['client', 'professional', 'organization', 'service'],
     });
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
@@ -195,22 +219,34 @@ export class AppointmentsService {
     return this.toListItem(await this.appointmentRepository.save(appointment));
   }
 
-  private async sendRescheduledEmail(appointment: Appointment) {
-    const date = new Date(appointment.startDate);
-    await this.emailService.sendAppointmentRescheduled({
-      clientEmail: appointment.client.email,
-      clientName: appointment.client.name,
-      professionalName: appointment.professional.name,
+  // Dates are stored as UTC; people read them in the clinic's timezone.
+  private formatWhen(start: Date, timeZone: string) {
+    const date = new Date(start);
+    return {
       date: date.toLocaleDateString('pt-BR', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone,
       }),
       time: date.toLocaleTimeString('pt-BR', {
         hour: '2-digit',
         minute: '2-digit',
+        timeZone,
       }),
+    };
+  }
+
+  private async sendRescheduledEmail(appointment: Appointment) {
+    await this.emailService.sendAppointmentRescheduled({
+      clientEmail: appointment.client.email as string,
+      clientName: appointment.client.name,
+      professionalName: appointment.professional.name,
+      ...this.formatWhen(
+        appointment.startDate,
+        appointment.organization.timezone,
+      ),
       organizationName: appointment.organization.name,
       organizationPhone: appointment.organization.phone,
       organizationEmail: appointment.organization.email,
@@ -220,29 +256,24 @@ export class AppointmentsService {
   // Send appointment emails asynchronously
   private async sendAppointmentEmails(appointment: Appointment): Promise<void> {
     try {
-      const appointmentDate = new Date(appointment.startDate);
-      const dateStr = appointmentDate.toLocaleDateString('pt-BR', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-      const timeStr = appointmentDate.toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      const { date: dateStr, time: timeStr } = this.formatWhen(
+        appointment.startDate,
+        appointment.organization.timezone,
+      );
 
-      // Send confirmation to client
-      await this.emailService.sendAppointmentConfirmation({
-        clientEmail: appointment.client.email,
-        clientName: appointment.client.name,
-        professionalName: appointment.professional.name,
-        date: dateStr,
-        time: timeStr,
-        organizationName: appointment.organization.name,
-        organizationPhone: appointment.organization.phone,
-        organizationEmail: appointment.organization.email,
-      });
+      // Send confirmation to client (clients may have no email)
+      if (appointment.client.email) {
+        await this.emailService.sendAppointmentConfirmation({
+          clientEmail: appointment.client.email,
+          clientName: appointment.client.name,
+          professionalName: appointment.professional.name,
+          date: dateStr,
+          time: timeStr,
+          organizationName: appointment.organization.name,
+          organizationPhone: appointment.organization.phone,
+          organizationEmail: appointment.organization.email,
+        });
+      }
 
       // Send notification to professional (only if email is available)
       if (appointment.professional.email) {
@@ -266,7 +297,7 @@ export class AppointmentsService {
   async findAppointments(organizationId: string) {
     const appointments = await this.appointmentRepository.find({
       where: { organization: { id: organizationId } },
-      relations: ['client', 'professional'],
+      relations: ['client', 'professional', 'service'],
     });
 
     return appointments.map((appointment) => this.toListItem(appointment));
@@ -285,7 +316,7 @@ export class AppointmentsService {
           id: professionalId,
         },
       },
-      relations: ['client', 'professional'],
+      relations: ['client', 'professional', 'service'],
     });
 
     // Retorna lista vazia se não houver agendamentos, não um erro

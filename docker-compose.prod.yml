@@ -34,6 +34,7 @@ services:
     environment:
       # Application
       - NODE_ENV=production
+      - TZ=UTC # timestamp columns have no tz: keep the process in UTC
       - PORT=3000
       
       # Database

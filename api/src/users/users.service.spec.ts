@@ -21,6 +21,11 @@ describe('UsersService', () => {
     phone: '+1234567890',
     email: 'test@org.com',
     enabled: true,
+    timezone: 'America/Sao_Paulo',
+    settings: {
+      reminders: { email: true, whatsapp: false, leadHours: [24] },
+      whatsappBooking: false,
+    },
     users: [],
     clients: [],
     professionals: [],

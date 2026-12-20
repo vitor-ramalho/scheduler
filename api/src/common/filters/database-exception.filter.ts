@@ -14,7 +14,13 @@ interface DatabaseErrorResponse {
   error: string;
   timestamp: string;
   path: string;
+  code?: string;
+  field?: string;
+  conflictStart?: string;
 }
+
+// Unique indexes created by the ClientsProfessionalsUniquePerOrg migration.
+const DUPLICATE_INDEX = /^UQ_(clients|professionals)_org_(\w+)$/;
 
 @Catch(TypeORMError)
 export class DatabaseExceptionFilter implements ExceptionFilter {
@@ -29,19 +35,37 @@ export class DatabaseExceptionFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Database error';
     let error = 'Internal Server Error';
+    let extra: Pick<DatabaseErrorResponse, 'code' | 'field'> = {};
 
     // Handle specific TypeORM errors with more appropriate status codes
     if (exception instanceof QueryFailedError) {
       this.logger.error(`Query failed: ${exception.message}`, exception.stack);
 
       // You can extract the specific error code and customize based on the database
-      const pgError = exception as unknown as { code: string };
+      const pgError = exception as unknown as {
+        code: string;
+        constraint?: string;
+      };
 
       if (pgError.code === '23505') {
         // Unique violation
         status = HttpStatus.CONFLICT;
         message = 'Resource already exists';
         error = 'Conflict';
+        const duplicate = DUPLICATE_INDEX.exec(pgError.constraint ?? '');
+        if (duplicate) {
+          extra = {
+            code: `${duplicate[1] === 'clients' ? 'CLIENT' : 'PROFESSIONAL'}_DUPLICATE`,
+            field: duplicate[2],
+          };
+          message = `A record with this ${duplicate[2]} already exists`;
+        }
+      } else if (pgError.code === '23P01') {
+        // Exclusion violation: the professional's slot was taken by a concurrent request
+        status = HttpStatus.CONFLICT;
+        message = 'Professional already has an appointment in this period';
+        error = 'Conflict';
+        extra = { code: 'APPOINTMENT_CONFLICT' };
       } else if (pgError.code === '23503') {
         // Foreign key violation
         status = HttpStatus.BAD_REQUEST;
@@ -71,6 +95,7 @@ export class DatabaseExceptionFilter implements ExceptionFilter {
       error,
       timestamp: new Date().toISOString(),
       path,
+      ...extra,
     };
 
     response.status(status).json(responseBody);

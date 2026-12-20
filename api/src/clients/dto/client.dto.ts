@@ -1,5 +1,6 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsString,
   IsEmail,
   Matches,
@@ -23,10 +24,18 @@ export class ClientDto {
   @IsNotEmpty()
   phone: string;
 
-  @ApiProperty({ example: 'john.doe@example.com' })
+  @ApiPropertyOptional({ example: 'john.doe@example.com' })
+  @IsOptional()
   @IsEmail()
-  @IsNotEmpty()
-  email: string;
+  email?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Client accepts WhatsApp reminders. Date, user and source of the consent are recorded by the server.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  whatsappConsent?: boolean;
 }
 
 export class UpdateClientDto extends PartialType(ClientDto) {}

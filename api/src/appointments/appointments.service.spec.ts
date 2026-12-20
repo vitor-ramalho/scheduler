@@ -10,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Professional } from '../professional/entities/professional.entity';
+import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 
@@ -19,6 +20,7 @@ describe('AppointmentsService', () => {
   let clientRepository: Repository<Client>;
   let professionalRepository: Repository<Professional>;
   let emailService: EmailService;
+  let serviceRepository: { findOne: jest.Mock };
 
   const mockAppointment = {
     id: '1',
@@ -64,6 +66,10 @@ describe('AppointmentsService', () => {
           useValue: { findOne: jest.fn() },
         },
         {
+          provide: getRepositoryToken(Service),
+          useValue: { findOne: jest.fn() },
+        },
+        {
           provide: EmailService,
           useValue: {
             sendAppointmentConfirmation: jest.fn(),
@@ -82,6 +88,7 @@ describe('AppointmentsService', () => {
     );
     professionalRepository = module.get(getRepositoryToken(Professional));
     emailService = module.get(EmailService);
+    serviceRepository = module.get(getRepositoryToken(Service));
   });
 
   it('should be defined', () => {
@@ -120,6 +127,7 @@ describe('AppointmentsService', () => {
       });
       expect(appointmentRepository.create).toHaveBeenCalledWith({
         ...appointmentDto,
+        service: null,
         client: mockClient,
         organization: { id: 'org-1' },
         professional: { id: 'professional-1' },
@@ -153,7 +161,7 @@ describe('AppointmentsService', () => {
 
       expect(appointmentRepository.find).toHaveBeenCalledWith({
         where: { organization: { id: 'org-1' } },
-        relations: ['client', 'professional'],
+        relations: ['client', 'professional', 'service'],
       });
       expect(result).toEqual(
         appointments.map((appointment) => ({
@@ -183,7 +191,7 @@ describe('AppointmentsService', () => {
           organization: { id: 'org-1' },
           professional: { id: 'professional-1' },
         },
-        relations: ['client', 'professional'],
+        relations: ['client', 'professional', 'service'],
       });
       expect(result).toEqual(appointments);
     });
@@ -379,6 +387,95 @@ describe('AppointmentsService', () => {
       await service.updateDetails('a1', 'org-1', { professionalId: 'p2' });
 
       expect(emailService.sendAppointmentRescheduled).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('service, endDate and timezone', () => {
+    const start = new Date('2030-01-01T13:00:00Z');
+
+    beforeEach(() => {
+      jest
+        .spyOn(clientRepository, 'findOne')
+        .mockResolvedValue(mockClient as Client);
+      (appointmentRepository.create as jest.Mock).mockImplementation((a) => a);
+      (appointmentRepository.save as jest.Mock).mockImplementation(
+        async (a) => ({ ...a, id: 'new' }),
+      );
+    });
+
+    it('computes endDate = start + durationMin when a service is given', async () => {
+      serviceRepository.findOne.mockResolvedValue({
+        id: 's1',
+        durationMin: 90,
+      });
+      // conflict query -> none, then the reload for the emails
+      (appointmentRepository.findOne as jest.Mock).mockResolvedValue(null);
+
+      await service.createAppointment(
+        { clientId: 'client-1', serviceId: 's1', startDate: start },
+        'org-1',
+        'professional-1',
+      );
+
+      expect(serviceRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 's1', organization: { id: 'org-1' } },
+      });
+      expect(appointmentRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          endDate: new Date('2030-01-01T14:30:00Z'),
+          service: { id: 's1', durationMin: 90 },
+        }),
+      );
+    });
+
+    it('404s for a service of another organization', async () => {
+      serviceRepository.findOne.mockResolvedValue(null);
+      await expect(
+        service.createAppointment(
+          { clientId: 'client-1', serviceId: 'other', startDate: start },
+          'org-1',
+          'professional-1',
+        ),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('400s without endDate and without a service', async () => {
+      await expect(
+        service.createAppointment(
+          { clientId: 'client-1', startDate: start },
+          'org-1',
+          'professional-1',
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('formats the email time in the organization timezone (13:00Z -> 10:00)', async () => {
+      (appointmentRepository.findOne as jest.Mock)
+        .mockResolvedValueOnce(null) // conflict query
+        .mockResolvedValueOnce({
+          startDate: start,
+          client: { name: 'Ana', email: 'ana@x.com' },
+          professional: { name: 'Dr P' },
+          organization: { name: 'Clinic', timezone: 'America/Sao_Paulo' },
+        });
+      (emailService.sendAppointmentConfirmation as jest.Mock).mockResolvedValue(
+        undefined,
+      );
+
+      await service.createAppointment(
+        {
+          clientId: 'client-1',
+          startDate: start,
+          endDate: new Date('2030-01-01T14:00:00Z'),
+        },
+        'org-1',
+        'professional-1',
+      );
+      await new Promise(process.nextTick); // emails are fire-and-forget
+
+      expect(emailService.sendAppointmentConfirmation).toHaveBeenCalledWith(
+        expect.objectContaining({ time: '10:00' }),
+      );
     });
   });
 
