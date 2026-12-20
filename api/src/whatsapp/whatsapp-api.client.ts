@@ -50,12 +50,15 @@ export class WhatsappApiClient {
     data?: unknown,
   ): Promise<T> {
     const headers = { Authorization: `Bearer ${token}` };
+    // Callers hold a conversation row lock and the webhook waits on us: never hang.
+    const timeout = 10_000;
     try {
       const res =
         method === 'post'
-          ? await axios.post<T>(this.url(path), data, { headers })
+          ? await axios.post<T>(this.url(path), data, { headers, timeout })
           : await axios.get<T>(this.url(path), {
               headers,
+              timeout,
               params: data as Record<string, string>,
             });
       return res.data;

@@ -130,6 +130,10 @@ Isso cria os templates `lembrete_consulta` e `confirmacao_agendamento` na conta 
 aprovação da Meta é assíncrona (`GET /api/whatsapp/connection` mostra o status). `DELETE` no mesmo
 caminho desconecta.
 
+O agendamento pelo WhatsApp (`settings.whatsappBooking`) vem **desligado por padrão** em cada clínica: a
+clínica liga na configuração do WhatsApp, e sem isso o menu não oferece "Agendar consulta". Conectar o número não
+liga o agendamento.
+
 ## 6. Backups (cron do usuário `deploy`, horários diferentes)
 
 ```cron

@@ -47,4 +47,15 @@ describe('WhatsappInbound', () => {
     await inbound.onMessage(ctx, msg);
     expect(last).toHaveBeenCalled();
   });
+
+  it('runs lower priority first regardless of registration order; ties keep order', async () => {
+    const inbound = new WhatsappInbound();
+    const order: string[] = [];
+    inbound.registerMessageHandler(() => void order.push('default-a'));
+    inbound.registerMessageHandler(() => void order.push('late'), 50);
+    inbound.registerMessageHandler(() => void order.push('early'), 10);
+    inbound.registerMessageHandler(() => void order.push('default-b'));
+    await inbound.onMessage(ctx, msg);
+    expect(order).toEqual(['early', 'late', 'default-a', 'default-b']);
+  });
 });
