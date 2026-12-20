@@ -452,20 +452,71 @@ describe('ConversationService', () => {
     expect(s.booking.book).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['booking disabled', { booking: false }],
-    ['no offerable services', { services: [] }],
-  ])('%s: no "Agendar consulta" button', async (_n, over) => {
-    const s = setup(over);
-    await s.text('oi');
-    expect(lastButtons(s.api).map((b) => b.id)).toEqual([
-      'menu:mine',
-      'menu:human',
-    ]);
-    // a stale "book" tap does not start the flow either
-    await s.reply('menu:book');
-    expect(s.api.sendList).not.toHaveBeenCalled();
+  it('booking disabled: handler returns false and sends nothing', async () => {
+    const s = setup({ booking: false });
+    await expect(s.text('oi')).resolves.toBe(false);
+    expect(s.totalSent()).toBe(0);
   });
+
+  it('booking disabled: SAIR still reaches the reminder handler, the bot stays silent', async () => {
+    const s = setup({ booking: false });
+    s.svc.onModuleInit();
+    const reminder = jest.fn(
+      (_c: unknown, m: { type: string; body?: string }) =>
+        m.type === 'text' && m.body === 'SAIR',
+    );
+    s.inbound.registerMessageHandler(
+      reminder as never,
+      PRIORITY_REMINDER_REPLY,
+    );
+    await s.inbound.onMessage(
+      ctx,
+      normalizeMessage({
+        id: 'x1',
+        from: WA,
+        timestamp: '1',
+        type: 'text',
+        text: { body: 'SAIR' },
+      }),
+    );
+    expect(reminder).toHaveBeenCalled();
+    await s.inbound.onMessage(
+      ctx,
+      normalizeMessage({
+        id: 'x2',
+        from: WA,
+        timestamp: '1',
+        type: 'text',
+        text: { body: 'oi' },
+      }),
+    );
+    expect(s.totalSent()).toBe(0);
+  });
+
+  it('booking turned off mid-flow: next message gets no reply', async () => {
+    const s = setup();
+    await s.text('oi');
+    await s.reply('menu:book');
+    const sent = s.totalSent();
+    s.org.settings.whatsappBooking = false;
+    await expect(s.reply('svc:s1')).resolves.toBe(false);
+    expect(s.totalSent()).toBe(sent);
+  });
+
+  it.each([['no offerable services', { services: [] }]])(
+    '%s: no "Agendar consulta" button',
+    async (_n, over) => {
+      const s = setup(over);
+      await s.text('oi');
+      expect(lastButtons(s.api).map((b) => b.id)).toEqual([
+        'menu:mine',
+        'menu:human',
+      ]);
+      // a stale "book" tap does not start the flow either
+      await s.reply('menu:book');
+      expect(s.api.sendList).not.toHaveBeenCalled();
+    },
+  );
 
   it('stale or foreign ids and stray text re-prompt once, with no side effects', async () => {
     const s = setup();

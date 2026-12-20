@@ -5,6 +5,9 @@ import { config } from 'dotenv';
 import { join } from 'path';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { Organization } from '../src/organizations/entities/organization.entity';
+import { ClientsService } from '../src/clients/clients.service';
+import { ConflictException } from '@nestjs/common';
+import { User } from '../src/users/entities/user.entity';
 import { Client } from '../src/clients/entities/client.entity';
 import { Professional } from '../src/professional/entities/professional.entity';
 import { Appointment } from '../src/appointments/entities/appointment.entity';
@@ -141,5 +144,42 @@ describe('data foundation (real Postgres)', () => {
         .getRepository(Appointment)
         .count({ where: { professional: { id: professional.id } } }),
     ).toBe(1);
+  });
+
+  it('ClientsService: same-org duplicate -> 409 with existing, other org ok, GET carries the consenting user name', async () => {
+    if (!ds) return;
+    const [a, b] = [await newOrg('da'), await newOrg('db')];
+    const service = new ClientsService(ds.getRepository(Client));
+    const user = await ds.getRepository(User).findOne({ where: {} });
+    const first = await service.create(
+      { name: 'Ana', phone: '(11) 99999-0001', email: 'Ana@X.com' },
+      a.id,
+    );
+    const dupPhone = await service
+      .create({ name: 'Outra', phone: '+55 11 99999-0001' }, a.id)
+      .catch((e) => e);
+    expect(dupPhone).toBeInstanceOf(ConflictException);
+    expect(dupPhone.getResponse()).toMatchObject({
+      code: 'CLIENT_DUPLICATE',
+      field: 'phone',
+      existing: { id: first.id, name: 'Ana' },
+    });
+    const dupMail = await service
+      .create({ name: 'Outra', phone: '11988880000', email: 'ana@x.COM' }, a.id)
+      .catch((e) => e);
+    expect(dupMail.getResponse()).toMatchObject({ field: 'email' });
+    await service.create({ name: 'Ana', phone: '11999990001' }, b.id);
+    await service.update(first.id, { phone: '11999990001' }, a.id);
+
+    if (user) {
+      await service.update(first.id, { whatsappConsent: true }, a.id, user.id);
+      const [row] = await service.findAll(a.id);
+      expect(row.whatsappConsentByName).toBe(
+        `${user.firstName} ${user.lastName}`.trim(),
+      );
+      expect(row).not.toHaveProperty('whatsappConsentBy');
+      expect(row.name).toBe('Ana');
+      expect(row.whatsappConsentSource).toBe('recepcao');
+    }
   });
 });

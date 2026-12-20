@@ -4,6 +4,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ClientsService } from './clients.service';
 import { Client } from './entities/client.entity';
 import { ClientDto } from './dto/client.dto';
+import { fakeQb } from './fake-qb';
 
 describe('ClientsService whatsapp consent', () => {
   let service: ClientsService;
@@ -11,6 +12,7 @@ describe('ClientsService whatsapp consent', () => {
     create: jest.fn((x) => ({ ...x })),
     save: jest.fn(async (x) => x),
     findOne: jest.fn(),
+    createQueryBuilder: jest.fn(() => fakeQb()),
   };
 
   beforeEach(async () => {
@@ -84,6 +86,36 @@ describe('ClientsService whatsapp consent', () => {
     );
     expect(saved.whatsappConsentAt).toBe(at);
     expect(saved.whatsappConsentByUserId).toBe('user-1');
+  });
+
+  it('re-consent after SAIR clears the opt-out and writes a fresh audit', async () => {
+    repo.findOne.mockResolvedValue({
+      id: 'c1',
+      whatsappConsentAt: new Date('2020-01-01'),
+      whatsappConsentByUserId: 'user-1',
+      whatsappConsentSource: 'whatsapp',
+      whatsappOptOutAt: new Date('2020-02-01'),
+    });
+    const saved = await service.update(
+      'c1',
+      { whatsappConsent: true },
+      'org-1',
+      'user-2',
+    );
+    expect(saved.whatsappOptOutAt).toBeNull();
+    expect(saved.whatsappConsentByUserId).toBe('user-2');
+    expect(saved.whatsappConsentSource).toBe('recepcao');
+    expect(saved.whatsappConsentAt!.getTime()).toBeGreaterThan(
+      new Date('2020-01-01').getTime() - 1,
+    );
+    expect(saved.whatsappConsentAt).not.toEqual(new Date('2020-01-01'));
+  });
+
+  it('an opt-out alone is kept when consent is not sent', async () => {
+    const out = new Date('2030-02-01');
+    repo.findOne.mockResolvedValue({ id: 'c1', whatsappOptOutAt: out });
+    const saved = await service.update('c1', { name: 'X' }, 'org-1', 'u');
+    expect(saved.whatsappOptOutAt).toBe(out);
   });
 
   it('the DTO whitelist strips direct writes to the consent fields', async () => {
