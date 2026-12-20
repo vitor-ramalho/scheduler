@@ -5,6 +5,8 @@ const PAGES = [
   { path: "/dashboard/calendar", title: "Agenda" },
   { path: "/dashboard/clients", title: "Clientes" },
   { path: "/dashboard/professionals", title: "Profissionais" },
+  { path: "/dashboard/services", title: "Serviços" },
+  { path: "/dashboard/lembretes", title: "Lembretes" },
 ];
 
 const sidebarNav = (page: import("@playwright/test").Page) => page.locator("aside nav");
@@ -27,7 +29,7 @@ test("PRD#2 distinct icons and pt-BR labels", async ({ page, isMobile }) => {
   const links = sidebarNav(page).getByRole("link");
   await expect(links).toHaveText(PAGES.map((p) => p.title));
   const icons = await links.locator("svg").evaluateAll((els) => els.map((e) => e.innerHTML));
-  expect(new Set(icons).size).toBe(4);
+  expect(new Set(icons).size).toBe(PAGES.length);
 });
 
 test("PRD#3 collapse persists after reload", async ({ page, isMobile }) => {

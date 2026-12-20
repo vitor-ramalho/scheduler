@@ -31,6 +31,10 @@ export interface IEvent {
   clientIdentifier?: string;
   status: AppointmentStatus;
   notes: string;
+  serviceName?: string;
+  serviceMinutes?: number;
+  source?: "agenda" | "whatsapp";
+  createdAt?: string;
 }
 
 export interface GridProps {
@@ -104,6 +108,10 @@ function CalendarContent() {
     clientIdentifier: a.client?.identifier,
     status: a.status ?? "agendado",
     notes: a.notes ?? "",
+    serviceName: a.service?.name,
+    serviceMinutes: a.service?.durationMin,
+    source: a.source,
+    createdAt: a.createdAt,
   })).filter((e) => showCancelled || e.status !== "cancelado"), [appointments, t, showCancelled]);
 
   const navigate = (dir: number) => setCurrentDate((d) => {

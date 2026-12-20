@@ -55,11 +55,13 @@ export class RemindersController {
     @GetUser('organizationId') organizationId: string,
     @Query('appointmentId') appointmentId?: string,
     @Query('page') page?: string,
+    @Query('channel') channel?: string,
   ) {
     return this.service.history(
       organizationId,
       appointmentId,
       Number(page) || 1,
+      channel === 'email' || channel === 'whatsapp' ? channel : undefined,
     );
   }
 }

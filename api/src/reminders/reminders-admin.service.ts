@@ -67,7 +67,7 @@ export class RemindersAdminService {
   // The rendered messages for a real appointment (given, else the next upcoming), else sample data.
   async preview(organizationId: string, appointmentId?: string) {
     const org = await this.org(organizationId);
-    const relations = ['professional', 'service'];
+    const relations = ['professional', 'service', 'client'];
     const a = appointmentId
       ? await this.appointments.findOne({
           where: { id: appointmentId, organization: { id: organizationId } },
@@ -90,6 +90,14 @@ export class RemindersAdminService {
     const def = TEMPLATE_DEFS.find((d) => d.name === TEMPLATE_REMINDER)!;
     return {
       sample: !a,
+      // Which appointment the preview used, so the UI can say so.
+      appointment: a
+        ? {
+            id: a.id,
+            clientName: a.client?.name ?? null,
+            startDate: a.startDate,
+          }
+        : null,
       email: {
         subject: reminderEmailSubject(clinic),
         text: [
@@ -118,15 +126,24 @@ export class RemindersAdminService {
     return ['Maria', 'consulta', 'Dr. João', date, time, org.name];
   }
 
-  async history(organizationId: string, appointmentId?: string, page?: number) {
+  async history(
+    organizationId: string,
+    appointmentId?: string,
+    page?: number,
+    channel?: 'email' | 'whatsapp',
+  ) {
     const p = Math.max(1, page ?? 1);
-    const rows = await this.logs.find({
-      where: { organizationId, ...(appointmentId && { appointmentId }) },
+    const [rows, total] = await this.logs.findAndCount({
+      where: {
+        organizationId,
+        ...(appointmentId && { appointmentId }),
+        ...(channel && { channel }),
+      },
       relations: ['appointment', 'appointment.client'],
       order: { createdAt: 'DESC' },
       ...(!appointmentId && { take: PAGE_SIZE, skip: (p - 1) * PAGE_SIZE }),
     });
-    return rows.map((r) => ({
+    const items = rows.map((r) => ({
       id: r.id,
       appointmentId: r.appointmentId,
       appointmentStart: r.appointmentStart,
@@ -139,5 +156,6 @@ export class RemindersAdminService {
       response: r.response,
       updatedAt: r.updatedAt,
     }));
+    return { items, total, pageSize: PAGE_SIZE };
   }
 }

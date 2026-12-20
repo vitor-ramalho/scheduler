@@ -163,8 +163,8 @@ test.describe("@gallery", () => {
     });
     test("appointment-dialog-conflict", async ({ page }, info) => {
       const dlg = await dlgOpen(page);
-      await dlg.getByRole("combobox").fill("car");
-      await dlg.getByRole("option").first().click();
+      await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).fill("car");
+      await dlg.getByRole("listbox").getByRole("option").first().click();
       await dlg.getByLabel("Horário", { exact: true }).fill("09:00");
       await dlg.getByRole("alert").waitFor();
       await shot(page, info.project.name, "appointment-dialog-conflict");

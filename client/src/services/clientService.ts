@@ -5,7 +5,27 @@ export interface Client {
   identifier?: string;
   name: string;
   phone: string;
-  email: string;
+  email?: string | null;
+  /** Write-only: the server records who/when/source of the consent. */
+  whatsappConsent?: boolean;
+  whatsappConsentAt?: string | null;
+  whatsappConsentSource?: "recepcao" | "whatsapp" | null;
+  /** Absent until the API ships the consenting user's name: the UI then omits the name. */
+  whatsappConsentByName?: string | null;
+  whatsappOptOutAt?: string | null;
+}
+
+export interface ClientDuplicate {
+  field: "phone" | "email";
+  existing: { id: string; name: string };
+}
+
+/** 409 CLIENT_DUPLICATE body, or undefined for any other error. */
+export function duplicateOf(err: unknown): ClientDuplicate | undefined {
+  const r = (err as { response?: { status?: number; data?: { code?: string; field?: "phone" | "email"; existing?: { id: string; name: string } } } })?.response;
+  return r?.status === 409 && r.data?.code === "CLIENT_DUPLICATE" && r.data.field && r.data.existing
+    ? { field: r.data.field, existing: r.data.existing }
+    : undefined;
 }
 
 export async function getClientByIdentifier(identifier: string) {

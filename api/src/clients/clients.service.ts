@@ -1,7 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Client } from './entities/client.entity';
+import { normalizePhoneBR } from '../whatsapp/phone';
 import { ClientDto, UpdateClientDto } from './dto/client.dto';
 
 @Injectable()
@@ -17,7 +22,10 @@ export class ClientsService {
     consent: boolean | undefined,
     userId?: string,
   ) {
-    if (consent === true && !client.whatsappConsentAt) {
+    // Re-consent after SAIR: fresh audit, opt-out cleared.
+    const reConsent = consent === true && !!client.whatsappOptOutAt;
+    if (reConsent) client.whatsappOptOutAt = null;
+    if (consent === true && (reConsent || !client.whatsappConsentAt)) {
       client.whatsappConsentAt = new Date();
       client.whatsappConsentByUserId = userId ?? null;
       client.whatsappConsentSource = 'recepcao';
@@ -28,8 +36,66 @@ export class ClientsService {
     }
   }
 
-  create(clientData: ClientDto, organizationId: string, userId?: string) {
+  // Same-org duplicate check so the 409 can say who already has the phone/email.
+  // The DB unique indexes stay as the race backstop (DatabaseExceptionFilter).
+  private async assertNotDuplicate(
+    organizationId: string,
+    data: { phone?: string; email?: string | null },
+    excludeId?: string,
+  ) {
+    const base = () => {
+      const qb = this.clientRepository
+        .createQueryBuilder('c')
+        .select(['c.id', 'c.name'])
+        .where('c."organizationId" = :organizationId', { organizationId });
+      return excludeId ? qb.andWhere('c.id != :excludeId', { excludeId }) : qb;
+    };
+    const phones = data.phone ? normalizePhoneBR(data.phone) : [];
+    const byPhone = phones.length
+      ? await base()
+          .andWhere(`regexp_replace(c.phone, '\\D', '', 'g') IN (:...phones)`, {
+            phones,
+          })
+          .getOne()
+      : null;
+    const byEmail = data.email
+      ? await base()
+          .andWhere('LOWER(c.email) = :email', {
+            email: data.email.toLowerCase(),
+          })
+          .getOne()
+      : null;
+    const hit = byPhone ?? byEmail;
+    if (hit) {
+      const field = byPhone ? 'phone' : 'email';
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'CLIENT_DUPLICATE',
+        field,
+        message: `J� existe um cliente com este ${field === 'phone' ? 'telefone' : 'e-mail'}`,
+        existing: { id: hit.id, name: hit.name },
+      });
+    }
+  }
+
+  // Flattens the consent-by join into a display name (never leaks the User row).
+  private present({ whatsappConsentBy, ...client }: Client) {
+    return {
+      ...client,
+      whatsappConsentByName: whatsappConsentBy
+        ? `${whatsappConsentBy.firstName} ${whatsappConsentBy.lastName}`.trim()
+        : null,
+    };
+  }
+
+  private readonly withConsentBy = {
+    relations: { whatsappConsentBy: true },
+    select: { whatsappConsentBy: { firstName: true, lastName: true } },
+  } as const;
+
+  async create(clientData: ClientDto, organizationId: string, userId?: string) {
     const { whatsappConsent, ...fields } = clientData;
+    await this.assertNotDuplicate(organizationId, fields);
     const client = this.clientRepository.create({
       ...fields,
       organization: { id: organizationId },
@@ -38,22 +104,24 @@ export class ClientsService {
     return this.clientRepository.save(client);
   }
 
-  findAll(organizationId: string) {
-    return this.clientRepository.find({
+  async findAll(organizationId: string) {
+    const rows = await this.clientRepository.find({
       where: { organization: { id: organizationId } },
+      ...this.withConsentBy,
     });
+    return rows.map((c) => this.present(c));
   }
 
   async findByIdentifier(identifier: string, organizationId: string) {
     console.log('client', { identifier, organizationId });
-    const client = await this.clientRepository.findOneBy({
-      identifier,
-      organization: { id: organizationId },
+    const client = await this.clientRepository.findOne({
+      where: { identifier, organization: { id: organizationId } },
+      ...this.withConsentBy,
     });
     if (!client) {
       throw new NotFoundException('Client not found');
     }
-    return client;
+    return this.present(client);
   }
 
   async update(
@@ -69,6 +137,11 @@ export class ClientsService {
       throw new NotFoundException('Client not found');
     }
     const { whatsappConsent, ...fields } = clientData;
+    await this.assertNotDuplicate(
+      organizationId,
+      { phone: fields.phone, email: fields.email },
+      id,
+    );
     Object.assign(client, fields);
     this.applyConsent(client, whatsappConsent, userId);
     return this.clientRepository.save(client);

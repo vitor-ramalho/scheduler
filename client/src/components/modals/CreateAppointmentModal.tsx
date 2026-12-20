@@ -14,7 +14,8 @@ import type { EditingAppointment } from "@/store/uiStore";
 import { addClient, fetchClients, type Client } from "@/services/clientService";
 import { clientMatches, digits, initialsOf } from "@/utils/search";
 import { colorFor } from "@/utils/professionalColors";
-import { fmtTime, pad2, toLocalInput } from "@/utils/dateUtils";
+import { fmtDuration, fmtTime, pad2, toLocalInput } from "@/utils/dateUtils";
+import { fetchServices, type ServiceItem } from "@/services/serviceService";
 import { formatPhoneInput } from "@/utils/utils";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export interface AppointmentData {
   startDate: string;
   endDate: string;
   duration: number;
+  serviceId?: string;
 }
 
 type Busy = { startDate: string; endDate: string };
@@ -113,16 +115,26 @@ export default function CreateAppointmentModal({
   const [busyStatus, setBusyStatus] = useState<"loading" | "ok" | "error">("loading");
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [serviceId, setServiceId] = useState("");
+  const [profNotice, setProfNotice] = useState(false); // professional cleared because they do not do the chosen service
   const [serverConflict, setServerConflict] = useState<string | null>(null); // conflictStart ISO from a 409
 
   useEffect(() => { fetchProfessionals(); }, [fetchProfessionals]);
+  // Optional: without active services (or if the call fails) the modal is exactly the one without services.
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    fetchServices().then((l) => { if (!cancelled) setServices(l.filter((x) => x.active)); }).catch(() => { if (!cancelled) setServices([]); });
+    return () => { cancelled = true; };
+  }, [isOpen]);
 
   // Mounted once in the layout: reset (and prefill) on every open.
   useEffect(() => {
     if (!isOpen) return;
     setQuery(""); setActive(0); setSelected(null); setCreating(false); setNewClient(EMPTY_NEW);
     setChosenProf(""); setDuration(DEFAULT_DURATION); setSubmitted(false); setSaving(false);
-    setServerConflict(null);
+    setServerConflict(null); setServiceId(""); setProfNotice(false);
     if (editing) {
       const from = new Date(editing.startDate);
       setSelected(editing.client as Client);
@@ -142,9 +154,24 @@ export default function CreateAppointmentModal({
     return () => { cancelled = true; };
   }, [isOpen, initialStart, editing]);
 
-  const profId = chosenProf || (professionals.some((p) => p.id === initialProfessionalId) ? initialProfessionalId! : professionals[0]?.id ?? "");
-  const profIndex = professionals.findIndex((p) => p.id === profId);
-  const profName = professionals[profIndex]?.name ?? "";
+  const service = services.find((x) => x.id === serviceId);
+  const offered = service ? professionals.filter((p) => service.professionals.some((sp) => sp.id === p.id)) : professionals;
+  // with a service the professional is always an explicit pick (cleared, never silently swapped)
+  const profId = service
+    ? (offered.some((p) => p.id === chosenProf) ? chosenProf : "")
+    : chosenProf || (professionals.some((p) => p.id === initialProfessionalId) ? initialProfessionalId! : professionals[0]?.id ?? "");
+  const profName = professionals.find((p) => p.id === profId)?.name ?? "";
+  const minutes = service ? service.durationMin : duration;
+
+  const chooseService = (id: string) => {
+    const next = services.find((x) => x.id === id);
+    const current = chosenProf || profId;
+    setServiceId(id);
+    if (!next) { setProfNotice(false); return; }
+    const ok = next.professionals.some((p) => p.id === current);
+    setChosenProf(ok ? current : "");
+    setProfNotice(!ok && !!current);
+  };
 
   // Own fetch (not appointmentStore.fetchAppointments): that store feeds the Agenda behind the dialog and would be overwritten.
   useEffect(() => {
@@ -157,7 +184,7 @@ export default function CreateAppointmentModal({
     return () => { cancelled = true; };
   }, [isOpen, profId, editing?.id]);
 
-  useEffect(() => { setServerConflict(null); }, [date, time, duration, profId]);
+  useEffect(() => { setServerConflict(null); }, [date, time, minutes, profId]);
 
   const results = useMemo(() => {
     const q = query.trim();
@@ -166,11 +193,11 @@ export default function CreateAppointmentModal({
   const queryDigits = digits(query);
   const canRegisterCpf = query.trim() !== "" && results.length === 0 && queryDigits.length === 11 && /^[\d.\-\s]+$/.test(query);
 
-  const slots = useMemo(() => (date ? freeSlots(busy, date, duration, new Date()) : []), [busy, date, duration]);
+  const slots = useMemo(() => (date ? freeSlots(busy, date, minutes, new Date()) : []), [busy, date, minutes]);
 
   const start = date && time ? startOf(date, time) : null;
-  const end = start ? new Date(start.getTime() + duration * 60_000) : null;
-  const conflict = start && busyStatus === "ok" ? findConflict(busy, start, duration) : undefined;
+  const end = start ? new Date(start.getTime() + minutes * 60_000) : null;
+  const conflict = start && busyStatus === "ok" ? findConflict(busy, start, minutes) : undefined;
 
   const errors = {
     client: !selected && !creating ? t("errors.client") : undefined,
@@ -239,7 +266,8 @@ export default function CreateAppointmentModal({
         professionalId: profId,
         startDate: start.toISOString(),
         endDate: end.toISOString(),
-        duration,
+        duration: minutes,
+        ...(service && { serviceId: service.id }),
       });
       setAppointment({ client: client!, ...response } as Parameters<typeof setAppointment>[0]);
       toast.success(t("toasts.created"));
@@ -260,6 +288,11 @@ export default function CreateAppointmentModal({
         from: `${day(new Date(editing.startDate))} · ${fmtTime(new Date(editing.startDate))}`,
         to: `${day(start)} · ${fmtTime(start)}`,
         professional: profName,
+      })
+    : start && end && profName && service
+    ? t("summaryService", {
+        date: cap(start.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "")),
+        start: fmtTime(start), end: fmtTime(end), professional: profName, duration: fmtDuration(minutes),
       })
     : start && end && profName
     ? t("summary", {
@@ -374,18 +407,30 @@ export default function CreateAppointmentModal({
             {alert(show(errors.client))}
           </section>
 
+          {/* Serviço (opcional): filtra os profissionais e define a duração */}
+          {!editing && services.length > 0 && (
+            <section>
+              <label htmlFor={`${uid}-svc`} className={label}>{t("service.label")} <span className="font-normal text-muted">{t("service.optional")}</span></label>
+              <select id={`${uid}-svc`} value={serviceId} onChange={(e) => chooseService(e.target.value)} className="h-10 w-full rounded-lg border border-input-border bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="">{t("service.none")}</option>
+                {services.map((x) => <option key={x.id} value={x.id}>{x.name} · {fmtDuration(x.durationMin)}</option>)}
+              </select>
+            </section>
+          )}
+
           {/* Profissional */}
           <section>
             <span id={`${uid}-prof`} className={label}>{t("professional")}</span>
             <div role="radiogroup" aria-labelledby={`${uid}-prof`} className="flex flex-wrap gap-2">
-              {professionals.map((p, i) => (
-                <button key={p.id} type="button" role="radio" aria-checked={p.id === profId} onClick={() => setChosenProf(p.id)} className={chip(p.id === profId)}>
+              {offered.map((p) => { const i = professionals.indexOf(p); return (
+                <button key={p.id} type="button" role="radio" aria-checked={p.id === profId} onClick={() => { setChosenProf(p.id); setProfNotice(false); }} className={chip(p.id === profId)}>
                   <span aria-hidden className="size-2.5 rounded-full" style={{ background: colorFor(i).dot }} />
                   {p.name}
                 </button>
-              ))}
+              ); })}
             </div>
-            {alert(show(errors.professional))}
+            {service && <p className="mt-1.5 text-sm text-muted">{t("service.onlyWho")}</p>}
+            {alert(profNotice ? t("service.pickProfessional") : show(errors.professional))}
           </section>
 
           {/* Data + Horário */}
@@ -415,8 +460,8 @@ export default function CreateAppointmentModal({
             </div>
           </section>
 
-          {/* Duração */}
-          <section>
+          {/* Duração: manual only without a service */}
+          {!service && <section>
             <span id={`${uid}-dur`} className={label}>{t("duration")}</span>
             <div role="radiogroup" aria-labelledby={`${uid}-dur`} className="inline-flex rounded-lg border border-input-border bg-white p-0.5">
               {DURATIONS.map((d) => (
@@ -432,7 +477,7 @@ export default function CreateAppointmentModal({
                 </button>
               ))}
             </div>
-          </section>
+          </section>}
         </div>
 
         <div className="flex flex-col gap-3 border-t border-border bg-[#F9FBFB] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">

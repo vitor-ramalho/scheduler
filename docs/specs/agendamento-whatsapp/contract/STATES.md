@@ -1,6 +1,6 @@
 # Contrato de UI — WhatsApp: serviços, expediente, lembretes e agendamento (Fase 6)
 - **Fonte visual:** `index.html`, servido localmente ou aberto direto no navegador.
-- **Gate:** o Stakeholder aprova antes das tarefas 19–22.
+- **Gate:** aprovado em 2026-12-19 (decisões no fim). Construir as tarefas 19–22 exatamente por este contrato.
 - Estado fora desta lista = lacuna de design. Não improvisar.
 - **Cores:** só tokens existentes (`globals.css`). Os selos verde, âmbar, azul e vermelho reaproveitam os
   pares `--color-status-*` e `--color-danger*` já aprovados, todos com contraste ≥ 6:1.
@@ -23,8 +23,8 @@
 | 3a | Cliente: consentimento padrão | criar cliente | e-mail "(opcional)"; checkbox desmarcado + ajuda | "Aceita receber lembretes por WhatsApp" / "Marque só se o cliente concordou. Sem isso ele recebe só e-mail." |
 | 3b | Cliente: consentido pela recepção | `whatsappConsentSource=recepcao` | checkbox marcado + linha de auditoria | "Registrado por <usuário> em <data> às <hora>." |
 | 3c | Cliente: consentido pelo WhatsApp | `whatsappConsentSource=whatsapp` | checkbox marcado + linha | "O cliente iniciou uma conversa pelo WhatsApp em <data> às <hora>." |
-| 3d | Cliente: pediu SAIR | `whatsappOptOutAt` preenchido | nota âmbar sob o checkbox | "O cliente respondeu SAIR em <data> às <hora> e não recebe mensagens automáticas. Marque de novo só se ele pedir para voltar." (ver questão 2) |
-| 3e | Cliente: telefone/e-mail repetido | API 409 `CLIENT_DUPLICATE` | erro sob o campo do `field`; dialog aberto | "Já existe um cliente com este telefone: <nome>." + "Abrir cadastro" (ver questão 3) |
+| 3d | Cliente: pediu SAIR | `whatsappOptOutAt` preenchido | nota âmbar sob o checkbox | "O cliente respondeu SAIR em <data> às <hora> e não recebe mensagens automáticas. Marque de novo só se ele pedir para voltar." (decisão 2) |
+| 3e | Cliente: telefone/e-mail repetido | API 409 `CLIENT_DUPLICATE` | erro sob o campo do `field`; dialog aberto | "Já existe um cliente com este telefone: <nome>." + "Abrir cadastro" (decisão 3) |
 | 4a | Novo agendamento com serviço | escolher Serviço | o select Serviço (opcional) filtra Profissional; o resumo mostra o fim calculado; a duração manual some enquanto há serviço | "Serviço (opcional)", "Só quem faz este serviço.", "… (1 h 30 min, pela duração do serviço)" |
 | 4b | Evento na grade | `source=whatsapp` | selo "WhatsApp" após o nome; linha 2 = serviço · status | "WhatsApp" |
 | 4c | Painel de detalhe | abrir evento | linhas novas: Serviço, Origem (se WhatsApp) e Lembretes (resumo do histórico) | "Marcado pelo cliente em <data> às <hora>", "Cliente confirmou pelo WhatsApp" |
@@ -67,15 +67,17 @@
   - Alvos ≥ 44 px no mobile.
   - Selos sempre com texto; cor nunca sozinha.
 
-## Questões abertas (decisão do Stakeholder)
-1. **Bot com agendamento desligado.** O PRD (A-AC9) diz que, com o agendamento pelo WhatsApp desligado, o menu do robô continua aparecendo, só sem "Agendar consulta". Numa clínica que só quer lembretes, o robô responderia a toda mensagem com o menu ("Meus agendamentos / Falar com a recepção").
-   - **Proposta:** desligado = robô em silêncio; só lembretes, SAIR e os botões dos lembretes funcionam.
-   - Hoje está implementado como o PRD diz.
-   - Decidir.
-2. **Voltar a receber após SAIR (3d).** A recepção pode remarcar o consentimento, o que limpa o opt-out? Hoje a API não limpa `whatsappOptOutAt` ao marcar de novo.
-   - **Proposta:** marcar de novo limpa o opt-out e registra quem fez.
-   - Exige um ajuste pequeno na API.
-3. **"Abrir cadastro" no 409 (3e).** A API devolve `field`, mas não o cliente existente. Para mostrar o nome e o link, a API precisa devolver o id e o nome do outro cliente. Alternativa sem mudar a API: só "Já existe um cliente com este telefone nesta clínica."
-4. **Valor do custo (5a).** "Cerca de R$ 0,04 por mensagem" vem de fontes terceiras (≈ US$ 0,008 / R$ 0,035, categoria utility). Confirmar na tabela da Meta antes de publicar, ou trocar por um link para a tabela oficial sem citar valor.
-5. **Conexão "pelo suporte" (5b)** até existir o Embedded Signup (Fase 7). O canal de suporte (e-mail?) precisa ser definido para a copy.
-6. **Opções de antecedência:** 1, 2, 12, 24 e 48 h é uma proposta. A API aceita qualquer valor de 1 a 72.
+## Gate 2026-12-19: aprovado pelo Stakeholder, com estas decisões
+1. **Agendamento pelo WhatsApp desligado:** o robô fica em silêncio. Só os lembretes, as respostas a
+   eles e o SAIR funcionam. O texto aparece no card (5a/5d): "Com esta opção desligada o robô não
+   responde mensagens…".
+   - Isso muda o PRD A-AC9: desligado = sem menu nenhum.
+   - Ligado sem serviço oferecível = menu sem "Agendar consulta".
+2. **Consentimento após SAIR:** marcar de novo limpa `whatsappOptOutAt` e registra a nova auditoria
+   (usuário e data). Exige ajuste na API.
+3. **409 de cliente repetido:** a API devolve `existing: { id, name }`, e a tela mostra "Já existe um
+   cliente com este telefone: <nome>." + "Abrir cadastro". Exige ajuste na API.
+4. **Custo da Meta:** não aparece na tela; o parágrafo foi removido de 5a.
+5. **Conexão pelo suporte** até a Fase 7, com texto genérico: "Fale com o suporte para conectar." Nenhum
+   canal específico definido.
+6. **Antecedência:** chips 1, 2, 12, 24 e 48 h, de 1 a 3 escolhidos.

@@ -5,9 +5,11 @@ import {
   ManyToOne,
   OneToMany,
   CreateDateColumn,
+  JoinColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { User } from '../../users/entities/user.entity';
 import { Appointment } from '../../appointments/entities/appointment.entity';
 
 export const WHATSAPP_CONSENT_SOURCES = ['recepcao', 'whatsapp'] as const;
@@ -40,6 +42,12 @@ export class Client {
 
   @Column({ type: 'uuid', nullable: true })
   whatsappConsentByUserId: string | null;
+
+  // Read-only join on the same column, only to show who registered the consent.
+  // No FK constraint in the DB (kept off to avoid a migration).
+  @ManyToOne(() => User, { nullable: true, createForeignKeyConstraints: false })
+  @JoinColumn({ name: 'whatsappConsentByUserId' })
+  whatsappConsentBy?: User | null;
 
   @Column({
     type: 'enum',

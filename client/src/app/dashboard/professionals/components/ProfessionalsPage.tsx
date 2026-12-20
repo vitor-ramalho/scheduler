@@ -27,9 +27,10 @@ export interface Professional {
   name: string;
   email?: string;
   phone?: string;
+  workingHours?: { weekday: number; start: string; end: string }[];
 }
 
-const EMPTY: Professional = { id: "", name: "", email: "", phone: "" };
+const EMPTY: Professional = { id: "", name: "", email: "", phone: "", workingHours: [] };
 
 const iconBtn = "inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-primary-tint hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-primary";
 const initials = (name: string) =>
@@ -56,7 +57,7 @@ function ProfessionalsContent() {
   useEffect(() => { load(); }, [load]);
 
   const openForm = (p: Professional | null) => {
-    setForm(p ? { id: p.id, name: p.name, email: p.email ?? "", phone: (p.phone ?? "").replace(/\D/g, "") } : EMPTY);
+    setForm(p ? { id: p.id, name: p.name, email: p.email ?? "", phone: (p.phone ?? "").replace(/\D/g, ""), workingHours: p.workingHours ?? [] } : EMPTY);
     setFormOpen(true);
   };
 

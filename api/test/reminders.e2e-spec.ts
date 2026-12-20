@@ -417,8 +417,8 @@ describe('reminders (real Postgres)', () => {
       d.getRepository(Appointment),
       w.logsRepo,
     );
-    expect(await admin.history(other.org.id, a1.id)).toEqual([]);
-    const mine = await admin.history(w.org.id, a1.id);
+    expect((await admin.history(other.org.id, a1.id)).items).toEqual([]);
+    const mine = (await admin.history(w.org.id, a1.id)).items;
     expect(mine.length).toBeGreaterThan(0);
     expect(mine[0].clientName).toBe('Maria');
   });

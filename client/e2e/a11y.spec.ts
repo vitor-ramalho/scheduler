@@ -1,8 +1,8 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-const PAGES = ["/dashboard", "/dashboard/calendar", "/dashboard/clients", "/dashboard/professionals"];
-const LINKS = ["Visão geral", "Agenda", "Clientes", "Profissionais"];
+const PAGES = ["/dashboard", "/dashboard/calendar", "/dashboard/clients", "/dashboard/professionals", "/dashboard/services", "/dashboard/lembretes"];
+const LINKS = ["Visão geral", "Agenda", "Clientes", "Profissionais", "Serviços", "Lembretes"];
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "desktop only"));
 
@@ -46,7 +46,7 @@ test("Enter activates each sidebar link", async ({ page }) => {
   for (const [i, name] of LINKS.entries()) {
     await page.locator("aside nav").getByRole("link", { name }).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`${["/dashboard$", "/calendar", "/clients", "/professionals"][i]}`));
+    await expect(page).toHaveURL(new RegExp(`${["/dashboard$", "/calendar", "/clients", "/professionals", "/services", "/lembretes"][i]}`));
   }
 });
 

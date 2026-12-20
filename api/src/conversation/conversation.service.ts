@@ -110,10 +110,11 @@ export class ConversationService implements OnModuleInit {
   }
 
   // The webhook only resolves clinics with an active connection, so every
-  // message that reaches this handler is ours: always `true`.
+  // message that reaches this handler is ours: `true`, except booking off.
   async onMessage(ctx: InboundContext, m: InboundMessage): Promise<boolean> {
     const org = await this.orgs.findOne({ where: { id: ctx.organizationId } });
-    if (!org) return false;
+    // Booking off: the bot stays silent (reminder replies still run first).
+    if (org?.settings?.whatsappBooking !== true) return false;
     return this.store.withConversation(org.id, m.from, async (conv) => {
       // Meta re-delivers: the same message must not run twice.
       if (conv.lastMessageId === m.id) return true;

@@ -23,7 +23,7 @@ function setup(found: object | null = appt) {
   const d = {
     orgs: { findOne: jest.fn().mockResolvedValue(org), update: jest.fn() },
     appointments: { findOne: jest.fn().mockResolvedValue(found) },
-    logs: { find: jest.fn().mockResolvedValue([]) },
+    logs: { findAndCount: jest.fn().mockResolvedValue([[], 0]) },
   };
   return {
     d,
@@ -47,11 +47,18 @@ describe('RemindersAdminService', () => {
     expect(p.whatsapp.body).not.toMatch(/\{\{/);
     expect(p.email.subject).toBe('Lembrete de Consulta - Clínica X');
     expect(p.email.text).toContain('22:30');
+    expect(p.appointment).toEqual({
+      id: 'a1',
+      clientName: 'Maria',
+      startDate: appt.startDate,
+    });
   });
 
   it('preview without appointments falls back to sample data', async () => {
     const { s } = setup(null);
-    expect((await s.preview('org1')).sample).toBe(true);
+    const p = await s.preview('org1');
+    expect(p.sample).toBe(true);
+    expect(p.appointment).toBeNull();
   });
 
   it('preview of an appointment of another org is 404', async () => {
@@ -67,15 +74,20 @@ describe('RemindersAdminService', () => {
   it('history is always scoped to the organization', async () => {
     const { s, d } = setup();
     await s.history('org1', 'a-of-another-org');
-    expect(d.logs.find.mock.calls[0][0].where).toEqual({
+    expect(d.logs.findAndCount.mock.calls[0][0].where).toEqual({
       organizationId: 'org1',
       appointmentId: 'a-of-another-org',
     });
-    await s.history('org1', undefined, 3);
-    expect(d.logs.find.mock.calls[1][0]).toMatchObject({
+    d.logs.findAndCount.mockResolvedValueOnce([[], 45]);
+    expect(await s.history('org1', undefined, 3, 'whatsapp')).toEqual({
+      items: [],
+      total: 45,
+      pageSize: 20,
+    });
+    expect(d.logs.findAndCount.mock.calls[1][0]).toMatchObject({
       take: 20,
       skip: 40,
-      where: { organizationId: 'org1' },
+      where: { organizationId: 'org1', channel: 'whatsapp' },
     });
   });
 
