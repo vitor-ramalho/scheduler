@@ -319,3 +319,16 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
 - `409 CLIENT_DUPLICATE|PROFESSIONAL_DUPLICATE {field}` e `409 APPOINTMENT_CONFLICT` (23P01) vêm do
   `DatabaseExceptionFilter`.
 - Teste de integração com Postgres real: `npx jest --config ./test/jest-e2e.json test/data-foundation`.
+
+## Status: Fase 2 (tarefas 6–7) implementada na working tree de `feat/whatsapp-2-operacoes`
+- `api/src/booking/availability.ts` (pura, `Intl` apenas): `availableSlots`, `zonedToUtc`, `localDate`,
+  `localDays`, `addDays`. O offset do fuso é calculado por data.
+- `api/src/booking/booking.service.ts` + `booking.module.ts`: `listServices`, `listProfessionals`,
+  `listDays`, `listSlots`, `findOrCreateClientByPhone`, `book` (revalida; `SlotTakenError` para
+  conflito/23P01), `upcoming`, `cancel` (avisa a recepção por e-mail) e `notifyReception`.
+  O módulo ainda não está importado no `AppModule`: a Fase 5 faz isso. Nada exposto por HTTP.
+- `AppointmentsService.createAppointment` ganhou o 4º argumento interno `{ source }`;
+  `AppointmentsModule` exporta o serviço. `EmailService.sendReceptionNotice` é novo.
+- `api/src/whatsapp/phone.ts`: `normalizePhoneBR` (candidatos com/sem 55 e com/sem o 9).
+- Testes: specs unitárias em `src/booking/` e `src/whatsapp/`; integração real
+  `npx jest --config ./test/jest-e2e.json test/booking` (dois `book()` simultâneos: um vence).
