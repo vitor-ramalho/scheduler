@@ -16,6 +16,9 @@ interface Appointment {
   endDate: string;   // ISO 8601 format
   status?: AppointmentStatus; // absent on just-created items: treated as agendado
   notes?: string | null;
+  service?: { id: string; name: string; durationMin: number } | null;
+  source?: "agenda" | "whatsapp";
+  createdAt?: string;
   client: Client
 }
 

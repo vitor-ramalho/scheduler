@@ -29,16 +29,16 @@ test("opening from the header shows every section with p1 and 30 min preselected
 
 test("search: 'car' lists Carlos Dias, Enter selects, Trocar returns to search", async ({ page }) => {
   const dlg = await open(page);
-  const box = dlg.getByRole("combobox");
+  const box = dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" });
   await box.fill("car");
-  await expect(dlg.getByRole("option")).toHaveCount(1);
+  await expect(dlg.getByRole("listbox").getByRole("option")).toHaveCount(1);
   await expect(dlg.getByRole("option", { name: /Carlos Dias/ })).toBeVisible();
   await box.press("Enter");
   await expect(dlg.getByText("Carlos Dias")).toBeVisible();
   await expect(dlg.getByText("(11) 98002-0002 · CPF 123.456.789-02")).toBeVisible();
   await expect(box).toHaveCount(0);
   await dlg.getByRole("button", { name: "Trocar" }).click();
-  await expect(dlg.getByRole("combobox")).toBeVisible();
+  await expect(dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" })).toBeVisible();
 });
 
 test("free times for p1 on the 18th exclude 09:00 and 10:30 and include 11:00; a chip sets Horário and the summary", async ({ page }) => {
@@ -67,8 +67,8 @@ test("a longer duration removes slots that would run into the next appointment",
 test("picking a busy time shows the conflict and does not submit", async ({ page }) => {
   const dlg = await open(page);
   const sent = posts(page);
-  await dlg.getByRole("combobox").fill("car");
-  await dlg.getByRole("combobox").press("Enter");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).fill("car");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).press("Enter");
   await dlg.getByLabel("Horário", { exact: true }).fill("09:00");
   await expect(dlg.getByRole("alert")).toHaveText("Dra. Carla Mendes já tem um atendimento às 09:00. Escolha um horário livre abaixo.");
   await dlg.getByRole("button", { name: "Agendar" }).click();
@@ -86,7 +86,7 @@ test("submitting without a client or time shows inline errors", async ({ page })
 
 test("existing client: POST appointment, success toast, dialog closes", async ({ page }) => {
   const dlg = await open(page);
-  await dlg.getByRole("combobox").fill("car");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).fill("car");
   await dlg.getByRole("option", { name: /Carlos Dias/ }).click();
   await free(dlg).getByRole("button", { name: "11:00" }).click();
   const req = page.waitForRequest((r) => r.method() === "POST" && /\/api\/appointments\/p1$/.test(r.url()));
@@ -120,7 +120,7 @@ test("+ Cliente novo: POST /clients then POST appointment", async ({ page }) => 
 
 test("an unknown CPF offers to register a client with it", async ({ page }) => {
   const dlg = await open(page);
-  await dlg.getByRole("combobox").fill("529.982.247-25");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).fill("529.982.247-25");
   await expect(dlg.getByText("Nenhum cliente encontrado.")).toBeVisible();
   await dlg.getByRole("button", { name: "+ Cadastrar cliente com este CPF" }).click();
   await expect(dlg.getByLabel("CPF (opcional)")).toHaveValue("529.982.247-25");
@@ -128,12 +128,12 @@ test("an unknown CPF offers to register a client with it", async ({ page }) => {
 
 test("reopening starts clean", async ({ page }) => {
   const dlg = await open(page);
-  await dlg.getByRole("combobox").fill("car");
-  await dlg.getByRole("combobox").press("Enter");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).fill("car");
+  await dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" }).press("Enter");
   await dlg.getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Novo agendamento" }).click();
-  await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue("");
+  await expect(page.getByRole("dialog").getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" })).toHaveValue("");
 });
 
 test("empty agenda slot click prefills date, time and the selected professional", async ({ page }) => {

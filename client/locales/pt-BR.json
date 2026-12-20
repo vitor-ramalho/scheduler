@@ -6,7 +6,9 @@
       "dashboard": "Visão geral",
       "calendar": "Agenda",
       "clients": "Clientes",
-      "professionals": "Profissionais"
+      "professionals": "Profissionais",
+      "services": "Serviços",
+      "lembretes": "Lembretes"
     },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
@@ -137,7 +139,8 @@
     },
     "showCancelled": "Mostrar cancelados",
     "noShows": "{count, plural, one {# falta} other {# faltas}}",
-    "cancelledCount": "{count, plural, one {+# cancelado} other {+# cancelados}}"
+    "cancelledCount": "{count, plural, one {+# cancelado} other {+# cancelados}}",
+    "whatsappBadge": "WhatsApp"
   },
   "CreateAppointmentModal": {
     "title": "Novo agendamento",
@@ -201,7 +204,15 @@
     "submitEdit": "Salvar",
     "savingEdit": "Salvando…",
     "summaryEdit": "De {from} → {to}",
-    "summaryEditProfessional": "De {from} → {to} com {professional}"
+    "summaryEditProfessional": "De {from} → {to} com {professional}",
+    "service": {
+      "label": "Serviço",
+      "optional": "(opcional)",
+      "none": "Sem serviço",
+      "onlyWho": "Só quem faz este serviço.",
+      "pickProfessional": "Escolha um profissional que faça este serviço"
+    },
+    "summaryService": "{date} · {start} – {end} ({duration}, pela duração do serviço)"
   },
   "ProfessionalsPage": {
     "title": "Profissionais",
@@ -250,6 +261,40 @@
       "deleted": "Profissional excluído",
       "saveFailed": "Não foi possível salvar o profissional",
       "deleteFailed": "Não foi possível excluir o profissional"
+    },
+    "hours": {
+      "title": "Expediente",
+      "help": "Usado para oferecer horários no WhatsApp.",
+      "none": "Sem expediente, este profissional não aparece no agendamento pelo WhatsApp. Na Agenda tudo continua igual.",
+      "off": "Não atende",
+      "add": "+ faixa",
+      "addFor": "Adicionar faixa em {day}",
+      "start": "Início de {day}",
+      "end": "Fim de {day}",
+      "remove": "Remover faixa {range} de {day}",
+      "copyMonday": "Copiar segunda para os dias úteis",
+      "short": {
+        "mon": "Seg",
+        "tue": "Ter",
+        "wed": "Qua",
+        "thu": "Qui",
+        "fri": "Sex",
+        "sat": "Sáb",
+        "sun": "Dom"
+      },
+      "long": {
+        "mon": "segunda",
+        "tue": "terça",
+        "wed": "quarta",
+        "thu": "quinta",
+        "fri": "sexta",
+        "sat": "sábado",
+        "sun": "domingo"
+      },
+      "errors": {
+        "overlap": "As faixas de {day} se sobrepõem.",
+        "order": "O fim precisa ser depois do início."
+      }
     }
   },
   "ClientsPage": {
@@ -273,13 +318,16 @@
     "form": {
       "name": "Nome completo",
       "email": "E-mail",
-      "phone": "Telefone",
+      "phone": "Telefone (WhatsApp)",
       "identifier": "CPF",
       "identifierHelper": "Opcional. Apenas números, 11 dígitos.",
       "placeholders": {
-        "identifier": "12345678901"
+        "identifier": "12345678901",
+        "email": "nome@exemplo.com"
       },
-      "required": "Campo obrigatório"
+      "required": "Campo obrigatório",
+      "optional": "(opcional)",
+      "emailInvalid": "Informe um e-mail válido."
     },
     "table": {
       "name": "Nome",
@@ -322,6 +370,19 @@
     "dialog": {
       "confirmDelete": "Excluir {name}?",
       "deleteWarning": "Esta ação não pode ser desfeita."
+    },
+    "consent": {
+      "label": "Aceita receber lembretes por WhatsApp",
+      "help": "Marque só se o cliente concordou. Sem isso ele recebe só e-mail.",
+      "byUser": "Registrado por {user} em {date} às {time}.",
+      "registered": "Registrado em {date} às {time}.",
+      "byClient": "O cliente iniciou uma conversa pelo WhatsApp em {date} às {time}.",
+      "optOut": "O cliente respondeu SAIR em {date} às {time} e não recebe mensagens automáticas. Marque de novo só se ele pedir para voltar."
+    },
+    "duplicate": {
+      "phone": "Já existe um cliente com este telefone: {name}.",
+      "email": "Já existe um cliente com este e-mail: {name}.",
+      "open": "Abrir cadastro"
     }
   },
   "OrganizationDisabled": {
@@ -417,6 +478,19 @@
       "body": "O horário fica livre para novos agendamentos e o agendamento sai da grade (use “Mostrar cancelados” para vê-lo). O cliente não é avisado.",
       "keep": "Manter",
       "cancelling": "Cancelando…"
+    },
+    "service": "Serviço",
+    "origin": "Origem",
+    "whatsapp": "WhatsApp",
+    "remindersLabel": "Lembretes",
+    "bookedByClient": "Marcado pelo cliente em {date} às {time}",
+    "bookedByClientNoDate": "Marcado pelo cliente",
+    "reminders": {
+      "confirmed": "Cliente confirmou pelo WhatsApp",
+      "declined": "Cliente cancelou pelo WhatsApp",
+      "optout": "Cliente pediu para sair (SAIR)",
+      "none": "Nenhum lembrete enviado ainda",
+      "error": "Não foi possível carregar os lembretes."
     }
   },
   "Meta": {
@@ -567,6 +641,200 @@
     "toggleError": {
       "disable": "Não foi possível desabilitar a organização. Tente novamente.",
       "enable": "Não foi possível liberar o acesso da organização. Tente novamente."
+    }
+  },
+  "ServicesPage": {
+    "title": "Serviços",
+    "subtitle": "O que a clínica oferece e quanto tempo cada um leva.",
+    "retry": "Tentar de novo",
+    "loadError": "Não foi possível carregar os serviços.",
+    "empty": {
+      "title": "Nenhum serviço cadastrado",
+      "description": "Cadastre os serviços com a duração de cada um. Eles definem os horários oferecidos no WhatsApp."
+    },
+    "table": {
+      "name": "Nome",
+      "duration": "Duração",
+      "professionals": "Profissionais",
+      "whatsapp": "No WhatsApp",
+      "actions": "Ações",
+      "none": "Nenhum"
+    },
+    "wa": {
+      "available": "Disponível",
+      "noHours": "Profissional sem expediente",
+      "noProfessional": "Sem profissional",
+      "inactive": "Inativo"
+    },
+    "menu": {
+      "edit": "Editar",
+      "deactivate": "Desativar",
+      "activate": "Ativar",
+      "delete": "Excluir"
+    },
+    "buttons": {
+      "new": "Novo serviço",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "actions": "Ações de {name}"
+    },
+    "modal": {
+      "create": "Novo serviço",
+      "edit": "Editar serviço"
+    },
+    "form": {
+      "name": "Nome",
+      "duration": "Duração",
+      "durationPlaceholder": "Selecione",
+      "durationHelp": "De 5 min a 10 h, de 5 em 5 min.",
+      "professionals": "Profissionais que fazem este serviço",
+      "noHours": "sem expediente",
+      "active": "Ativo",
+      "activeHelp": "Inativo não aparece no WhatsApp nem para novos agendamentos."
+    },
+    "errors": {
+      "name": "Informe o nome do serviço.",
+      "duration": "Escolha a duração."
+    },
+    "delete": {
+      "title": "Excluir o serviço “{name}”?",
+      "body": "Ele sai da lista e do WhatsApp. Agendamentos já feitos continuam na Agenda, sem o serviço. Para só esconder, desative o serviço.",
+      "keep": "Manter",
+      "confirm": "Excluir serviço"
+    },
+    "toasts": {
+      "saved": "Serviço salvo",
+      "saveFailed": "Não foi possível salvar.",
+      "deleted": "Serviço excluído",
+      "deleteFailed": "Não foi possível excluir o serviço.",
+      "activated": "Serviço ativado",
+      "deactivated": "Serviço desativado"
+    }
+  },
+  "Lembretes": {
+    "connection": {
+      "title": "WhatsApp",
+      "connected": "Conectado",
+      "disconnected": "Não conectado",
+      "number": "Número",
+      "disconnectedText": "Conecte o número de WhatsApp da clínica para enviar lembretes e receber agendamentos.",
+      "support": "Por enquanto a conexão é feita pelo suporte. Fale com o suporte para conectar.",
+      "loadError": "Não foi possível consultar a conexão do WhatsApp.",
+      "retry": "Tentar de novo",
+      "template": {
+        "reminder": "Modelo de lembrete",
+        "confirmation": "Modelo de confirmação"
+      },
+      "tpl": {
+        "approved": "Aprovado pela Meta",
+        "pending": "Em análise pela Meta",
+        "rejected": "Recusado",
+        "rejectedWhy": "Recusado: {reason}",
+        "error": "Erro ao criar"
+      },
+      "fallback": "Enquanto o modelo não for aprovado, os lembretes saem só por e-mail.",
+      "pendingHelp": "A Meta costuma responder em minutos, às vezes em até 24 h."
+    },
+    "settings": {
+      "title": "Lembretes automáticos",
+      "email": "E-mail",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "só para clientes que aceitaram",
+      "connectHint": "conecte o WhatsApp para ligar",
+      "awaiting": "aguardando aprovação do modelo",
+      "lead": "Enviar antes da consulta",
+      "leadMax": "(até 3)",
+      "hours": "{hours} h",
+      "max": "Máximo de 3",
+      "min": "Escolha ao menos 1",
+      "staffOnly": "Somente administradores da clínica alteram estas configurações.",
+      "saveError": "Não foi possível salvar. A configuração voltou ao que era.",
+      "loadError": "Não foi possível carregar os lembretes."
+    },
+    "booking": {
+      "title": "Agendamento pelo WhatsApp",
+      "label": "Clientes podem marcar consultas pelo WhatsApp",
+      "connectHint": "conecte o WhatsApp para ligar",
+      "counts": "{services, plural, one {# serviço disponível} other {# serviços disponíveis}} · {professionals, plural, one {# profissional com expediente} other {# profissionais com expediente}}.",
+      "viewServices": "Ver serviços",
+      "none": "Nenhum serviço pode ser oferecido ainda: cadastre serviços, ligue-os aos profissionais e preencha o expediente. Até lá o WhatsApp mostra só “Meus agendamentos” e “Falar com a recepção”.",
+      "goServices": "Ir para Serviços",
+      "help": "Com esta opção desligada o robô não responde mensagens; só os lembretes, as respostas a eles e o SAIR funcionam."
+    },
+    "preview": {
+      "title": "Prévia",
+      "example": "Exemplo",
+      "next": "Próxima consulta",
+      "nextWith": "Próxima consulta: {name}, {when}",
+      "tabs": "Canal da prévia",
+      "tab": {
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      },
+      "loadError": "Não foi possível carregar a prévia.",
+      "retry": "Tentar de novo"
+    },
+    "handoff": {
+      "title": "Conversas com a recepção",
+      "count": "{count, plural, one {# conversa esperando} other {# conversas esperando}}",
+      "empty": "Nenhum cliente esperando a recepção.",
+      "unknown": "Cliente sem cadastro",
+      "asked": "Pediu atendimento às {time}",
+      "back": "o robô volta sozinho {when}",
+      "backToday": "às {time} de hoje",
+      "backTomorrow": "às {time} de amanhã",
+      "backDate": "em {date} às {time}",
+      "release": "Devolver ao robô",
+      "released": "Conversa devolvida ao robô",
+      "releaseError": "Não foi possível devolver a conversa.",
+      "loadError": "Não foi possível carregar as conversas.",
+      "retry": "Tentar de novo"
+    },
+    "history": {
+      "title": "Histórico",
+      "seeAll": "Ver tudo",
+      "empty": "Nenhuma mensagem enviada ainda. Os lembretes aparecem aqui quando forem enviados.",
+      "when": "Quando",
+      "client": "Cliente · consulta",
+      "channel": "Canal",
+      "status": "Status",
+      "loadError": "Não foi possível carregar o histórico.",
+      "retry": "Tentar de novo"
+    },
+    "full": {
+      "title": "Histórico de lembretes",
+      "back": "Lembretes",
+      "channel": "Canal",
+      "all": "Todos",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "loadError": "Não foi possível carregar o histórico.",
+      "emptyTitle": "Nenhuma mensagem enviada ainda",
+      "empty": "Os lembretes aparecem aqui quando forem enviados.",
+      "noneInPage": "Nenhuma mensagem deste canal.",
+      "showing": "Mostrando {from}–{to} de {total}",
+      "pageEmpty": "Sem mais mensagens",
+      "prev": "Anterior",
+      "next": "Próxima"
+    },
+    "channel": {
+      "email": "E-mail",
+      "whatsapp": "WhatsApp"
+    },
+    "kind": {
+      "reminder": "Lembrete {hours} h",
+      "confirmation": "Confirmação",
+      "optout": "Saiu (SAIR)"
+    },
+    "status": {
+      "enviando": "Enviando",
+      "enviado": "Enviado",
+      "entregue": "Entregue",
+      "lido": "Lido",
+      "falhou": "Falhou",
+      "falhouWhy": "Falhou · {reason}",
+      "respondido": "Respondido: {response}"
     }
   }
 }

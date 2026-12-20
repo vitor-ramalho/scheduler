@@ -12,10 +12,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { PICKABLE, STATUS_META, StatusBadge, useStatusLabel, type AppointmentStatus } from "@/components/ui/status-badge";
 import { updateAppointmentDetails, updateAppointmentStatus } from "@/services/appointmentService";
+import { fetchReminderHistory, type ReminderLogRow } from "@/services/reminderService";
+import { useReminderLabels } from "@/utils/reminders";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { useUiStore } from "@/store/uiStore";
 import { useUserStore } from "@/store/userStore";
-import { fmtTime } from "@/utils/dateUtils";
+import { fmtDateTime, fmtDuration, fmtTime } from "@/utils/dateUtils";
 import { initialsOf } from "@/utils/search";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,10 @@ export interface PanelEvent {
   clientId?: string;
   status: AppointmentStatus;
   notes: string;
+  serviceName?: string;
+  serviceMinutes?: number;
+  source?: "agenda" | "whatsapp";
+  createdAt?: string;
 }
 
 type NotesState = "idle" | "saving" | "saved" | "error";
@@ -48,6 +54,7 @@ export default function AppointmentDetailPanel({
   const t = useTranslations("AppointmentPanel");
   const locale = useLocale();
   const statusLabel = useStatusLabel();
+  const labels = useReminderLabels();
   const isAdmin = useUserStore((s) => s.user?.orgRole) === "admin";
   const { patchAppointment } = useAppointmentStore();
   const openNewAppointment = useUiStore((s) => s.openNewAppointment);
@@ -59,11 +66,18 @@ export default function AppointmentDetailPanel({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reactivating, setReactivating] = useState(false);
+  const [reminders, setReminders] = useState<ReminderLogRow[] | "loading" | "error">("loading");
   const savedNotes = useRef(event.notes);
   // Radix only restores focus to a Trigger; this panel has none, so remember the grid event that opened it
   const opener = useRef<HTMLElement | null>(typeof document === "undefined" ? null : (document.activeElement as HTMLElement));
   const restoreFocus = useRef(true);
   const timers = useRef<{ auto?: ReturnType<typeof setTimeout>; saved?: ReturnType<typeof setTimeout> }>({});
+
+  useEffect(() => {
+    let off = false;
+    fetchReminderHistory({ appointmentId: event.id }).then((r) => { if (!off) setReminders(r.items); }).catch(() => { if (!off) setReminders("error"); });
+    return () => { off = true; };
+  }, [event.id]);
 
   useEffect(() => () => { clearTimeout(timers.current.auto); clearTimeout(timers.current.saved); }, []);
 
@@ -158,6 +172,17 @@ export default function AppointmentDetailPanel({
   const label = "mb-2 block text-sm font-semibold text-foreground";
   const notesId = "appt-notes";
 
+  // "WhatsApp entregue 20/12 09:00 · E-mail enviado · Cliente confirmou pelo WhatsApp"
+  const remindersSummary = (rows: ReminderLogRow[]) => {
+    const parts = [...rows].sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).map((r) => {
+      if (r.status === "respondido" && r.response === "Confirmar") return t("reminders.confirmed");
+      if (r.status === "respondido" && r.response === "Não poderei ir") return t("reminders.declined");
+      if (r.status === "respondido") return t("reminders.optout");
+      const { date, time } = fmtDateTime(r.updatedAt, locale);
+      return `${labels.channel(r.channel)} ${labels.status(r).text.toLowerCase()} ${date.slice(0, 5)} ${time}`;
+    });
+    return parts.join(" · ");
+  };
   const moveFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (!dir) return;
@@ -212,6 +237,27 @@ export default function AppointmentDetailPanel({
               <p className="flex items-center gap-2 text-sm text-foreground"><CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />{dayCap} · {range}</p>
             </section>
           </div>
+
+          <dl className="space-y-2 text-sm">
+              {event.serviceName && (
+                <div className="grid grid-cols-[88px_1fr] gap-2"><dt className="text-muted">{t("service")}</dt><dd className="font-semibold text-foreground">{event.serviceName}{event.serviceMinutes ? ` · ${fmtDuration(event.serviceMinutes)}` : ""}</dd></div>
+              )}
+              {event.source === "whatsapp" && (
+                <div className="grid grid-cols-[88px_1fr] gap-2">
+                  <dt className="text-muted">{t("origin")}</dt>
+                  <dd className="text-foreground">
+                    <span className="mr-1.5 rounded bg-status-realizado-tint px-1.5 text-[11px] font-bold text-status-realizado">{t("whatsapp")}</span>
+                    {event.createdAt ? t("bookedByClient", fmtDateTime(event.createdAt, locale)) : t("bookedByClientNoDate")}
+                  </dd>
+                </div>
+              )}
+              <div className="grid grid-cols-[88px_1fr] gap-2">
+                <dt className="text-muted">{t("remindersLabel")}</dt>
+                <dd className="text-foreground">
+                  {reminders === "loading" ? <span className="text-muted">…</span> : reminders === "error" ? <span className="text-muted">{t("reminders.error")}</span> : reminders.length ? remindersSummary(reminders) : <span className="text-muted">{t("reminders.none")}</span>}
+                </dd>
+              </div>
+            </dl>
 
           <section>
             <span id="appt-status-label" className={label}>{t("status")}</span>

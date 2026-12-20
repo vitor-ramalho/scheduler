@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarPlus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -19,12 +19,14 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Client, fetchClients, addClient, updateClient, deleteClient } from "@/services/clientService";
+import { Client, fetchClients, addClient, updateClient, deleteClient, duplicateOf, type ClientDuplicate } from "@/services/clientService";
 import { useUiStore } from "@/store/uiStore";
+import { cn } from "@/lib/utils";
 import { clientMatches, initialsOf } from "@/utils/search";
+import { fmtDateTime } from "@/utils/dateUtils";
 
 const PAGE_SIZE = 10;
-const EMPTY_FORM = { name: "", email: "", phone: "", identifier: "" };
+const EMPTY_FORM = { name: "", email: "", phone: "", identifier: "", whatsappConsent: false };
 type FormErrors = Partial<Record<"name" | "email" | "phone", string>>;
 
 const formatCpf = (v?: string) =>
@@ -34,6 +36,7 @@ const iconBtn = "inline-flex size-9 items-center justify-center rounded-lg text-
 
 function ClientsContent() {
   const t = useTranslations("ClientsPage");
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -51,6 +54,7 @@ function ClientsContent() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [toDelete, setToDelete] = useState<Client | null>(null);
+  const [dup, setDup] = useState<ClientDuplicate | null>(null);
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -67,8 +71,9 @@ function ClientsContent() {
 
   const openForm = (client: Client | null, name = "") => {
     setEditing(client);
-    setForm(client ? { name: client.name, email: client.email, phone: client.phone, identifier: client.identifier ?? "" } : { ...EMPTY_FORM, name });
+    setForm(client ? { name: client.name, email: client.email ?? "", phone: client.phone, identifier: client.identifier ?? "", whatsappConsent: !!client.whatsappConsentAt && !client.whatsappOptOutAt } : { ...EMPTY_FORM, name });
     setErrors({});
+    setDup(null);
     setFormOpen(true);
   };
 
@@ -99,7 +104,7 @@ function ClientsContent() {
   const validate = (): FormErrors => {
     const e: FormErrors = {};
     if (!form.name?.trim()) e.name = t("form.required");
-    if (!form.email?.trim()) e.email = t("form.required");
+    if (form.email?.trim() && !/\S+@\S+\.\S+/.test(form.email)) e.email = t("form.emailInvalid");
     if (!form.phone?.trim()) e.phone = t("form.required");
     return e;
   };
@@ -110,15 +115,23 @@ function ClientsContent() {
     setErrors(e);
     if (Object.keys(e).length) return;
     setSubmitting(true);
+    setDup(null);
+    const body = { ...form, email: form.email?.trim() || null } as Client; // "" is not a valid e-mail for the API; null clears it
+    // Send consent only when it changed: `false` wipes the audit trail on the API.
+    if (editing && body.whatsappConsent === (!!editing.whatsappConsentAt && !editing.whatsappOptOutAt)) delete body.whatsappConsent;
     try {
-      if (editing) await updateClient(editing.id!, form as Client);
-      else await addClient(form as Client);
+      if (editing) await updateClient(editing.id!, body);
+      else await addClient(body);
       toast.success(t(editing ? "notifications.clientUpdated" : "notifications.clientCreated"));
       setFormOpen(false);
       load();
     } catch (err) {
-      console.error("Error saving client:", err);
-      toast.error(t("errors.saveFailed"));
+      const d = duplicateOf(err);
+      if (d) setDup(d);
+      else {
+        console.error("Error saving client:", err);
+        toast.error(t("errors.saveFailed"));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -138,24 +151,51 @@ function ClientsContent() {
     }
   };
 
-  const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{t(`form.${id}`)}</Label>
-      <Input
-        id={id}
-        type={type}
-        value={form[id] ?? ""}
-        maxLength={id === "identifier" ? 11 : undefined}
-        inputMode={id === "identifier" ? "numeric" : undefined}
-        placeholder={id === "identifier" ? t("form.placeholders.identifier") : undefined}
-        aria-invalid={!!errors[id as keyof FormErrors]}
-        aria-describedby={errors[id as keyof FormErrors] ? `${id}-err` : undefined}
-        onChange={(e) => setForm((f) => ({ ...f, [id]: e.target.value }))}
-      />
-      {id === "identifier" && <p className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
-      {errors[id as keyof FormErrors] && <p id={`${id}-err`} className="text-[13px] text-danger">{errors[id as keyof FormErrors]}</p>}
-    </div>
-  );
+  const openExisting = (id: string) => {
+    const existing = clients.find((c) => c.id === id);
+    if (existing) openForm(existing);
+  };
+
+  const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => {
+    const dupHere = dup?.field === id ? dup : null;
+    const error = dupHere ? null : errors[id as keyof FormErrors];
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={id}>
+          {t(`form.${id}`)}
+          {id === "email" && <span className="font-normal text-muted"> {t("form.optional")}</span>}
+        </Label>
+        <Input
+          id={id}
+          type={type}
+          value={form[id] ?? ""}
+          maxLength={id === "identifier" ? 11 : undefined}
+          inputMode={id === "identifier" ? "numeric" : undefined}
+          placeholder={id === "identifier" ? t("form.placeholders.identifier") : id === "email" ? t("form.placeholders.email") : undefined}
+          aria-invalid={!!error || !!dupHere}
+          aria-describedby={error || dupHere ? `${id}-err` : undefined}
+          className={cn((error || dupHere) && "border-danger")}
+          onChange={(e) => { setForm((f) => ({ ...f, [id]: e.target.value })); if (dup?.field === id) setDup(null); }}
+        />
+        {id === "identifier" && <p className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
+        {error && <p id={`${id}-err`} className="text-[13px] text-danger">{error}</p>}
+        {dupHere && (
+          <p id={`${id}-err`} role="alert" className="text-[13px] text-danger">
+            {t(`duplicate.${id as "phone" | "email"}`, { name: dupHere.existing.name })}{" "}
+            <button type="button" className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary" onClick={() => openExisting(dupHere.existing.id)}>{t("duplicate.open")}</button>
+          </p>
+        )}
+      </div>
+    );
+  };
+
+  const consentLine = () => {
+    if (!editing?.whatsappConsentAt || !form.whatsappConsent) return null;
+    const { date, time } = fmtDateTime(editing.whatsappConsentAt, locale);
+    if (editing.whatsappConsentSource === "whatsapp") return t("consent.byClient", { date, time });
+    return editing.whatsappConsentByName ? t("consent.byUser", { user: editing.whatsappConsentByName, date, time }) : t("consent.registered", { date, time });
+  };
+  const optOut = editing?.whatsappOptOutAt && !form.whatsappConsent ? fmtDateTime(editing.whatsappOptOutAt, locale) : null;
 
   const th = "h-10 bg-[#F9FBFB] px-4 text-xs font-semibold uppercase tracking-wide text-muted";
   const td = "px-4 py-3";
@@ -228,7 +268,7 @@ function ClientsContent() {
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-[13px] font-semibold text-primary-hover" aria-hidden>{initialsOf(c.name)}</span>
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-foreground">{c.name}</span>
-                        <span className="block truncate text-[13px] text-muted">{c.email}</span>
+                        {c.email && <span className="block truncate text-[13px] text-muted">{c.email}</span>}
                       </span>
                     </div>
                   </th>
@@ -271,15 +311,23 @@ function ClientsContent() {
       )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{editing ? t("modal.editClient") : t("modal.addClient")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSave} noValidate className="space-y-4">
             {field("name")}
-            {field("email", "email")}
             {field("phone")}
+            {field("email", "email")}
             {field("identifier")}
+            <div>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" className="size-4 accent-primary" checked={!!form.whatsappConsent} onChange={(e) => setForm((f) => ({ ...f, whatsappConsent: e.target.checked }))} aria-describedby="consent-help" />
+                {t("consent.label")}
+              </label>
+              <p id="consent-help" className="ml-6 text-[13px] text-muted">{consentLine() ?? t("consent.help")}</p>
+              {optOut && <p role="note" className="ml-6 mt-2 rounded-lg border border-status-faltou/30 bg-status-faltou-tint px-3 py-2 text-[13px] text-status-faltou">{t("consent.optOut", optOut)}</p>}
+            </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setFormOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
               <Button type="submit" disabled={submitting}>{submitting ? t("buttons.saving") : t("buttons.save")}</Button>

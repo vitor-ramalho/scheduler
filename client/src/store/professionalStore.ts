@@ -9,6 +9,7 @@ interface Professional {
   email?: string;
   phone?: string;
   active: boolean;
+  workingHours?: { weekday: number; start: string; end: string }[];
 }
 
 interface ProfessionalState {

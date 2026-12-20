@@ -6,7 +6,9 @@
       "dashboard": "Overview",
       "calendar": "Calendar",
       "clients": "Clients",
-      "professionals": "Professionals"
+      "professionals": "Professionals",
+      "services": "Services",
+      "lembretes": "Reminders"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -137,7 +139,8 @@
     },
     "showCancelled": "Show cancelled",
     "noShows": "{count, plural, one {# no-show} other {# no-shows}}",
-    "cancelledCount": "{count, plural, one {+# cancelled} other {+# cancelled}}"
+    "cancelledCount": "{count, plural, one {+# cancelled} other {+# cancelled}}",
+    "whatsappBadge": "WhatsApp"
   },
   "CreateAppointmentModal": {
     "title": "New appointment",
@@ -201,7 +204,15 @@
     "submitEdit": "Save",
     "savingEdit": "Saving…",
     "summaryEdit": "From {from} → {to}",
-    "summaryEditProfessional": "From {from} → {to} with {professional}"
+    "summaryEditProfessional": "From {from} → {to} with {professional}",
+    "service": {
+      "label": "Service",
+      "optional": "(optional)",
+      "none": "No service",
+      "onlyWho": "Only professionals who do this service.",
+      "pickProfessional": "Choose a professional who does this service"
+    },
+    "summaryService": "{date} · {start} – {end} ({duration}, from the service duration)"
   },
   "ProfessionalsPage": {
     "title": "Professionals",
@@ -250,6 +261,40 @@
       "deleted": "Professional deleted",
       "saveFailed": "Could not save the professional",
       "deleteFailed": "Could not delete the professional"
+    },
+    "hours": {
+      "title": "Working hours",
+      "help": "Used to offer time slots on WhatsApp.",
+      "none": "Without working hours, this professional does not appear in WhatsApp booking. The Agenda is unchanged.",
+      "off": "Not working",
+      "add": "+ range",
+      "addFor": "Add a range on {day}",
+      "start": "Start on {day}",
+      "end": "End on {day}",
+      "remove": "Remove range {range} on {day}",
+      "copyMonday": "Copy Monday to weekdays",
+      "short": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "long": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      },
+      "errors": {
+        "overlap": "The ranges on {day} overlap.",
+        "order": "The end must be after the start."
+      }
     }
   },
   "OrganizationDisabled": {
@@ -281,13 +326,16 @@
     "form": {
       "name": "Full name",
       "email": "Email",
-      "phone": "Phone",
+      "phone": "Phone (WhatsApp)",
       "identifier": "CPF",
       "identifierHelper": "Optional. Digits only, 11 digits.",
       "placeholders": {
-        "identifier": "12345678901"
+        "identifier": "12345678901",
+        "email": "name@example.com"
       },
-      "required": "Required field"
+      "required": "Required field",
+      "optional": "(optional)",
+      "emailInvalid": "Enter a valid e-mail."
     },
     "table": {
       "name": "Name",
@@ -330,6 +378,19 @@
     "dialog": {
       "confirmDelete": "Delete {name}?",
       "deleteWarning": "This action cannot be undone."
+    },
+    "consent": {
+      "label": "Accepts WhatsApp reminders",
+      "help": "Tick only if the client agreed. Otherwise they get e-mail only.",
+      "byUser": "Recorded by {user} on {date} at {time}.",
+      "registered": "Recorded on {date} at {time}.",
+      "byClient": "The client started a WhatsApp conversation on {date} at {time}.",
+      "optOut": "The client replied SAIR on {date} at {time} and gets no automatic messages. Tick again only if they ask to come back."
+    },
+    "duplicate": {
+      "phone": "A client with this phone already exists: {name}.",
+      "email": "A client with this e-mail already exists: {name}.",
+      "open": "Open record"
     }
   },
   "OverviewPage": {
@@ -417,6 +478,19 @@
       "body": "The time slot becomes free and the appointment leaves the grid (use “Show cancelled” to see it). The client is not notified.",
       "keep": "Keep",
       "cancelling": "Cancelling…"
+    },
+    "service": "Service",
+    "origin": "Source",
+    "whatsapp": "WhatsApp",
+    "remindersLabel": "Reminders",
+    "bookedByClient": "Booked by the client on {date} at {time}",
+    "bookedByClientNoDate": "Booked by the client",
+    "reminders": {
+      "confirmed": "Client confirmed on WhatsApp",
+      "declined": "Client cancelled on WhatsApp",
+      "optout": "Client asked to stop (SAIR)",
+      "none": "No reminders sent yet",
+      "error": "Could not load the reminders."
     }
   },
   "Meta": {
@@ -567,6 +641,200 @@
     "toggleError": {
       "disable": "Could not disable the organization. Try again.",
       "enable": "Could not release the organization's access. Try again."
+    }
+  },
+  "ServicesPage": {
+    "title": "Services",
+    "subtitle": "What the clinic offers and how long each one takes.",
+    "retry": "Try again",
+    "loadError": "Could not load the services.",
+    "empty": {
+      "title": "No services yet",
+      "description": "Add the services with the length of each. They define the time slots offered on WhatsApp."
+    },
+    "table": {
+      "name": "Name",
+      "duration": "Duration",
+      "professionals": "Professionals",
+      "whatsapp": "On WhatsApp",
+      "actions": "Actions",
+      "none": "None"
+    },
+    "wa": {
+      "available": "Available",
+      "noHours": "Professional without working hours",
+      "noProfessional": "No professional",
+      "inactive": "Inactive"
+    },
+    "menu": {
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "delete": "Delete"
+    },
+    "buttons": {
+      "new": "New service",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "actions": "Actions for {name}"
+    },
+    "modal": {
+      "create": "New service",
+      "edit": "Edit service"
+    },
+    "form": {
+      "name": "Name",
+      "duration": "Duration",
+      "durationPlaceholder": "Select",
+      "durationHelp": "From 5 min to 10 h, in 5 min steps.",
+      "professionals": "Professionals who do this service",
+      "noHours": "no working hours",
+      "active": "Active",
+      "activeHelp": "Inactive services do not show on WhatsApp or for new appointments."
+    },
+    "errors": {
+      "name": "Enter the service name.",
+      "duration": "Choose the duration."
+    },
+    "delete": {
+      "title": "Delete the service “{name}”?",
+      "body": "It leaves the list and WhatsApp. Existing appointments stay in the Agenda, without the service. To just hide it, deactivate the service.",
+      "keep": "Keep",
+      "confirm": "Delete service"
+    },
+    "toasts": {
+      "saved": "Service saved",
+      "saveFailed": "Could not save.",
+      "deleted": "Service deleted",
+      "deleteFailed": "Could not delete the service.",
+      "activated": "Service activated",
+      "deactivated": "Service deactivated"
+    }
+  },
+  "Lembretes": {
+    "connection": {
+      "title": "WhatsApp",
+      "connected": "Connected",
+      "disconnected": "Not connected",
+      "number": "Number",
+      "disconnectedText": "Connect the clinic's WhatsApp number to send reminders and receive bookings.",
+      "support": "For now the connection is made by support. Contact support to connect.",
+      "loadError": "Could not check the WhatsApp connection.",
+      "retry": "Try again",
+      "template": {
+        "reminder": "Reminder template",
+        "confirmation": "Confirmation template"
+      },
+      "tpl": {
+        "approved": "Approved by Meta",
+        "pending": "Under review by Meta",
+        "rejected": "Rejected",
+        "rejectedWhy": "Rejected: {reason}",
+        "error": "Creation failed"
+      },
+      "fallback": "Until the template is approved, reminders go out by e-mail only.",
+      "pendingHelp": "Meta usually answers in minutes, sometimes up to 24 h."
+    },
+    "settings": {
+      "title": "Automatic reminders",
+      "email": "E-mail",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "only for clients who accepted",
+      "connectHint": "connect WhatsApp to turn on",
+      "awaiting": "waiting for template approval",
+      "lead": "Send before the appointment",
+      "leadMax": "(up to 3)",
+      "hours": "{hours} h",
+      "max": "Maximum of 3",
+      "min": "Choose at least 1",
+      "staffOnly": "Only clinic administrators can change these settings.",
+      "saveError": "Could not save. The setting went back to what it was.",
+      "loadError": "Could not load the reminders."
+    },
+    "booking": {
+      "title": "Booking on WhatsApp",
+      "label": "Clients can book appointments on WhatsApp",
+      "connectHint": "connect WhatsApp to turn on",
+      "counts": "{services, plural, one {# service available} other {# services available}} · {professionals, plural, one {# professional with working hours} other {# professionals with working hours}}.",
+      "viewServices": "View services",
+      "none": "No service can be offered yet: add services, link them to professionals and fill in their working hours. Until then WhatsApp shows only “My appointments” and “Talk to reception”.",
+      "goServices": "Go to Services",
+      "help": "With this option off the bot does not answer messages; only reminders, replies to them and SAIR work."
+    },
+    "preview": {
+      "title": "Preview",
+      "example": "Example",
+      "next": "Next appointment",
+      "nextWith": "Next appointment: {name}, {when}",
+      "tabs": "Preview channel",
+      "tab": {
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      },
+      "loadError": "Could not load the preview.",
+      "retry": "Try again"
+    },
+    "handoff": {
+      "title": "Conversations with reception",
+      "count": "{count, plural, one {# conversation waiting} other {# conversations waiting}}",
+      "empty": "No clients waiting for reception.",
+      "unknown": "Unregistered client",
+      "asked": "Asked for help at {time}",
+      "back": "the bot returns on its own {when}",
+      "backToday": "at {time} today",
+      "backTomorrow": "at {time} tomorrow",
+      "backDate": "on {date} at {time}",
+      "release": "Give back to the bot",
+      "released": "Conversation given back to the bot",
+      "releaseError": "Could not give the conversation back.",
+      "loadError": "Could not load the conversations.",
+      "retry": "Try again"
+    },
+    "history": {
+      "title": "History",
+      "seeAll": "See all",
+      "empty": "No messages sent yet. Reminders show up here once they are sent.",
+      "when": "When",
+      "client": "Client · appointment",
+      "channel": "Channel",
+      "status": "Status",
+      "loadError": "Could not load the history.",
+      "retry": "Try again"
+    },
+    "full": {
+      "title": "Reminder history",
+      "back": "Reminders",
+      "channel": "Channel",
+      "all": "All",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "loadError": "Could not load the history.",
+      "emptyTitle": "No messages sent yet",
+      "empty": "Reminders show up here once they are sent.",
+      "noneInPage": "No messages for this channel.",
+      "showing": "Showing {from}–{to} of {total}",
+      "pageEmpty": "No more messages",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "channel": {
+      "email": "E-mail",
+      "whatsapp": "WhatsApp"
+    },
+    "kind": {
+      "reminder": "Reminder {hours} h",
+      "confirmation": "Confirmation",
+      "optout": "Opted out (SAIR)"
+    },
+    "status": {
+      "enviando": "Sending",
+      "enviado": "Sent",
+      "entregue": "Delivered",
+      "lido": "Read",
+      "falhou": "Failed",
+      "falhouWhy": "Failed · {reason}",
+      "respondido": "Replied: {response}"
     }
   }
 }

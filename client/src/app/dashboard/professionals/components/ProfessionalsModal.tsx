@@ -11,6 +11,8 @@ import { useProfessionalStore } from "@/store/professionalStore";
 import { addProfessional, updateProfessional } from "@/services/professionalService";
 import { formatPhoneInput } from "@/utils/utils";
 import type { Professional } from "./ProfessionalsPage";
+import WorkingHoursEditor from "./WorkingHoursEditor";
+import { hoursErrors } from "@/utils/workingHours";
 
 interface Props {
   isModalOpen: boolean;
@@ -37,7 +39,7 @@ export default function ProfessionalsModal({ isModalOpen, setIsModalOpen, curren
     if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = t("errors.email");
     if (form.phone && !/^\+?\d{10,15}$/.test(form.phone)) e.phone = t("errors.phone");
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length || Object.keys(hoursErrors(form.workingHours ?? [])).length) return;
     setSubmitting(true);
     try {
       if (form.id) await updateProfessional(form.id, form);
@@ -71,7 +73,7 @@ export default function ProfessionalsModal({ isModalOpen, setIsModalOpen, curren
 
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{form.id ? t("modal.editTitle") : t("modal.createTitle")}</DialogTitle>
         </DialogHeader>
@@ -79,6 +81,7 @@ export default function ProfessionalsModal({ isModalOpen, setIsModalOpen, curren
           {field("name")}
           {field("email")}
           {field("phone")}
+          <WorkingHoursEditor value={form.workingHours ?? []} onChange={(workingHours) => setForm((f) => ({ ...f, workingHours }))} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
             <Button type="submit" disabled={submitting}>{submitting ? t("buttons.saving") : t("buttons.save")}</Button>

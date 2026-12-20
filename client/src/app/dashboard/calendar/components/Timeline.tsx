@@ -105,12 +105,14 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
             const cancelled = e.status === "cancelado";
             const short = minutes < 45; // the status label does not fit: icon + name, label in title / aria-label
             const status = statusLabel(e.status);
+            const wa = e.source === "whatsapp";
+            const badge = wa && <span className="shrink-0 rounded bg-status-realizado-tint px-1.5 text-[11px] font-bold leading-4 text-status-realizado">{t("whatsappBadge")}</span>;
             return (
               <button
                 key={e.id}
                 type="button"
                 onClick={() => onOpen(e)}
-                aria-label={`${fmtTime(e.start)} ${e.clientName} — ${status}`}
+                aria-label={`${fmtTime(e.start)} ${e.clientName} — ${status}${wa ? ` · ${t("whatsappBadge")}` : ""}`}
                 className={cn(
                   "absolute inset-x-0.5 z-10 overflow-hidden rounded-lg px-2 text-left focus-visible:outline-2 focus-visible:outline-primary",
                   short ? "flex items-center gap-1.5 py-1" : "py-0.5 text-xs leading-[14px]",
@@ -126,15 +128,17 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
                     <span className="block shrink-0 text-xs font-medium opacity-85">{fmtTime(e.start)}</span>
                     <Icon className="size-3.5 shrink-0" aria-hidden />
                     <span className={cn("block min-w-0 truncate text-xs font-semibold", cancelled && "line-through")}>{e.clientName}</span>
+                    {badge}
                   </>
                 ) : (
                   <>
                     <span className="flex items-center gap-1">
                       <Icon className="size-3.5 shrink-0" aria-hidden />
                       <span className={cn("min-w-0 truncate font-semibold", cancelled && "line-through")}>{e.clientName}</span>
+                      {badge}
                     </span>
                     <span className="block truncate font-medium opacity-85">
-                      {fmtTime(e.start)}–{fmtTime(e.end)} · <span className={cn(cancelled && "text-status-cancelado", !cancelled && e.status !== "agendado" && ink)}>{status}</span>
+                      {e.serviceName ? `${e.serviceName} · ` : `${fmtTime(e.start)}–${fmtTime(e.end)} · `}<span className={cn(cancelled && "text-status-cancelado", !cancelled && e.status !== "agendado" && ink)}>{status}</span>
                     </span>
                   </>
                 )}

@@ -395,3 +395,5 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
   completo usa esse import absoluto).
 - Testes: `npx jest src/conversation`; integração real (AppModule, webhook assinado, Postgres)
   `npx jest --config ./test/jest-e2e.json test/whatsapp-booking`.
+- Gate de UI (2026-12-19), API: bot mudo com `whatsappBooking` desligado (handler devolve `false`; SAIR/botões de lembrete seguem pelo handler de lembrete); re-consentimento após SAIR limpa `whatsappOptOutAt` e grava auditoria nova; 409 `CLIENT_DUPLICATE` de criar/editar cliente traz `existing: {id, name}`; GET de clientes devolve `whatsappConsentByName` (join sem FK em `whatsappConsentByUserId`).
+- Status: Fase 6 (UI, tarefas 19–22) implementada em `client/` conforme `contract/STATES.md`: páginas `/dashboard/services` e `/dashboard/lembretes` (+ `/historico`), editor de expediente no modal de profissional, consentimento/e-mail opcional/409 no cliente, serviço no agendamento + selo WhatsApp + linhas do painel. Specs Playwright (mock de API) por estado e capturas `@gallery` (`wa-<código>-*.png`) aguardam o gate visual do Stakeholder.

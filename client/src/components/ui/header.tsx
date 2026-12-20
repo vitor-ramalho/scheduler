@@ -22,6 +22,8 @@ const TITLES: [string, string][] = [
   ["/dashboard/calendar", "calendar"],
   ["/dashboard/clients", "clients"],
   ["/dashboard/professionals", "professionals"],
+  ["/dashboard/services", "services"],
+  ["/dashboard/lembretes", "lembretes"],
 ];
 
 export default function Header() {

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Calendar,
   CalendarDays,
   Contact,
   LayoutDashboard,
   PanelLeft,
+  Tag,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -21,6 +23,8 @@ const NAV = [
   { href: "/dashboard/calendar", key: "calendar", icon: CalendarDays },
   { href: "/dashboard/clients", key: "clients", icon: Users },
   { href: "/dashboard/professionals", key: "professionals", icon: Contact },
+  { href: "/dashboard/services", key: "services", icon: Tag },
+  { href: "/dashboard/lembretes", key: "lembretes", icon: Bell },
 ] as const;
 
 function Brand({ collapsed }: { collapsed: boolean }) {

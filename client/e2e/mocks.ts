@@ -23,7 +23,38 @@ export const professionals = ["Dra. Carla Mendes", "Rafael Costa", "Dra. Lúcia 
   email: `prof${i + 1}@exemplo.com`,
   phone: `(11) 3000-000${i}`,
   active: true,
+  // only the first has working hours: the others show "sem expediente"
+  workingHours: i === 0 ? [1, 2, 3, 4, 5].flatMap((weekday) => [{ weekday, start: "08:00", end: "12:00" }, { weekday, start: "14:00", end: "18:00" }]) : [],
 }));
+
+export const services = [
+  { id: "s1", name: "Limpeza", durationMin: 30, active: true, professionals: [professionals[0], professionals[1]] },
+  { id: "s2", name: "Canal", durationMin: 90, active: true, professionals: [professionals[0]] },
+  { id: "s3", name: "Clareamento", durationMin: 60, active: true, professionals: [professionals[1]] },
+  { id: "s4", name: "Avaliação", durationMin: 20, active: true, professionals: [] },
+  { id: "s5", name: "Ortodontia", durationMin: 45, active: false, professionals: [professionals[0]] },
+];
+
+export const reminderSettings = { email: true, whatsapp: true, whatsappBooking: true, leadHours: [2, 24] };
+export const connection = {
+  connected: true,
+  displayPhone: "+55 11 3456-7890",
+  templates: { lembrete_consulta: { status: "APPROVED" }, confirmacao_agendamento: { status: "APPROVED" } },
+};
+const iso = (h: number, m = 0, dayOffset = 0) => new Date(2026, 11, 18 + dayOffset, h, m).toISOString();
+export const history = [
+  { id: "h1", appointmentId: "a1", appointmentStart: iso(9, 0, 3), clientName: "Ana Souza", channel: "whatsapp", kind: "lembrete_24h", status: "respondido", attempts: 1, error: null, response: "Confirmar", updatedAt: iso(9, 0, 2) },
+  { id: "h2", appointmentId: "a1", appointmentStart: iso(9, 0, 3), clientName: "Ana Souza", channel: "email", kind: "lembrete_24h", status: "enviado", attempts: 1, error: null, response: null, updatedAt: iso(9, 0, 2) },
+  { id: "h3", appointmentId: "a2", appointmentStart: iso(8, 0, 3), clientName: "João Reis", channel: "whatsapp", kind: "lembrete_24h", status: "lido", attempts: 1, error: null, response: null, updatedAt: iso(8, 0, 2) },
+  { id: "h4", appointmentId: "a3", appointmentStart: iso(7, 0, 3), clientName: "Bia Rocha", channel: "whatsapp", kind: "lembrete_24h", status: "falhou", attempts: 3, error: "Número sem WhatsApp", response: null, updatedAt: iso(7, 0, 2) },
+];
+export const handoffRows = [{ waId: "5511912345678", clientName: "Pedro Lima", handoffUntil: iso(10, 12, 1), updatedAt: iso(10, 12) }];
+export const preview = {
+  sample: false,
+  appointment: { id: "a1", clientName: "Ana Souza", startDate: iso(9, 0, 3) },
+  email: { subject: "Lembrete da sua consulta - Clínica Bem Estar", text: "Olá Ana Souza,\nLembramos da sua consulta.\nProfissional: Dra. Carla Mendes\nData: segunda-feira, 21 de dezembro de 2026\nHorário: 09:00\nLocal: Clínica Bem Estar" },
+  whatsapp: { template: "lembrete_consulta", body: "Olá Ana Souza, lembrete da sua consulta de Limpeza com Dra. Carla Mendes em segunda-feira, 21 de dezembro de 2026 às 09:00 na Clínica Bem Estar.", footer: "Responda SAIR para não receber mais.", buttons: ["Confirmar", "Não poderei ir"] },
+};
 
 type Appt = { id: string; clientId: string; startDate: string; endDate: string; status: string; notes: string | null; client: (typeof clients)[number] };
 // a1 agendado (with notes) · a2 confirmado · a3 faltou (45 min) · a4 realizado · a5 next day · a6 cancelado (hidden by default)
@@ -48,6 +79,12 @@ const filled: Record<string, unknown> = {
   "dashboard/monthly-stats": ["Jul", "Ago", "Set", "Out", "Nov", "Dez"].map((month, i) => ({ month, appointments: 80 + i * 17 })),
   clients,
   professionals,
+  services,
+  "reminders/settings": reminderSettings,
+  "reminders/preview": preview,
+  "reminders/history": { items: history, total: history.length, pageSize: 20 },
+  "whatsapp/connection": connection,
+  "whatsapp/conversations": handoffRows,
 };
 
 const empty: Record<string, unknown> = {
@@ -57,6 +94,12 @@ const empty: Record<string, unknown> = {
   "dashboard/monthly-stats": [],
   clients: [],
   professionals: [],
+  services: [],
+  "reminders/settings": { email: true, whatsapp: false, whatsappBooking: false, leadHours: [24] },
+  "reminders/preview": { ...preview, sample: true, appointment: null },
+  "reminders/history": { items: [], total: 0, pageSize: 20 },
+  "whatsapp/connection": { connected: false },
+  "whatsapp/conversations": [],
 };
 
 /** Intercepts every backend call (NEXT_PUBLIC_API_URL host) so no real API is needed. Returns the per-path request counter. */
