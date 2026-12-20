@@ -2,6 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
 import { ConfigService } from '@nestjs/config';
 
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
 @Injectable()
 export class EmailService {
   private transporter: Transporter;
@@ -112,6 +115,40 @@ export class EmailService {
       const message = error instanceof Error ? error.message : 'Unknown error';
       this.logger.error(`Failed to send notification email: ${message}`);
       // Don't throw - just log the error
+    }
+  }
+
+  /**
+   * Tell the clinic's reception something happened (e.g. a WhatsApp cancellation)
+   */
+  async sendReceptionNotice(data: {
+    to: string;
+    subject: string;
+    lines: string[];
+  }): Promise<void> {
+    try {
+      const body = data.lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('\n');
+      await this.transporter.sendMail({
+        from: this.configService.get('email.from'),
+        to: data.to,
+        subject: data.subject,
+        html: `
+      <!DOCTYPE html>
+      <html>
+      <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+          <div style="background-color: #4F46E5; color: white; padding: 20px; text-align: center;">
+            <h1>${escapeHtml(data.subject)}</h1>
+          </div>
+          <div style="background-color: #f9fafb; padding: 20px;">${body}</div>
+        </div>
+      </body>
+      </html>`,
+      });
+      this.logger.log(`Reception notice sent to ${data.to}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Failed to send reception notice: ${message}`);
     }
   }
 

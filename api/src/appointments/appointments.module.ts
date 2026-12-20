@@ -25,5 +25,6 @@ import { EmailModule } from '../notification/email.module';
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService, OrganizationEnabledGuard],
+  exports: [AppointmentsService],
 })
 export class AppointmentsModule {}

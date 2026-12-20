@@ -8,7 +8,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Not, Repository } from 'typeorm';
 import { Professional } from '../professional/entities/professional.entity';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
-import { Appointment, AppointmentStatus } from './entities/appointment.entity';
+import {
+  Appointment,
+  AppointmentSource,
+  AppointmentStatus,
+} from './entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
@@ -32,6 +36,8 @@ export class AppointmentsService {
     appointmentData: AppointmentDto,
     organizationId: string,
     professionalId: string,
+    // internal only (never set by the HTTP controller)
+    options?: { source?: AppointmentSource },
   ) {
     const client = await this.clientRepository.findOne({
       where: {
@@ -71,6 +77,7 @@ export class AppointmentsService {
 
     const appointment = this.appointmentRepository.create({
       ...fields,
+      ...(options?.source && { source: options.source }),
       startDate: start,
       endDate: end,
       service,

@@ -1,0 +1,112 @@
+// Real Postgres (DATABASE_URL). Skips when unreachable; cleans up its own org.
+import { config } from 'dotenv';
+import { join } from 'path';
+import { DataSource } from 'typeorm';
+import { Organization } from '../src/organizations/entities/organization.entity';
+import { Client } from '../src/clients/entities/client.entity';
+import { Professional } from '../src/professional/entities/professional.entity';
+import { Appointment } from '../src/appointments/entities/appointment.entity';
+import { Service } from '../src/services/entities/service.entity';
+import { AppointmentsService } from '../src/appointments/appointments.service';
+import { EmailService } from '../src/notification/email.service';
+import { BookingService, SlotTakenError } from '../src/booking/booking.service';
+
+config();
+
+describe('booking (real Postgres)', () => {
+  let ds: DataSource | null = null;
+  let orgId: string | null = null;
+
+  beforeAll(async () => {
+    try {
+      const candidate = new DataSource({
+        type: 'postgres',
+        url: process.env.DATABASE_URL,
+        entities: [join(__dirname, '..', 'src', '**', '*.entity.ts')],
+        synchronize: false,
+        connectTimeoutMS: 3000,
+      });
+      await candidate.initialize();
+      ds = candidate;
+    } catch {
+      console.warn('Postgres unreachable: skipping booking tests');
+    }
+  });
+
+  afterAll(async () => {
+    if (!ds) return;
+    if (orgId) await ds.getRepository(Organization).delete(orgId);
+    await ds.destroy();
+  });
+
+  it('two concurrent book() calls on one slot: one wins, one SlotTakenError', async () => {
+    if (!ds) return;
+    const tag = `bk${Date.now()}`;
+    const org = await ds.getRepository(Organization).save({
+      name: tag,
+      slug: tag,
+    });
+    orgId = org.id;
+    const [c1, c2] = await ds.getRepository(Client).save([
+      { name: 'A', phone: '1', organization: org },
+      { name: 'B', phone: '2', organization: org },
+    ]);
+    // 2031-05-05 is a Monday; org timezone defaults to America/Sao_Paulo
+    const professional = await ds.getRepository(Professional).save({
+      name: 'Dr',
+      organization: org,
+      workingHours: [{ weekday: 1, start: '08:00', end: '12:00' }],
+    });
+    const svc = await ds.getRepository(Service).save({
+      name: 'Consulta',
+      durationMin: 30,
+      organization: org,
+      professionals: [professional],
+    });
+    const email = {
+      sendAppointmentConfirmation: jest.fn(),
+      sendProfessionalNotification: jest.fn(),
+      sendReceptionNotice: jest.fn(),
+    } as unknown as EmailService;
+    const appointmentsService = new AppointmentsService(
+      ds.getRepository(Appointment),
+      ds.getRepository(Client),
+      ds.getRepository(Professional),
+      ds.getRepository(Service),
+      email,
+    );
+    const booking = new BookingService(
+      ds.getRepository(Service),
+      ds.getRepository(Appointment),
+      ds.getRepository(Client),
+      ds.getRepository(Organization),
+      appointmentsService,
+      email,
+    );
+    const start = new Date('2031-05-05T13:00:00Z'); // 10:00 local
+    const input = { serviceId: svc.id, professionalId: 'any', start };
+
+    const results = await Promise.allSettled([
+      booking.book(org.id, { ...input, clientId: c1.id }),
+      booking.book(org.id, { ...input, clientId: c2.id }),
+    ]);
+
+    const ok = results.filter((r) => r.status === 'fulfilled');
+    const bad = results.filter((r) => r.status === 'rejected');
+    expect(ok).toHaveLength(1);
+    expect(bad).toHaveLength(1);
+    expect((bad[0] as PromiseRejectedResult).reason).toBeInstanceOf(
+      SlotTakenError,
+    );
+    const saved = await ds
+      .getRepository(Appointment)
+      .find({ where: { professional: { id: professional.id } } });
+    expect(saved).toHaveLength(1);
+    expect(saved[0].source).toBe('whatsapp');
+    expect(
+      (await booking.listSlots(org.id, svc.id, 'any', '2031-05-05')).map(
+        (s) => +s.start,
+      ),
+    ).not.toContain(+start);
+  });
+});
