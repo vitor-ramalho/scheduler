@@ -1,4 +1,14 @@
-import { Controller, Get, Patch, Param, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Patch,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -9,13 +19,32 @@ import {
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../common/guards/admin.guard';
 import { BackofficeService } from './backoffice.service';
+import { WhatsappConnectionService } from '../whatsapp/connection.service';
+import { ConnectWhatsappDto } from '../whatsapp/dto/connect-whatsapp.dto';
 
 @ApiTags('Backoffice')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('backoffice')
 export class BackofficeController {
-  constructor(private readonly backofficeService: BackofficeService) {}
+  constructor(
+    private readonly backofficeService: BackofficeService,
+    private readonly whatsapp: WhatsappConnectionService,
+  ) {}
+
+  // Manual connection until Meta Embedded Signup exists.
+  @Post('organizations/:id/whatsapp')
+  @ApiOperation({ summary: 'Connect a clinic WhatsApp number (manual)' })
+  connectWhatsapp(@Param('id') id: string, @Body() dto: ConnectWhatsappDto) {
+    return this.whatsapp.connect(id, dto);
+  }
+
+  @Delete('organizations/:id/whatsapp')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Disconnect a clinic WhatsApp number' })
+  disconnectWhatsapp(@Param('id') id: string) {
+    return this.whatsapp.disconnect(id);
+  }
 
   @Get('organizations')
   @ApiOperation({ summary: 'List all organizations for backoffice management' })

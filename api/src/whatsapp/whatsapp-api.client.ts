@@ -1,0 +1,256 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import type { WhatsappConfig } from '../config/whatsapp.config';
+import { TemplateDef } from './templates';
+
+export interface WhatsappAuth {
+  phoneNumberId: string;
+  accessToken: string;
+}
+
+export interface TemplateInfo {
+  name: string;
+  status: string;
+  id?: string;
+  reason?: string;
+}
+
+export class WhatsappApiError extends Error {
+  constructor(
+    message: string,
+    readonly code?: number,
+    readonly httpStatus?: number,
+  ) {
+    super(message);
+    this.name = 'WhatsappApiError';
+  }
+}
+
+function limit(label: string, value: string, max: number) {
+  if (value.length > max) {
+    throw new RangeError(`${label} exceeds ${max} chars: "${value}"`);
+  }
+}
+
+@Injectable()
+export class WhatsappApiClient {
+  constructor(private readonly config: ConfigService) {}
+
+  private url(path: string): string {
+    const c = this.config.get<WhatsappConfig>('whatsapp');
+    return `${c?.graphUrl ?? 'https://graph.facebook.com'}/${c?.graphVersion ?? 'v21.0'}/${path}`;
+  }
+
+  // Graph errors become WhatsappApiError; the token is never part of the message.
+  private async call<T>(
+    method: 'post' | 'get',
+    path: string,
+    token: string,
+    data?: unknown,
+  ): Promise<T> {
+    const headers = { Authorization: `Bearer ${token}` };
+    try {
+      const res =
+        method === 'post'
+          ? await axios.post<T>(this.url(path), data, { headers })
+          : await axios.get<T>(this.url(path), {
+              headers,
+              params: data as Record<string, string>,
+            });
+      return res.data;
+    } catch (err) {
+      const e = err as {
+        message?: string;
+        response?: {
+          status?: number;
+          data?: { error?: { message?: string; code?: number } };
+        };
+      };
+      const meta = e.response?.data?.error;
+      const msg = (meta?.message ?? e.message ?? 'Graph API error').split(
+        token,
+      );
+      throw new WhatsappApiError(
+        msg.join('***'),
+        meta?.code,
+        e.response?.status,
+      );
+    }
+  }
+
+  private async send(
+    auth: WhatsappAuth,
+    to: string,
+    payload: Record<string, unknown>,
+  ): Promise<string> {
+    const res = await this.call<{ messages?: { id: string }[] }>(
+      'post',
+      `${auth.phoneNumberId}/messages`,
+      auth.accessToken,
+      { messaging_product: 'whatsapp', to, ...payload },
+    );
+    return res.messages?.[0]?.id ?? '';
+  }
+
+  sendText(auth: WhatsappAuth, to: string, body: string) {
+    return this.send(auth, to, { type: 'text', text: { body } });
+  }
+
+  sendButtons(
+    auth: WhatsappAuth,
+    to: string,
+    body: string,
+    buttons: { id: string; title: string }[],
+  ) {
+    if (buttons.length < 1 || buttons.length > 3) {
+      throw new RangeError('Reply buttons: 1 to 3 allowed');
+    }
+    buttons.forEach((b) => limit('Button title', b.title, 20));
+    return this.send(auth, to, {
+      type: 'interactive',
+      interactive: {
+        type: 'button',
+        body: { text: body },
+        action: {
+          buttons: buttons.map((b) => ({
+            type: 'reply',
+            reply: { id: b.id, title: b.title },
+          })),
+        },
+      },
+    });
+  }
+
+  sendList(
+    auth: WhatsappAuth,
+    to: string,
+    body: string,
+    buttonLabel: string,
+    rows: { id: string; title: string; description?: string }[],
+    sectionTitle?: string,
+  ) {
+    if (rows.length < 1 || rows.length > 10) {
+      throw new RangeError('List: 1 to 10 rows allowed, paginate');
+    }
+    limit('List button label', buttonLabel, 20);
+    rows.forEach((r) => {
+      limit('Row title', r.title, 24);
+      if (r.description) limit('Row description', r.description, 72);
+    });
+    return this.send(auth, to, {
+      type: 'interactive',
+      interactive: {
+        type: 'list',
+        body: { text: body },
+        action: {
+          button: buttonLabel,
+          sections: [{ ...(sectionTitle && { title: sectionTitle }), rows }],
+        },
+      },
+    });
+  }
+
+  sendTemplate(
+    auth: WhatsappAuth,
+    to: string,
+    name: string,
+    lang: string,
+    bodyParams: string[],
+  ) {
+    return this.send(auth, to, {
+      type: 'template',
+      template: {
+        name,
+        language: { code: lang },
+        components: bodyParams.length
+          ? [
+              {
+                type: 'body',
+                parameters: bodyParams.map((text) => ({ type: 'text', text })),
+              },
+            ]
+          : [],
+      },
+    });
+  }
+
+  async markRead(auth: WhatsappAuth, messageId: string): Promise<void> {
+    await this.call(
+      'post',
+      `${auth.phoneNumberId}/messages`,
+      auth.accessToken,
+      {
+        messaging_product: 'whatsapp',
+        status: 'read',
+        message_id: messageId,
+      },
+    );
+  }
+
+  async createTemplate(
+    wabaId: string,
+    accessToken: string,
+    def: TemplateDef,
+  ): Promise<{ id?: string; status: string }> {
+    const components: Record<string, unknown>[] = [
+      {
+        type: 'BODY',
+        text: def.body,
+        example: { body_text: [def.example] },
+      },
+      { type: 'FOOTER', text: def.footer },
+    ];
+    if (def.buttons.length) {
+      components.push({
+        type: 'BUTTONS',
+        buttons: def.buttons.map((text) => ({ type: 'QUICK_REPLY', text })),
+      });
+    }
+    const res = await this.call<{ id?: string; status?: string }>(
+      'post',
+      `${wabaId}/message_templates`,
+      accessToken,
+      {
+        name: def.name,
+        language: def.language,
+        category: def.category,
+        components,
+      },
+    );
+    return { id: res.id, status: res.status ?? 'PENDING' };
+  }
+
+  async getTemplates(
+    wabaId: string,
+    accessToken: string,
+    names: string[],
+  ): Promise<TemplateInfo[]> {
+    const found: TemplateInfo[] = [];
+    for (const name of names) {
+      const res = await this.call<{
+        data?: {
+          id: string;
+          name: string;
+          status: string;
+          rejected_reason?: string;
+        }[];
+      }>('get', `${wabaId}/message_templates`, accessToken, {
+        name,
+        fields: 'name,status,id,rejected_reason',
+      });
+      // Meta's name filter is a substring match.
+      for (const t of res.data ?? []) {
+        if (t.name !== name) continue;
+        found.push({
+          name: t.name,
+          status: t.status,
+          id: t.id,
+          ...(t.rejected_reason &&
+            t.rejected_reason !== 'NONE' && { reason: t.rejected_reason }),
+        });
+      }
+    }
+    return found;
+  }
+}

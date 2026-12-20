@@ -61,6 +61,13 @@ services:
       - MAIL_USER=${MAIL_USER}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
       - MAIL_FROM=${MAIL_FROM}
+
+      # WhatsApp (Meta Cloud API); optional, WhatsApp stays inactive when empty
+      - META_APP_ID=${META_APP_ID:-}
+      - META_APP_SECRET=${META_APP_SECRET:-}
+      - META_WEBHOOK_VERIFY_TOKEN=${META_WEBHOOK_VERIFY_TOKEN:-}
+      - WHATSAPP_TOKEN_KEY=${WHATSAPP_TOKEN_KEY:-}
+      - META_GRAPH_VERSION=${META_GRAPH_VERSION:-v21.0}
     depends_on:
       postgres:
         condition: service_healthy

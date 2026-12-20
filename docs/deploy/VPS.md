@@ -101,6 +101,35 @@ docker ps --format '{{.Names}}\t{{.Status}}'                # tudo "healthy" / "
 docker stats --no-stream                                    # memória
 ```
 
+## 5b. WhatsApp (Meta)
+
+Opcional: sem as variáveis o WhatsApp fica inativo e o resto da API sobe normalmente.
+
+Variáveis no `.env` do compose (o `docker-compose.prod.yml` já repassa):
+
+- `META_APP_ID`, `META_APP_SECRET`: do app Meta da plataforma.
+- `META_WEBHOOK_VERIFY_TOKEN`: texto aleatório qualquer, o mesmo que você cadastra na Meta.
+- `WHATSAPP_TOKEN_KEY`: chave que criptografa o token de cada clínica (AES-256-GCM).
+  Gerar uma vez com `openssl rand -base64 32` e **guardar**: perdê-la invalida os tokens salvos.
+- `META_GRAPH_VERSION` (padrão `v21.0`).
+
+No painel do app Meta (WhatsApp > Configuração > Webhook):
+
+1. URL de callback: `https://<domínio>/api/whatsapp/webhook`, com o verify token acima.
+2. Assinar o campo **`messages`**.
+
+Conexão manual de uma clínica (até existir o Embedded Signup), como superadmin:
+
+```bash
+curl -X POST https://<domínio>/api/backoffice/organizations/<orgId>/whatsapp \
+  -H "Authorization: Bearer <jwt-admin>" -H "Content-Type: application/json" \
+  -d '{"phoneNumberId":"...","wabaId":"...","displayPhone":"+55 11 90000-0000","accessToken":"..."}'
+```
+
+Isso cria os templates `lembrete_consulta` e `confirmacao_agendamento` na conta da clínica; a
+aprovação da Meta é assíncrona (`GET /api/whatsapp/connection` mostra o status). `DELETE` no mesmo
+caminho desconecta.
+
 ## 6. Backups (cron do usuário `deploy`, horários diferentes)
 
 ```cron

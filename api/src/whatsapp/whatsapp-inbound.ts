@@ -1,0 +1,133 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+export interface InboundContext {
+  organizationId: string;
+  phoneNumberId: string;
+  accessToken: string;
+}
+
+export interface InboundContact {
+  waId: string;
+  name?: string;
+}
+
+interface InboundBase {
+  id: string;
+  from: string;
+  timestamp: string;
+}
+
+export type InboundMessage = InboundBase &
+  (
+    | { type: 'text'; body: string }
+    // quick-reply button of a template
+    | { type: 'button'; payload: string; text: string }
+    | {
+        type: 'interactive';
+        kind: 'button_reply' | 'list_reply';
+        replyId: string;
+        title: string;
+      }
+    | { type: 'other'; rawType: string }
+  );
+
+export interface InboundStatus {
+  id: string;
+  status: string;
+  timestamp?: string;
+  recipient_id?: string;
+  errors?: { code?: number; title?: string; message?: string }[];
+}
+
+export type MessageHandler = (
+  ctx: InboundContext,
+  message: InboundMessage,
+  contact?: InboundContact,
+) => Promise<void> | void;
+export type StatusHandler = (
+  ctx: InboundContext,
+  status: InboundStatus,
+) => Promise<void> | void;
+
+// Phase 4 (reminder replies/statuses) and 5 (conversation) register handlers here.
+@Injectable()
+export class WhatsappInbound {
+  private readonly logger = new Logger(WhatsappInbound.name);
+  private readonly messageHandlers: MessageHandler[] = [];
+  private readonly statusHandlers: StatusHandler[] = [];
+
+  registerMessageHandler(handler: MessageHandler) {
+    this.messageHandlers.push(handler);
+  }
+
+  registerStatusHandler(handler: StatusHandler) {
+    this.statusHandlers.push(handler);
+  }
+
+  async onMessage(
+    ctx: InboundContext,
+    message: InboundMessage,
+    contact?: InboundContact,
+  ) {
+    for (const h of this.messageHandlers) {
+      try {
+        await h(ctx, message, contact);
+      } catch (err) {
+        this.logger.error(`Message handler failed: ${String(err)}`);
+      }
+    }
+  }
+
+  async onStatus(ctx: InboundContext, status: InboundStatus) {
+    for (const h of this.statusHandlers) {
+      try {
+        await h(ctx, status);
+      } catch (err) {
+        this.logger.error(`Status handler failed: ${String(err)}`);
+      }
+    }
+  }
+}
+
+interface RawMessage {
+  id: string;
+  from: string;
+  timestamp: string;
+  type: string;
+  text?: { body?: string };
+  button?: { payload?: string; text?: string };
+  interactive?: {
+    type?: string;
+    button_reply?: { id: string; title: string };
+    list_reply?: { id: string; title: string };
+  };
+}
+
+export function normalizeMessage(raw: RawMessage): InboundMessage {
+  const base = { id: raw.id, from: raw.from, timestamp: raw.timestamp };
+  if (raw.type === 'text') {
+    return { ...base, type: 'text', body: raw.text?.body ?? '' };
+  }
+  if (raw.type === 'button') {
+    return {
+      ...base,
+      type: 'button',
+      payload: raw.button?.payload ?? '',
+      text: raw.button?.text ?? '',
+    };
+  }
+  if (raw.type === 'interactive') {
+    const i = raw.interactive;
+    const reply = i?.button_reply ?? i?.list_reply;
+    if (reply && (i?.type === 'button_reply' || i?.type === 'list_reply')) {
+      return {
+        ...base,
+        type: 'interactive',
+        kind: i.type,
+        replyId: reply.id,
+        title: reply.title,
+      };
+    }
+  }
+  return { ...base, type: 'other', rawType: raw.type };
+}

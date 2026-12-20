@@ -1,0 +1,176 @@
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { WhatsappConfig } from '../config/whatsapp.config';
+import { Organization } from '../organizations/entities/organization.entity';
+import { ConnectWhatsappDto } from './dto/connect-whatsapp.dto';
+import {
+  TemplateState,
+  WhatsappConnection,
+} from './entities/whatsapp-connection.entity';
+import { TEMPLATE_DEFS } from './templates';
+import { decryptToken, encryptToken } from './token-crypto';
+import { WhatsappApiClient } from './whatsapp-api.client';
+
+export interface ResolvedConnection {
+  organizationId: string;
+  phoneNumberId: string;
+  wabaId: string;
+  accessToken: string;
+}
+
+@Injectable()
+export class WhatsappConnectionService {
+  private readonly logger = new Logger(WhatsappConnectionService.name);
+
+  constructor(
+    @InjectRepository(WhatsappConnection)
+    private readonly repo: Repository<WhatsappConnection>,
+    @InjectRepository(Organization)
+    private readonly orgs: Repository<Organization>,
+    private readonly api: WhatsappApiClient,
+    private readonly config: ConfigService,
+  ) {}
+
+  // The app boots without the key; only a WhatsApp feature in use needs it.
+  private key(): string {
+    const key = this.config.get<WhatsappConfig>('whatsapp')?.tokenKey;
+    if (!key) {
+      throw new ServiceUnavailableException(
+        'WhatsApp is not configured (WHATSAPP_TOKEN_KEY missing)',
+      );
+    }
+    return key;
+  }
+
+  async connect(organizationId: string, dto: ConnectWhatsappDto) {
+    const key = this.key();
+    if (!(await this.orgs.exists({ where: { id: organizationId } }))) {
+      throw new NotFoundException('Organization not found');
+    }
+    const conn =
+      (await this.repo.findOne({ where: { organizationId } })) ??
+      this.repo.create({ organizationId });
+    Object.assign(conn, {
+      phoneNumberId: dto.phoneNumberId,
+      wabaId: dto.wabaId,
+      displayPhone: dto.displayPhone,
+      accessTokenEnc: encryptToken(dto.accessToken, key),
+      status: 'active',
+      templates: {},
+    });
+    await this.repo.save(conn);
+
+    // A template failure must not fail the connect: it is recorded as ERROR.
+    const templates: Record<string, TemplateState> = {};
+    for (const def of TEMPLATE_DEFS) {
+      try {
+        const r = await this.api.createTemplate(
+          dto.wabaId,
+          dto.accessToken,
+          def,
+        );
+        templates[def.name] = { status: r.status, id: r.id };
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : 'unknown error';
+        this.logger.warn(`Template ${def.name} failed for ${organizationId}`);
+        templates[def.name] = { status: 'ERROR', reason };
+      }
+    }
+    conn.templates = templates;
+    conn.templatesCheckedAt = new Date();
+    await this.repo.save(conn);
+    // Reconnecting a WABA that already has the templates: Meta rejects the
+    // duplicate create, so read their real status instead of showing ERROR.
+    if (Object.values(templates).some((t) => t.status === 'ERROR')) {
+      await this.refreshTemplates(organizationId);
+      return this.toPublic(
+        (await this.repo.findOne({ where: { organizationId } })) ?? conn,
+      );
+    }
+    return this.toPublic(conn);
+  }
+
+  async disconnect(organizationId: string) {
+    await this.repo.update({ organizationId }, { status: 'disconnected' });
+  }
+
+  async getPublic(organizationId: string) {
+    const conn = await this.repo.findOne({ where: { organizationId } });
+    return this.toPublic(conn);
+  }
+
+  private toPublic(conn: WhatsappConnection | null) {
+    if (!conn || conn.status !== 'active') return { connected: false };
+    return {
+      connected: true,
+      status: conn.status,
+      displayPhone: conn.displayPhone,
+      templates: conn.templates,
+    };
+  }
+
+  async resolveByPhoneNumberId(
+    phoneNumberId: string,
+  ): Promise<ResolvedConnection | null> {
+    const conn = await this.repo.findOne({
+      where: { phoneNumberId, status: 'active' },
+    });
+    if (!conn) return null;
+    return {
+      organizationId: conn.organizationId,
+      phoneNumberId: conn.phoneNumberId,
+      wabaId: conn.wabaId,
+      accessToken: decryptToken(conn.accessTokenEnc, this.key()),
+    };
+  }
+
+  async isTemplateApproved(organizationId: string, name: string) {
+    const conn = await this.repo.findOne({ where: { organizationId } });
+    return (
+      conn?.status === 'active' && conn.templates?.[name]?.status === 'APPROVED'
+    );
+  }
+
+  // minAgeMs > 0 skips the Graph call when the last check is recent.
+  async refreshTemplates(organizationId: string, minAgeMs = 0) {
+    const conn = await this.repo.findOne({ where: { organizationId } });
+    if (!conn || conn.status !== 'active') return;
+    if (
+      minAgeMs > 0 &&
+      conn.templatesCheckedAt &&
+      Date.now() - conn.templatesCheckedAt.getTime() < minAgeMs
+    ) {
+      return;
+    }
+    // Stamp first so a failing Graph is not retried on every request.
+    conn.templatesCheckedAt = new Date();
+    try {
+      const found = await this.api.getTemplates(
+        conn.wabaId,
+        decryptToken(conn.accessTokenEnc, this.key()),
+        TEMPLATE_DEFS.map((d) => d.name),
+      );
+      const templates = { ...conn.templates };
+      for (const t of found) {
+        templates[t.name] = {
+          status: t.status,
+          ...(t.id && { id: t.id }),
+          ...(t.reason && { reason: t.reason }),
+        };
+      }
+      conn.templates = templates;
+    } catch (err) {
+      this.logger.warn(
+        `Template refresh failed for ${organizationId}: ${err instanceof Error ? err.message : err}`,
+      );
+    }
+    await this.repo.save(conn);
+  }
+}

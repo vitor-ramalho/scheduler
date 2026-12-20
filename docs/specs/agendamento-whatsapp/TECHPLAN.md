@@ -332,3 +332,16 @@ ReminderJob (a cada 5 min) ─► ReminderService ─► EmailService (já exist
 - `api/src/whatsapp/phone.ts`: `normalizePhoneBR` (candidatos com/sem 55 e com/sem o 9).
 - Testes: specs unitárias em `src/booking/` e `src/whatsapp/`; integração real
   `npx jest --config ./test/jest-e2e.json test/booking` (dois `book()` simultâneos: um vence).
+
+## Status: Fase 3 (tarefas 8–11) implementada na working tree de `feat/whatsapp-3-core`
+- Migration `1766200000004` (`whatsapp_connections`, com `templatesCheckedAt`). Up/down/up testado.
+- `api/src/whatsapp/`: `token-crypto.ts`, `templates.ts` (nomes e ordem dos params, fonte única para a Fase 4),
+  `whatsapp-api.client.ts`, `connection.service.ts` (+ `GET /whatsapp/connection`, que atualiza os templates
+  no máximo a cada 10 min), `webhook.controller.ts` (`/api/whatsapp/webhook`, HMAC sobre o corpo bruto) e
+  `whatsapp-inbound.ts` (`WhatsappInbound.registerMessageHandler` / `registerStatusHandler`: as Fases 4 e 5
+  registram aqui; a lista começa vazia).
+- Conexão manual: `POST|DELETE /backoffice/organizations/:id/whatsapp` (JwtAuthGuard + AdminGuard).
+- `WhatsappModule` e `BookingModule` agora estão no `AppModule`.
+- Teste do webhook: `npx jest --config ./test/jest-e2e.json test/whatsapp-webhook` (sem banco).
+- Limite conhecido: reconectar uma clínica cujos templates já existem na WABA grava `ERROR` (nome duplicado)
+  até o próximo `refreshTemplates`.
