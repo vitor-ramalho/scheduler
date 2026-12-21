@@ -49,7 +49,7 @@ export async function fetchClients(): Promise<Client[]> {
 }
 
 export async function updateClient(clientId: string, clientData: Client) {
-  const response = await api.put(`/clients/${clientId}`, clientData);
+  const response = await api.patch(`/clients/${clientId}`, clientData);
   return response.data;
 }
 

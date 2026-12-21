@@ -7,7 +7,7 @@ export async function addProfessional(professionalData: Professional) {
 }
 
 export async function updateProfessional(id: string, professionalData: Professional) {
-  const response = await api.put(`/professionals/${id}`, professionalData);
+  const response = await api.patch(`/professionals/${id}`, professionalData);
   return response.data;
 }
 
