@@ -85,7 +85,8 @@ jobs:
 
       # job token (expires with the job) lets the VPS pull the private images; logged out at the end
       - name: Registry login on VPS
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$VPS" docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        # The images are public, so a failed login (ghcr has been answering "denied" intermittently) must not block the deploy.
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$VPS" docker login ghcr.io -u "${{ github.actor }}" --password-stdin || echo "::warning::ghcr login failed; pulling public images anonymously"
 
       # migrations run inside the api at boot (api/src/main.ts)
       - name: Deploy (backup, pull, restart)
