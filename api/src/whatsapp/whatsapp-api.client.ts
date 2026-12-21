@@ -67,11 +67,15 @@ export class WhatsappApiClient {
         message?: string;
         response?: {
           status?: number;
-          data?: { error?: { message?: string; code?: number } };
+          data?: {
+            error?: { message?: string; code?: number; error_user_msg?: string };
+          };
         };
       };
       const meta = e.response?.data?.error;
-      const msg = (meta?.message ?? e.message ?? 'Graph API error').split(
+      // Meta's `message` is often just "Invalid parameter"; the real reason is in error_user_msg.
+      const text = [meta?.message, meta?.error_user_msg].filter(Boolean).join(': ');
+      const msg = (text || e.message || 'Graph API error').split(
         token,
       );
       throw new WhatsappApiError(

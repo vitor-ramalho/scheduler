@@ -29,7 +29,8 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     name: TEMPLATE_REMINDER,
     language: TEMPLATE_LANG,
     category: 'UTILITY',
-    body: 'Olá {{1}}, lembrete da sua consulta de {{2}} com {{3}} em {{4}} às {{5}} na {{6}}.',
+    // Meta rejects templates with too many variables for their length: keep the prose around them.
+    body: 'Olá, {{1}}! Passando para lembrar do seu horário de {{2}} com {{3}}, marcado para {{4}} às {{5}}, na {{6}}. Por favor, confirme sua presença tocando em um dos botões abaixo. Se precisar remarcar, é só responder esta mensagem que a gente ajuda.',
     footer: FOOTER,
     buttons: ['Confirmar', 'Não poderei ir'],
     example: EXAMPLE,
@@ -38,7 +39,7 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     name: TEMPLATE_CONFIRMATION,
     language: TEMPLATE_LANG,
     category: 'UTILITY',
-    body: 'Olá {{1}}, sua consulta de {{2}} com {{3}} está marcada para {{4}} às {{5}} na {{6}}.',
+    body: 'Olá, {{1}}! Seu agendamento de {{2}} com {{3}} está confirmado para {{4}} às {{5}}, na {{6}}. Se precisar remarcar ou cancelar, é só responder esta mensagem. Obrigado pela preferência e até breve!',
     footer: FOOTER,
     buttons: [],
     example: EXAMPLE,
