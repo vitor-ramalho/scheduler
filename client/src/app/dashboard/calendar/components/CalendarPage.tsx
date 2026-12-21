@@ -47,6 +47,7 @@ export interface GridProps {
 type View = "day" | "week" | "month";
 const VIEWS: View[] = ["day", "week", "month"];
 const VIEW_KEY = "calendar-view";
+const PROFESSIONAL_KEY = "calendar-professional";
 const isView = (v: string | null): v is View => VIEWS.some((x) => x === v);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -87,8 +88,11 @@ function CalendarContent() {
   }, [fetchProfessionals]);
   useEffect(() => { loadProfessionals(); }, [loadProfessionals]);
 
-  // Route state owns the selection: ?professional=<id> (palette, "Ver agenda"), else the first professional.
-  const selectedIndex = Math.max(0, professionals.findIndex((p) => p.id === param));
+  // Selection: ?professional=<id> (palette, "Ver agenda"), else the last one picked here, else the first.
+  // Read once on mount (professionals are fetched client-side, so SSR markup never depends on it).
+  const [storedId] = useState(() => (typeof window === "undefined" ? null : localStorage.getItem(PROFESSIONAL_KEY)));
+  const indexOf = (id: string | null) => professionals.findIndex((p) => p.id === id);
+  const selectedIndex = Math.max(0, indexOf(param) >= 0 ? indexOf(param) : indexOf(storedId));
   const selected = professionals[selectedIndex];
   const selectedId = selected?.id;
   const color = colorFor(selectedIndex);
@@ -98,6 +102,7 @@ function CalendarContent() {
     setFetchedFor(id);
   }, [fetchAppointments]);
   useEffect(() => { if (selectedId) loadAppointments(selectedId); }, [selectedId, loadAppointments]);
+  useEffect(() => { if (profLoaded && selectedId) localStorage.setItem(PROFESSIONAL_KEY, selectedId); }, [profLoaded, selectedId]);
 
   const events: IEvent[] = useMemo(() => appointments.map((a) => ({
     id: a.id,

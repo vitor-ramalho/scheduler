@@ -17,6 +17,11 @@ const SLOT_PX = HOUR_PX / 2;
 const SLOTS = (END_HOUR - START_HOUR) * 2;
 const GUTTER = 60;
 const LINES = "repeating-linear-gradient(to bottom, transparent 0, transparent 47px, #EEF2F2 47px, #EEF2F2 48px)";
+/** "Bruna Costa Lima" → "Bruna L." for short events in the narrow week columns; the full name stays in title/aria-label. */
+const compactName = (name: string) => {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0)}.` : name;
+};
 const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 const slotTime = (day: Date, slot: number) => {
   const d = new Date(day);
@@ -38,10 +43,12 @@ interface TimelineProps {
 
 interface ColumnProps extends Omit<TimelineProps, "days" | "minWidth" | "professionalId" | "professionalName"> {
   day: Date;
+  /** narrow multi-day column: short events show a compact name */
+  compact: boolean;
   onOpen: (e: IEvent) => void;
 }
 
-function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnProps) {
+function DayColumn({ day, compact, events, color, loading, now, onBook, onOpen }: ColumnProps) {
   const t = useTranslations("CalendarPage");
   const locale = useLocale();
   const statusLabel = useStatusLabel();
@@ -114,7 +121,7 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
                 aria-label={`${fmtTime(e.start)} ${e.clientName} — ${status}`}
                 className={cn(
                   "absolute inset-x-0.5 z-10 overflow-hidden rounded-lg px-2 text-left focus-visible:outline-2 focus-visible:outline-primary",
-                  short ? "flex items-center gap-1.5 py-1" : "py-0.5 text-xs leading-[14px]",
+                  short ? "flex items-center gap-1 py-1" : "py-0.5 text-xs leading-[14px]",
                   edge,
                   cancelled && "border-2 border-dashed border-status-cancelado opacity-75",
                 )}
@@ -124,9 +131,9 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
                 {/* short events: start time first, then icon + name get the remaining width */}
                 {short ? (
                   <>
-                    <span className="block shrink-0 text-xs font-medium opacity-85">{fmtTime(e.start)}</span>
-                    <Icon className="size-3.5 shrink-0" aria-hidden />
-                    <span className={cn("block min-w-0 truncate text-xs font-semibold", cancelled && "line-through")}>{e.clientName}</span>
+                    <span className="block shrink-0 text-[11px] font-medium opacity-85">{fmtTime(e.start)}</span>
+                    <Icon className="size-3 shrink-0" aria-hidden />
+                    <span className={cn("block min-w-0 truncate text-[11px] font-semibold", cancelled && "line-through")}>{compact ? compactName(e.clientName) : e.clientName}</span>
                   </>
                 ) : (
                   <>
@@ -194,6 +201,7 @@ const Timeline = ({ days, events, color, loading, now, onBook, minWidth, profess
             <DayColumn
               key={d.toDateString()}
               day={d}
+              compact={days.length > 1}
               events={events}
               color={color}
               loading={loading}

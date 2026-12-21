@@ -88,6 +88,35 @@ test("professional filter switches via the URL", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Profissional" })).toContainText("Lúcia");
 });
 
+test("QA2#2 the last chosen professional survives reopening the agenda; the URL still wins", async ({ page }) => {
+  await page.goto("/dashboard/calendar");
+  await page.getByRole("button", { name: "Profissional" }).click();
+  await page.getByRole("menuitemradio", { name: "Dra. Lúcia Prado" }).click();
+  await expect(page).toHaveURL(/professional=p3/);
+  await page.goto("/dashboard/calendar");
+  await expect(page.getByRole("button", { name: "Profissional" })).toContainText("Lúcia");
+  await page.goto("/dashboard/calendar?professional=p2");
+  await expect(page.getByRole("button", { name: "Profissional" })).toContainText("Rafael Costa");
+  await page.goto("/dashboard/calendar"); // a URL choice is remembered too
+  await expect(page.getByRole("button", { name: "Profissional" })).toContainText("Rafael Costa");
+});
+
+test("QA2#2 a remembered professional that no longer exists falls back to the first", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("calendar-professional", "gone"));
+  await page.goto("/dashboard/calendar");
+  await expect(page.getByRole("button", { name: "Profissional" })).toContainText("Dra. Carla Mendes");
+});
+
+test("QA2#5 short events in the week show a compact name; the full name stays in title and aria-label", async ({ page, isMobile }) => {
+  test.skip(isMobile, "week columns checked on desktop");
+  await gotoWeek(page);
+  const ev = page.getByRole("button", { name: "09:00 Ana Souza — Agendado" });
+  await expect(ev).toHaveText(/09:00\s*Ana S\./);
+  await expect(ev).toHaveAttribute("title", "Ana Souza · 09:00–09:30 · Agendado");
+  const name = ev.locator("span").last();
+  expect(await name.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true); // not truncated
+});
+
 test("month cell shows the count and goes to the day view", async ({ page }) => {
   await page.goto("/dashboard/calendar");
   await view(page, "Mês").click();
