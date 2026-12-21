@@ -31,7 +31,7 @@ export class Client {
   @Column()
   phone: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'varchar', unique: true, nullable: true })
   identifier?: string | null;
 
   @Column({ type: 'varchar', nullable: true })

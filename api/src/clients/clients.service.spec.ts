@@ -39,6 +39,32 @@ describe('ClientsService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('empty CPF', () => {
+    it('stores an empty identifier as null on create', async () => {
+      const data = {
+        name: 'Ana',
+        email: 'a@x.com',
+        phone: '1',
+        identifier: '',
+      };
+      await service.create(data, 'org-id');
+      expect(clientRepository.create).toHaveBeenCalledWith({
+        ...data,
+        identifier: null,
+        organization: { id: 'org-id' },
+      });
+    });
+
+    it('clears the identifier on update with an empty string', async () => {
+      const existing = { id: '1', identifier: '12345678901' } as Client;
+      jest.spyOn(clientRepository, 'findOne').mockResolvedValue(existing);
+      await service.update('1', { identifier: '' }, 'org-id');
+      expect(clientRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ identifier: null }),
+      );
+    });
+  });
+
   describe('create', () => {
     it('should create and save a client', async () => {
       const clientData = {

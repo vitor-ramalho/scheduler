@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarPlus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
@@ -22,14 +22,15 @@ import {
 import { Client, fetchClients, addClient, updateClient, deleteClient, duplicateOf, type ClientDuplicate } from "@/services/clientService";
 import { useUiStore } from "@/store/uiStore";
 import { cn } from "@/lib/utils";
-import { clientMatches, initialsOf } from "@/utils/search";
+import { clientMatches, digits, initialsOf } from "@/utils/search";
 import { fmtDateTime } from "@/utils/dateUtils";
+import { formatPhoneInput } from "@/utils/utils";
 
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { name: "", email: "", phone: "", identifier: "", whatsappConsent: false };
 type FormErrors = Partial<Record<"name" | "email" | "phone", string>>;
 
-const formatCpf = (v?: string) =>
+const formatCpf = (v?: string | null) =>
   v && /^\d{11}$/.test(v) ? v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : v || "—";
 
 const iconBtn = "inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-primary-tint hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-primary";
@@ -41,6 +42,8 @@ function ClientsContent() {
   const pathname = usePathname();
   const sp = useSearchParams();
   const openNewAppointment = useUiStore((s) => s.openNewAppointment);
+  const clientsVersion = useUiStore((s) => s.clientsVersion);
+  const uid = useId();
 
   const [clients, setClients] = useState<Client[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ok">("loading");
@@ -67,7 +70,8 @@ function ClientsContent() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  // clientsVersion bumps when a client is created elsewhere (appointment modal).
+  useEffect(() => { load(); }, [load, clientsVersion]);
 
   const openForm = (client: Client | null, name = "") => {
     setEditing(client);
@@ -120,8 +124,10 @@ function ClientsContent() {
     // Send consent only when it changed: `false` wipes the audit trail on the API.
     if (editing && body.whatsappConsent === (!!editing.whatsappConsentAt && !editing.whatsappOptOutAt)) delete body.whatsappConsent;
     try {
-      if (editing) await updateClient(editing.id!, body);
-      else await addClient(body);
+      // An empty CPF is "no CPF": send null so the API never validates or stores "".
+      const payload = { ...body, identifier: digits(body.identifier ?? "") || null } as Client;
+      if (editing) await updateClient(editing.id!, payload);
+      else await addClient(payload);
       toast.success(t(editing ? "notifications.clientUpdated" : "notifications.clientCreated"));
       setFormOpen(false);
       load();
@@ -157,30 +163,34 @@ function ClientsContent() {
   };
 
   const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => {
+    const inputId = `${uid}-${id}`;
     const dupHere = dup?.field === id ? dup : null;
-    const error = dupHere ? null : errors[id as keyof FormErrors];
+    const err = dupHere ? null : errors[id as keyof FormErrors];
+    const describedBy = [id === "identifier" && `${inputId}-help`, (err || dupHere) && `${inputId}-err`].filter(Boolean).join(" ") || undefined;
     return (
       <div className="space-y-2">
-        <Label htmlFor={id}>
+        <Label htmlFor={inputId}>
           {t(`form.${id}`)}
           {id === "email" && <span className="font-normal text-muted"> {t("form.optional")}</span>}
         </Label>
         <Input
-          id={id}
+          id={inputId}
           type={type}
-          value={form[id] ?? ""}
-          maxLength={id === "identifier" ? 11 : undefined}
-          inputMode={id === "identifier" ? "numeric" : undefined}
+          value={id === "phone" ? formatPhoneInput(form.phone ?? "") ?? "" : form[id] ?? ""}
+          maxLength={id === "identifier" ? 11 : id === "phone" ? 15 : undefined}
+          inputMode={id === "identifier" ? "numeric" : id === "phone" ? "tel" : undefined}
           placeholder={id === "identifier" ? t("form.placeholders.identifier") : id === "email" ? t("form.placeholders.email") : undefined}
-          aria-invalid={!!error || !!dupHere}
-          aria-describedby={error || dupHere ? `${id}-err` : undefined}
-          className={cn((error || dupHere) && "border-danger")}
-          onChange={(e) => { setForm((f) => ({ ...f, [id]: e.target.value })); if (dup?.field === id) setDup(null); }}
+          required={id === "name" || id === "phone"}
+          aria-required={id === "name" || id === "phone"}
+          aria-invalid={!!err || !!dupHere}
+          aria-describedby={describedBy}
+          className={cn((err || dupHere) && "border-danger")}
+          onChange={(e) => { setForm((f) => ({ ...f, [id]: id === "phone" ? digits(e.target.value).slice(0, 11) : e.target.value })); if (dup?.field === id) setDup(null); }}
         />
-        {id === "identifier" && <p className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
-        {error && <p id={`${id}-err`} className="text-[13px] text-danger">{error}</p>}
+        {id === "identifier" && <p id={`${inputId}-help`} className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
+        {err && <p id={`${inputId}-err`} className="text-[13px] text-danger">{err}</p>}
         {dupHere && (
-          <p id={`${id}-err`} role="alert" className="text-[13px] text-danger">
+          <p id={`${inputId}-err`} role="alert" className="text-[13px] text-danger">
             {t(`duplicate.${id as "phone" | "email"}`, { name: dupHere.existing.name })}{" "}
             <button type="button" className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary" onClick={() => openExisting(dupHere.existing.id)}>{t("duplicate.open")}</button>
           </p>
@@ -272,11 +282,11 @@ function ClientsContent() {
                       </span>
                     </div>
                   </th>
-                  <TableCell className={`${td} text-foreground`}>{c.phone}</TableCell>
+                  <TableCell className={`${td} tabular-nums text-foreground`}>{formatPhoneInput(c.phone)}</TableCell>
                   <TableCell className={`${td} tabular-nums text-foreground`}>{formatCpf(c.identifier)}</TableCell>
                   <TableCell className={`${td} text-right`}>
                     <div className="flex justify-end gap-1">
-                      <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment()}><CalendarPlus className="size-[18px]" aria-hidden /></button>
+                      <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment({ initialClient: c })}><CalendarPlus className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={iconBtn} aria-label={t("buttons.edit", { name: c.name })} title={t("buttons.edit", { name: c.name })} onClick={() => openForm(c)}><Pencil className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={`${iconBtn} hover:!bg-[#FEE2E2] hover:!text-danger`} aria-label={t("buttons.remove", { name: c.name })} title={t("buttons.remove", { name: c.name })} onClick={() => setToDelete(c)}><Trash2 className="size-[18px]" aria-hidden /></button>
                     </div>

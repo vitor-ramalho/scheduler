@@ -20,14 +20,17 @@ export function MonthlyChart({ data, loading }: { data: MonthlyStats[]; loading?
         ) : months.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">{t("none")}</p>
         ) : (
-          <div role="img" aria-label={t("aria", { values: label })} className="flex h-[200px] items-end gap-3">
+          <div role="img" aria-label={t("aria", { values: label })} className="flex h-[200px] items-end gap-3 border-b border-border">
             {months.map((m, i) => (
               <div key={`${m.month}-${i}`} className="flex h-full flex-1 flex-col justify-end gap-1.5 text-center" aria-hidden>
                 <span className="text-[13px] font-semibold tabular-nums text-foreground">{m.appointments}</span>
-                <div
-                  className="rounded-t-md bg-primary"
-                  style={{ height: `${(m.appointments / max) * 80}%`, minHeight: 4, ...(i === months.length - 1 ? { background: "#5EB8AE" } : {}) }}
-                />
+                {m.appointments > 0 && (
+                  <div
+                    data-testid="monthly-bar"
+                    className="rounded-t-md bg-primary"
+                    style={{ height: `${(m.appointments / max) * 80}%`, minHeight: 4, ...(i === months.length - 1 ? { background: "#5EB8AE" } : {}) }}
+                  />
+                )}
                 <span className="text-xs text-muted">{m.month.toLowerCase()}</span>
               </div>
             ))}

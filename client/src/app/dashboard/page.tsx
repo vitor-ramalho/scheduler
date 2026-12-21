@@ -51,7 +51,9 @@ export default function DashboardPage() {
   const greeting = t(hour < 12 ? 'greeting.morning' : hour < 18 ? 'greeting.afternoon' : 'greeting.evening');
   const date = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   const today = upcoming.filter((a) => new Date(a.startDate).toDateString() === now.toDateString());
-  const nextTime = today[0] && new Date(today[0].startDate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const nextAppt = today.find((a) => new Date(a.startDate) > now);
+  const nextTime = nextAppt && new Date(nextAppt.startDate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const inProgress = today.some((a) => new Date(a.startDate) <= now);
   const isEmpty = !loading && !error && !!stats && upcoming.length === 0 &&
     !stats.totalClients && !stats.totalProfessionals && !stats.todayAppointments && !stats.totalAppointments;
 
@@ -68,7 +70,7 @@ export default function DashboardPage() {
         <ErrorState title={t('error.title')} onRetry={fetchDashboardData} />
       ) : (
         <>
-          <StatsCards stats={loading ? null : stats} nextTime={nextTime} empty={isEmpty} />
+          <StatsCards stats={loading ? null : stats} nextTime={nextTime} inProgress={inProgress} empty={isEmpty} />
           {isEmpty ? (
             <EmptyState
               icon={<CalendarPlus aria-hidden />}

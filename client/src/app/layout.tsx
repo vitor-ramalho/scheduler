@@ -28,7 +28,9 @@ export default function RootLayout({
         <NextIntlClientProvider>
           {children}
           <Toaster
-            position="bottom-right"
+            // centered + inset: bottom-right toasts were clipped and sat under the right-hand detail panel
+            position="bottom-center"
+            containerStyle={{ bottom: 24 }}
             toastOptions={{
               style: {
                 background: "#111827",

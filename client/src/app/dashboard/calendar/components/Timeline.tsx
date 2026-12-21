@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { colorFor } from "@/utils/professionalColors";
 import { fmtTime, isSameDay, pad2, toLocalInput } from "@/utils/dateUtils";
 import { cn } from "@/lib/utils";
+import { compactName } from "@/utils/search";
 import type { IEvent } from "./CalendarPage";
 
 export const START_HOUR = 8;
@@ -38,10 +39,12 @@ interface TimelineProps {
 
 interface ColumnProps extends Omit<TimelineProps, "days" | "minWidth" | "professionalId" | "professionalName"> {
   day: Date;
+  /** narrow multi-day column: short events show a compact name */
+  compact: boolean;
   onOpen: (e: IEvent) => void;
 }
 
-function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnProps) {
+function DayColumn({ day, compact, events, color, loading, now, onBook, onOpen }: ColumnProps) {
   const t = useTranslations("CalendarPage");
   const locale = useLocale();
   const statusLabel = useStatusLabel();
@@ -69,9 +72,10 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
         className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         onPointerMove={(e) => setSlot(slotAt(e.clientY, e.currentTarget))}
         onPointerLeave={() => setSlot(null)}
-        onFocus={() => setSlot((s) => s ?? 0)}
+        // Keyboard focus only: the dialog restoring focus here after a mouse booking must not leave a "+ 08:00" ghost.
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setSlot((s) => s ?? 0); }}
         onBlur={() => setSlot(null)}
-        onClick={(e) => onBook(toLocalInput(slotTime(day, slotAt(e.clientY, e.currentTarget))))}
+        onClick={(e) => { onBook(toLocalInput(slotTime(day, slotAt(e.clientY, e.currentTarget)))); setSlot(null); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
@@ -115,7 +119,7 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
                 aria-label={`${fmtTime(e.start)} ${e.clientName} — ${status}${wa ? ` · ${t("whatsappBadge")}` : ""}`}
                 className={cn(
                   "absolute inset-x-0.5 z-10 overflow-hidden rounded-lg px-2 text-left focus-visible:outline-2 focus-visible:outline-primary",
-                  short ? "flex items-center gap-1.5 py-1" : "py-0.5 text-xs leading-[14px]",
+                  short ? "flex items-center gap-1 py-1" : "py-0.5 text-xs leading-[14px]",
                   edge,
                   cancelled && "border-2 border-dashed border-status-cancelado opacity-75",
                 )}
@@ -125,9 +129,9 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
                 {/* short events: start time first, then icon + name get the remaining width */}
                 {short ? (
                   <>
-                    <span className="block shrink-0 text-xs font-medium opacity-85">{fmtTime(e.start)}</span>
-                    <Icon className="size-3.5 shrink-0" aria-hidden />
-                    <span className={cn("block min-w-0 truncate text-xs font-semibold", cancelled && "line-through")}>{e.clientName}</span>
+                    <span className="block shrink-0 text-[11px] font-medium opacity-85">{fmtTime(e.start)}</span>
+                    <Icon className="size-3 shrink-0" aria-hidden />
+                    <span className={cn("block min-w-0 truncate text-[11px] font-semibold", cancelled && "line-through")}>{compact ? compactName(e.clientName) : e.clientName}</span>
                     {badge}
                   </>
                 ) : (
@@ -197,6 +201,7 @@ const Timeline = ({ days, events, color, loading, now, onBook, minWidth, profess
             <DayColumn
               key={d.toDateString()}
               day={d}
+              compact={days.length > 1}
               events={events}
               color={color}
               loading={loading}

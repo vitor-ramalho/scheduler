@@ -327,8 +327,8 @@
       "name": "Full name",
       "email": "Email",
       "phone": "Phone (WhatsApp)",
-      "identifier": "CPF",
-      "identifierHelper": "Optional. Digits only, 11 digits.",
+      "identifier": "CPF (optional)",
+      "identifierHelper": "Digits only, 11 digits.",
       "placeholders": {
         "identifier": "12345678901",
         "email": "name@example.com"
@@ -409,6 +409,7 @@
       },
       "hint": {
         "next": "next at {time}",
+        "inProgress": "in progress now",
         "none": "none today",
         "total": "since the start",
         "clients": "registered",
@@ -421,6 +422,7 @@
       "title": "Up next today",
       "seeAgenda": "View calendar",
       "next": "Next",
+      "inProgress": "In progress",
       "meta": "{professional} · {minutes} min",
       "none": "No appointments today"
     },
@@ -470,6 +472,7 @@
     "cancel": "Cancel appointment",
     "reactivate": "Reactivate",
     "statusError": "Could not change the status. Try again.",
+    "statusChanged": "Status changed to {status}",
     "cancelled": "Appointment cancelled",
     "reactivated": "Appointment reactivated",
     "confirm": {

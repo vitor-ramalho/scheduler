@@ -1,4 +1,5 @@
 import api from './apiService';
+import type { AppointmentStatus } from '@/components/ui/status-badge';
 
 interface DashboardStats {
   totalClients: number;
@@ -14,6 +15,7 @@ interface UpcomingAppointment {
   professionalName: string;
   startDate: string;
   endDate: string;
+  status: AppointmentStatus;
 }
 
 interface MonthlyStats {

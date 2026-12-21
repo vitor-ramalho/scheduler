@@ -9,6 +9,11 @@ import { Client } from './entities/client.entity';
 import { normalizePhoneBR } from '../whatsapp/phone';
 import { ClientDto, UpdateClientDto } from './dto/client.dto';
 
+/** An empty CPF field means "no CPF": store null, never '' (the column is unique). */
+const withNullableIdentifier = <T extends { identifier?: string | null }>(
+  data: T,
+): T => (data.identifier === '' ? { ...data, identifier: null } : data);
+
 @Injectable()
 export class ClientsService {
   constructor(
@@ -97,7 +102,7 @@ export class ClientsService {
     const { whatsappConsent, ...fields } = clientData;
     await this.assertNotDuplicate(organizationId, fields);
     const client = this.clientRepository.create({
-      ...fields,
+      ...withNullableIdentifier(fields),
       organization: { id: organizationId },
     });
     this.applyConsent(client, whatsappConsent, userId);
@@ -142,7 +147,7 @@ export class ClientsService {
       { phone: fields.phone, email: fields.email },
       id,
     );
-    Object.assign(client, fields);
+    Object.assign(client, withNullableIdentifier(fields));
     this.applyConsent(client, whatsappConsent, userId);
     return this.clientRepository.save(client);
   }

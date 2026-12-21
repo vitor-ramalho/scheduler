@@ -35,7 +35,7 @@ test("search: 'car' lists Carlos Dias, Enter selects, Trocar returns to search",
   await expect(dlg.getByRole("option", { name: /Carlos Dias/ })).toBeVisible();
   await box.press("Enter");
   await expect(dlg.getByText("Carlos Dias")).toBeVisible();
-  await expect(dlg.getByText("(11) 98002-0002 · CPF 123.456.789-02")).toBeVisible();
+  await expect(dlg.getByText("(11) 9 8002-0002 · CPF 123.456.789-02")).toBeVisible();
   await expect(box).toHaveCount(0);
   await dlg.getByRole("button", { name: "Trocar" }).click();
   await expect(dlg.getByRole("combobox", { name: "Buscar por nome, telefone ou CPF" })).toBeVisible();

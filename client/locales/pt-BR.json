@@ -319,8 +319,8 @@
       "name": "Nome completo",
       "email": "E-mail",
       "phone": "Telefone (WhatsApp)",
-      "identifier": "CPF",
-      "identifierHelper": "Opcional. Apenas números, 11 dígitos.",
+      "identifier": "CPF (opcional)",
+      "identifierHelper": "Apenas números, 11 dígitos.",
       "placeholders": {
         "identifier": "12345678901",
         "email": "nome@exemplo.com"
@@ -409,6 +409,7 @@
       },
       "hint": {
         "next": "próximo às {time}",
+        "inProgress": "em andamento agora",
         "none": "nenhum hoje",
         "total": "desde o início",
         "clients": "cadastrados",
@@ -421,6 +422,7 @@
       "title": "Próximos de hoje",
       "seeAgenda": "Ver agenda",
       "next": "Próximo",
+      "inProgress": "Em andamento",
       "meta": "{professional} · {minutes} min",
       "none": "Nenhum atendimento para hoje"
     },
@@ -470,6 +472,7 @@
     "cancel": "Cancelar agendamento",
     "reactivate": "Reativar",
     "statusError": "Não foi possível alterar o status. Tente de novo.",
+    "statusChanged": "Status alterado para {status}",
     "cancelled": "Agendamento cancelado",
     "reactivated": "Agendamento reativado",
     "confirm": {

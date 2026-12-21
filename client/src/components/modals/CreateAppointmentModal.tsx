@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useAppointmentStore } from "@/store/appointmentStore";
 import { useProfessionalStore } from "@/store/professionalStore";
 import { bookAppointment, conflictStartOf, fetchProfessionalAppointments, updateAppointmentDetails } from "@/services/appointmentService";
-import type { EditingAppointment } from "@/store/uiStore";
+import { useUiStore, type EditingAppointment } from "@/store/uiStore";
 import { addClient, fetchClients, type Client } from "@/services/clientService";
 import { clientMatches, digits, initialsOf } from "@/utils/search";
 import { colorFor } from "@/utils/professionalColors";
@@ -86,12 +86,14 @@ export default function CreateAppointmentModal({
   onClose,
   initialStart,
   initialProfessionalId,
+  initialClient,
   editing,
 }: {
   isOpen: boolean;
   onClose: () => void;
   initialStart?: string; // local "YYYY-MM-DDTHH:mm"
   initialProfessionalId?: string;
+  initialClient?: Client;
   editing?: EditingAppointment; // Remarcar: client fixed, PATCH details instead of POST
 }) {
   const t = useTranslations("CreateAppointmentModal");
@@ -99,6 +101,7 @@ export default function CreateAppointmentModal({
   const uid = useId();
   const { professionals, fetchProfessionals } = useProfessionalStore();
   const { setAppointment, refresh } = useAppointmentStore();
+  const clientsChanged = useUiStore((s) => s.clientsChanged);
 
   const [clients, setClients] = useState<Client[]>([]);
   const [clientsStatus, setClientsStatus] = useState<"loading" | "ok" | "error">("loading");
@@ -143,6 +146,7 @@ export default function CreateAppointmentModal({
       setDate(toLocalInput(from).slice(0, 10));
       setTime(fmtTime(from));
     } else {
+      if (initialClient) setSelected(initialClient);
       setDate(initialStart ? initialStart.slice(0, 10) : toLocalInput(new Date()).slice(0, 10));
       setTime(initialStart ? initialStart.slice(11, 16) : "");
     }
@@ -152,7 +156,7 @@ export default function CreateAppointmentModal({
       .then((c) => { if (!cancelled) { setClients(c); setClientsStatus("ok"); } })
       .catch(() => { if (!cancelled) setClientsStatus("error"); });
     return () => { cancelled = true; };
-  }, [isOpen, initialStart, editing]);
+  }, [isOpen, initialStart, initialClient, editing]);
 
   const service = services.find((x) => x.id === serviceId);
   const offered = service ? professionals.filter((p) => service.professionals.some((sp) => sp.id === p.id)) : professionals;
@@ -256,6 +260,7 @@ export default function CreateAppointmentModal({
           const created: Client = { ...payload, ...(await addClient(payload)) };
           client = created;
           setSelected(created); // a retry after an appointment failure must not create the client twice
+          clientsChanged();
         } catch {
           toast.error(t("toasts.clientError"));
           return;
@@ -331,7 +336,7 @@ export default function CreateAppointmentModal({
                 <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-semibold text-primary-hover">{initialsOf(selected.name)}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground">{selected.name}</p>
-                  <p className="truncate text-sm text-muted">{[selected.phone, selected.identifier && `${t("client.cpfPrefix")} ${formatCpf(selected.identifier)}`].filter(Boolean).join(" · ")}</p>
+                  <p className="truncate text-sm text-muted">{[formatPhoneInput(selected.phone), selected.identifier && `${t("client.cpfPrefix")} ${formatCpf(selected.identifier)}`].filter(Boolean).join(" · ")}</p>
                 </div>
                 {!editing && <button type="button" className={linkBtn} onClick={() => setSelected(null)}>{t("client.change")}</button>}
               </div>
@@ -390,7 +395,7 @@ export default function CreateAppointmentModal({
                           <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint-strong text-xs font-semibold text-primary-hover">{initialsOf(c.name)}</span>
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
-                            <span className="block truncate text-xs text-muted">{c.phone}{c.identifier ? ` · ${t("client.cpfPrefix")} ${formatCpf(c.identifier)}` : ""}</span>
+                            <span className="block truncate text-xs text-muted">{formatPhoneInput(c.phone)}{c.identifier ? ` · ${t("client.cpfPrefix")} ${formatCpf(c.identifier)}` : ""}</span>
                           </span>
                         </li>
                       ))}
