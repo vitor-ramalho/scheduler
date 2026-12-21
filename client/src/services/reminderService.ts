@@ -73,7 +73,7 @@ export async function fetchWhatsappSignupConfig(): Promise<WhatsappSignupConfig>
   return (await api.get("/whatsapp/connection/signup-config")).data;
 }
 
-export async function connectWhatsappEmbedded(body: { code: string; phoneNumberId: string; wabaId: string }): Promise<WhatsappConnection> {
+export async function connectWhatsappEmbedded(body: { code: string; phoneNumberId?: string; wabaId?: string }): Promise<WhatsappConnection> {
   return (await api.post("/whatsapp/connection/embedded-signup", body)).data;
 }
 

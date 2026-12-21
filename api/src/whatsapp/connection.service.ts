@@ -18,7 +18,7 @@ import {
 } from './entities/whatsapp-connection.entity';
 import { TEMPLATE_DEFS } from './templates';
 import { decryptToken, encryptToken } from './token-crypto';
-import { WhatsappApiClient } from './whatsapp-api.client';
+import { WhatsappApiClient, WhatsappApiError } from './whatsapp-api.client';
 
 export interface ResolvedConnection {
   organizationId: string;
@@ -112,14 +112,18 @@ export class WhatsappConnectionService {
   async connectEmbedded(organizationId: string, dto: EmbeddedSignupDto) {
     const key = this.key();
     const accessToken = await this.api.exchangeCode(dto.code);
-    const phone = await this.api.getPhone(dto.phoneNumberId, accessToken);
+    const { phoneNumberId, wabaId } = await this.resolveSignupIds(
+      dto,
+      accessToken,
+    );
+    const phone = await this.api.getPhone(phoneNumberId, accessToken);
     // Numbers kept on the WhatsApp Business app (coexistence) are already registered.
     if (!phone.is_on_biz_app) {
       try {
         await this.api.registerPhone(
-          dto.phoneNumberId,
+          phoneNumberId,
           accessToken,
-          registrationPin(key, dto.phoneNumberId),
+          registrationPin(key, phoneNumberId),
         );
       } catch (err) {
         // Already-registered numbers can fail here and still send fine.
@@ -129,11 +133,40 @@ export class WhatsappConnectionService {
       }
     }
     return this.connect(organizationId, {
-      phoneNumberId: dto.phoneNumberId,
-      wabaId: dto.wabaId,
-      displayPhone: phone.display_phone_number ?? dto.phoneNumberId,
+      phoneNumberId,
+      wabaId,
+      displayPhone: phone.display_phone_number ?? phoneNumberId,
       accessToken,
     });
+  }
+
+  // The popup's session message is not always delivered (seen with coexistence): fall back to what
+  // the token was granted. Ambiguity is an error rather than a guess.
+  private async resolveSignupIds(dto: EmbeddedSignupDto, accessToken: string) {
+    if (dto.phoneNumberId && dto.wabaId) {
+      return { phoneNumberId: dto.phoneNumberId, wabaId: dto.wabaId };
+    }
+    const wabaIds = dto.wabaId
+      ? [dto.wabaId]
+      : await this.api.grantedWabaIds(accessToken);
+    const found = (
+      await Promise.all(
+        wabaIds.map(async (wabaId) =>
+          (await this.api.wabaPhones(wabaId, accessToken)).map((p) => ({
+            wabaId,
+            phoneNumberId: p.id,
+          })),
+        ),
+      )
+    ).flat();
+    if (found.length !== 1) {
+      throw new WhatsappApiError(
+        found.length
+          ? 'Mais de um número foi autorizado; conecte de novo escolhendo só um.'
+          : 'Nenhum número de WhatsApp foi autorizado no cadastro da Meta.',
+      );
+    }
+    return found[0];
   }
 
   async disconnect(organizationId: string) {

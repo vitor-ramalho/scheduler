@@ -265,6 +265,49 @@ export class WhatsappApiClient {
     }
   }
 
+  /** WABA ids a business token was granted (Embedded Signup), from debug_token's granular scopes. */
+  async grantedWabaIds(accessToken: string): Promise<string[]> {
+    const c = this.config.get<WhatsappConfig>('whatsapp');
+    try {
+      const res = await axios.get<{
+        data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] };
+      }>(this.url('debug_token'), {
+        params: {
+          input_token: accessToken,
+          access_token: `${c?.appId}|${c?.appSecret}`,
+        },
+        timeout: 10_000,
+      });
+      const scopes = res.data.data?.granular_scopes ?? [];
+      const ids = scopes
+        .filter((x) => x.scope.startsWith('whatsapp_business'))
+        .flatMap((x) => x.target_ids ?? []);
+      return [...new Set(ids)];
+    } catch (err) {
+      const e = err as {
+        response?: {
+          status?: number;
+          data?: { error?: { message?: string; code?: number } };
+        };
+      };
+      // Never echo the request: its params carry the app secret and the token.
+      throw new WhatsappApiError(
+        `Token inspection failed: ${e.response?.data?.error?.message ?? 'Graph API error'}`,
+        e.response?.data?.error?.code,
+        e.response?.status,
+      );
+    }
+  }
+
+  async wabaPhones(wabaId: string, accessToken: string) {
+    const res = await this.call<{
+      data?: { id: string; display_phone_number?: string }[];
+    }>('get', `${wabaId}/phone_numbers`, accessToken, {
+      fields: 'id,display_phone_number',
+    });
+    return res.data ?? [];
+  }
+
   getPhone(phoneNumberId: string, accessToken: string) {
     return this.call<{
       display_phone_number?: string;

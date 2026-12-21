@@ -43,9 +43,9 @@ export class WhatsappConnectionController {
     return enabled
       ? {
           enabled,
-          appId: c!.appId,
-          configId: c!.signupConfigId,
-          graphVersion: c!.graphVersion,
+          appId: c.appId,
+          configId: c.signupConfigId,
+          graphVersion: c.graphVersion,
         }
       : { enabled };
   }

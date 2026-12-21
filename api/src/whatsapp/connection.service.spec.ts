@@ -37,6 +37,8 @@ function setup(key: string | null = tokenKey) {
       is_on_biz_app: false,
     }),
     registerPhone: jest.fn().mockResolvedValue(undefined),
+    grantedWabaIds: jest.fn().mockResolvedValue(['W9']),
+    wabaPhones: jest.fn().mockResolvedValue([{ id: 'PN9' }]),
   };
   const config = {
     get: () => ({ tokenKey: key ?? undefined }),
@@ -211,6 +213,29 @@ describe('WhatsappConnectionService', () => {
       api.registerPhone.mockRejectedValue(new Error('already registered'));
       await svc.connectEmbedded('org1', es);
       expect(get().status).toBe('active');
+    });
+
+    it('without ids from the popup, finds the single number the token was granted', async () => {
+      const { svc, api, get } = setup();
+      await svc.connectEmbedded('org1', { code: 'CODE' });
+      expect(api.wabaPhones).toHaveBeenCalledWith('W9', 'EAAG-business-token');
+      expect(api.subscribeApp).toHaveBeenCalledWith(
+        'W9',
+        'EAAG-business-token',
+      );
+      expect(get().phoneNumberId).toBe('PN9');
+    });
+
+    it('refuses to guess when the token grants several numbers or none', async () => {
+      const { svc, api } = setup();
+      api.wabaPhones.mockResolvedValue([{ id: 'A' }, { id: 'B' }]);
+      await expect(
+        svc.connectEmbedded('org1', { code: 'CODE' }),
+      ).rejects.toThrow('Mais de um número');
+      api.wabaPhones.mockResolvedValue([]);
+      await expect(
+        svc.connectEmbedded('org1', { code: 'CODE' }),
+      ).rejects.toThrow('Nenhum número');
     });
 
     it('fails before calling Meta when WhatsApp is not configured', async () => {
