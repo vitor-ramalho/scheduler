@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { colorFor } from "@/utils/professionalColors";
 import { fmtTime, isSameDay, pad2, toLocalInput } from "@/utils/dateUtils";
 import { cn } from "@/lib/utils";
+import { compactName } from "@/utils/search";
 import type { IEvent } from "./CalendarPage";
 
 export const START_HOUR = 8;
@@ -17,11 +18,6 @@ const SLOT_PX = HOUR_PX / 2;
 const SLOTS = (END_HOUR - START_HOUR) * 2;
 const GUTTER = 60;
 const LINES = "repeating-linear-gradient(to bottom, transparent 0, transparent 47px, #EEF2F2 47px, #EEF2F2 48px)";
-/** "Bruna Costa Lima" → "Bruna L." for short events in the narrow week columns; the full name stays in title/aria-label. */
-const compactName = (name: string) => {
-  const parts = name.trim().split(/\s+/);
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0)}.` : name;
-};
 const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 const slotTime = (day: Date, slot: number) => {
   const d = new Date(day);
