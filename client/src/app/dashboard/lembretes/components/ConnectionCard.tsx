@@ -20,7 +20,7 @@ export const templateKind = (s?: TemplateState): TemplateKind =>
 export const templatesPending = (c: WhatsappConnection | null) =>
   !!c?.connected && TEMPLATES.some(([name]) => templateKind(c.templates?.[name]) !== "approved");
 
-type ConnectState = { phase: "idle" } | { phase: "meta" } | { phase: "saving" } | { phase: "error"; detail?: string };
+type ConnectState = { phase: "idle" } | { phase: "meta" } | { phase: "saving" } | { phase: "cancelled" } | { phase: "error"; detail?: string };
 
 /** "Conectar WhatsApp" through Meta Embedded Signup; clinic admins only, and only when the platform has it configured. */
 function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConnected: () => void }) {
@@ -41,7 +41,7 @@ function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConne
       setState({ phase: "idle" });
       onConnected();
     } catch (e) {
-      if (e instanceof SignupCancelled) return setState({ phase: "idle" });
+      if (e instanceof SignupCancelled) return setState({ phase: "cancelled" });
       const detail = (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? (e instanceof Error ? e.message : undefined);
       setState({ phase: "error", detail });
     }
@@ -58,6 +58,7 @@ function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConne
         <span>{t("coexist")}</span>
       </label>
       {state.phase === "meta" && <p className="text-[13px] text-muted">{t("popupHint")}</p>}
+      {state.phase === "cancelled" && <p role="status" className="text-[13px] text-muted">{t("cancelled")}</p>}
       {state.phase === "error" && (
         <p role="alert" className="text-[13px] text-danger">{t("error")}{state.detail ? ` (${state.detail})` : ""}</p>
       )}
