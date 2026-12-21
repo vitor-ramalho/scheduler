@@ -282,8 +282,8 @@
       "name": "Full name",
       "email": "Email",
       "phone": "Phone",
-      "identifier": "CPF",
-      "identifierHelper": "Optional. Digits only, 11 digits.",
+      "identifier": "CPF (optional)",
+      "identifierHelper": "Digits only, 11 digits.",
       "placeholders": {
         "identifier": "12345678901"
       },

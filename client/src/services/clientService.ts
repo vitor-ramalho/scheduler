@@ -2,7 +2,7 @@ import api from "./apiService";
 
 export interface Client {
   id?: string;
-  identifier?: string;
+  identifier?: string | null;
   name: string;
   phone: string;
   email: string;

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarPlus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
@@ -21,13 +21,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Client, fetchClients, addClient, updateClient, deleteClient } from "@/services/clientService";
 import { useUiStore } from "@/store/uiStore";
-import { clientMatches, initialsOf } from "@/utils/search";
+import { clientMatches, digits, initialsOf } from "@/utils/search";
+import { formatPhoneInput } from "@/utils/utils";
 
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { name: "", email: "", phone: "", identifier: "" };
 type FormErrors = Partial<Record<"name" | "email" | "phone", string>>;
 
-const formatCpf = (v?: string) =>
+const formatCpf = (v?: string | null) =>
   v && /^\d{11}$/.test(v) ? v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : v || "—";
 
 const iconBtn = "inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-primary-tint hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-primary";
@@ -38,6 +39,8 @@ function ClientsContent() {
   const pathname = usePathname();
   const sp = useSearchParams();
   const openNewAppointment = useUiStore((s) => s.openNewAppointment);
+  const clientsVersion = useUiStore((s) => s.clientsVersion);
+  const uid = useId();
 
   const [clients, setClients] = useState<Client[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ok">("loading");
@@ -63,7 +66,8 @@ function ClientsContent() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  // clientsVersion bumps when a client is created elsewhere (appointment modal).
+  useEffect(() => { load(); }, [load, clientsVersion]);
 
   const openForm = (client: Client | null, name = "") => {
     setEditing(client);
@@ -111,8 +115,10 @@ function ClientsContent() {
     if (Object.keys(e).length) return;
     setSubmitting(true);
     try {
-      if (editing) await updateClient(editing.id!, form as Client);
-      else await addClient(form as Client);
+      // An empty CPF is "no CPF": send null so the API never validates or stores "".
+      const payload = { ...form, identifier: digits(form.identifier ?? "") || null } as Client;
+      if (editing) await updateClient(editing.id!, payload);
+      else await addClient(payload);
       toast.success(t(editing ? "notifications.clientUpdated" : "notifications.clientCreated"));
       setFormOpen(false);
       load();
@@ -138,24 +144,31 @@ function ClientsContent() {
     }
   };
 
-  const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{t(`form.${id}`)}</Label>
-      <Input
-        id={id}
-        type={type}
-        value={form[id] ?? ""}
-        maxLength={id === "identifier" ? 11 : undefined}
-        inputMode={id === "identifier" ? "numeric" : undefined}
-        placeholder={id === "identifier" ? t("form.placeholders.identifier") : undefined}
-        aria-invalid={!!errors[id as keyof FormErrors]}
-        aria-describedby={errors[id as keyof FormErrors] ? `${id}-err` : undefined}
-        onChange={(e) => setForm((f) => ({ ...f, [id]: e.target.value }))}
-      />
-      {id === "identifier" && <p className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
-      {errors[id as keyof FormErrors] && <p id={`${id}-err`} className="text-[13px] text-danger">{errors[id as keyof FormErrors]}</p>}
-    </div>
-  );
+  const field = (id: "name" | "email" | "phone" | "identifier", type = "text") => {
+    const inputId = `${uid}-${id}`;
+    const err = errors[id as keyof FormErrors];
+    const describedBy = [id === "identifier" && `${inputId}-help`, err && `${inputId}-err`].filter(Boolean).join(" ") || undefined;
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={inputId}>{t(`form.${id}`)}</Label>
+        <Input
+          id={inputId}
+          type={type}
+          value={id === "phone" ? formatPhoneInput(form.phone ?? "") ?? "" : form[id] ?? ""}
+          maxLength={id === "identifier" ? 11 : id === "phone" ? 15 : undefined}
+          inputMode={id === "identifier" ? "numeric" : id === "phone" ? "tel" : undefined}
+          placeholder={id === "identifier" ? t("form.placeholders.identifier") : undefined}
+          required={id !== "identifier"}
+          aria-required={id !== "identifier"}
+          aria-invalid={!!err}
+          aria-describedby={describedBy}
+          onChange={(e) => setForm((f) => ({ ...f, [id]: id === "phone" ? digits(e.target.value).slice(0, 11) : e.target.value }))}
+        />
+        {id === "identifier" && <p id={`${inputId}-help`} className="text-[13px] text-muted">{t("form.identifierHelper")}</p>}
+        {err && <p id={`${inputId}-err`} className="text-[13px] text-danger">{err}</p>}
+      </div>
+    );
+  };
 
   const th = "h-10 bg-[#F9FBFB] px-4 text-xs font-semibold uppercase tracking-wide text-muted";
   const td = "px-4 py-3";
@@ -232,11 +245,11 @@ function ClientsContent() {
                       </span>
                     </div>
                   </th>
-                  <TableCell className={`${td} text-foreground`}>{c.phone}</TableCell>
+                  <TableCell className={`${td} tabular-nums text-foreground`}>{formatPhoneInput(c.phone)}</TableCell>
                   <TableCell className={`${td} tabular-nums text-foreground`}>{formatCpf(c.identifier)}</TableCell>
                   <TableCell className={`${td} text-right`}>
                     <div className="flex justify-end gap-1">
-                      <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment()}><CalendarPlus className="size-[18px]" aria-hidden /></button>
+                      <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment({ initialClient: c })}><CalendarPlus className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={iconBtn} aria-label={t("buttons.edit", { name: c.name })} title={t("buttons.edit", { name: c.name })} onClick={() => openForm(c)}><Pencil className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={`${iconBtn} hover:!bg-[#FEE2E2] hover:!text-danger`} aria-label={t("buttons.remove", { name: c.name })} title={t("buttons.remove", { name: c.name })} onClick={() => setToDelete(c)}><Trash2 className="size-[18px]" aria-hidden /></button>
                     </div>

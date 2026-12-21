@@ -13,6 +13,7 @@ import { fetchClients, type Client } from "@/services/clientService";
 import { useProfessionalStore } from "@/store/professionalStore";
 import { useUiStore } from "@/store/uiStore";
 import { clientMatches, initialsOf, norm } from "@/utils/search";
+import { formatPhoneInput } from "@/utils/utils";
 
 type Group = "clients" | "professionals" | "pages" | "actions";
 interface Item {
@@ -102,7 +103,7 @@ export default function CommandPalette() {
       .filter((c) => clientMatches(c, query))
       .map((c) => ({
         id: `client-${c.id}`, group: "clients" as const, label: c.name,
-        sub: `${t("kind.client")} · ${c.phone}`, initials: initialsOf(c.name),
+        sub: `${t("kind.client")} · ${formatPhoneInput(c.phone)}`, initials: initialsOf(c.name),
         run: go(() => router.push(`/dashboard/clients?q=${encodeURIComponent(c.name)}`)),
       }));
     const pr: Item[] = !has ? [] : professionals

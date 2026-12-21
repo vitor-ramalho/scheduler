@@ -17,6 +17,7 @@ import { useUiStore } from "@/store/uiStore";
 import { useUserStore } from "@/store/userStore";
 import { fmtTime } from "@/utils/dateUtils";
 import { initialsOf } from "@/utils/search";
+import { formatPhoneInput } from "@/utils/utils";
 import { cn } from "@/lib/utils";
 
 export interface PanelEvent {
@@ -193,7 +194,7 @@ export default function AppointmentDetailPanel({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-foreground">{event.clientName}</p>
                 {event.clientPhone && (
-                  <p className="flex items-center gap-1.5 truncate text-sm text-muted"><Phone className="size-3.5" aria-hidden />{event.clientPhone}</p>
+                  <p className="flex items-center gap-1.5 truncate text-sm text-muted"><Phone className="size-3.5" aria-hidden />{formatPhoneInput(event.clientPhone)}</p>
                 )}
               </div>
               <Link href={`/dashboard/clients?q=${encodeURIComponent(event.clientName)}`} className="inline-flex shrink-0 items-center gap-1 rounded text-sm font-medium text-primary hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary">
@@ -221,7 +222,7 @@ export default function AppointmentDetailPanel({
                 aria-labelledby="appt-status-label"
                 aria-busy={statusBusy}
                 onKeyDown={moveFocus}
-                className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                className="grid grid-cols-2 gap-2"
               >
                 {PICKABLE.map((s) => {
                   const on = s === status;

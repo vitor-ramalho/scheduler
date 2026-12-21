@@ -110,3 +110,57 @@ test("edit keeps the CPF and shows update toast", async ({ page }) => {
   await dlg.getByRole("button", { name: "Salvar cliente" }).click();
   await expect(page.getByText("Cliente atualizado")).toBeVisible();
 });
+
+test("QA#1 create with an empty CPF sends identifier null (optional field never blocks)", async ({ page }) => {
+  await page.goto("/dashboard/clients");
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByRole("textbox", { name: "Nome completo" }).fill("Lucas Prado");
+  await dlg.getByRole("textbox", { name: "E-mail" }).fill("lucas@exemplo.com");
+  await dlg.getByRole("textbox", { name: "Telefone" }).fill("11911111111");
+  await expect(dlg.getByRole("textbox", { name: "Telefone" })).toHaveValue("(11) 9 1111-1111");
+  const post = page.waitForRequest((r) => r.method() === "POST" && /\/api\/clients$/.test(r.url()));
+  await dlg.getByRole("button", { name: "Salvar cliente" }).click();
+  expect((await post).postDataJSON()).toMatchObject({ phone: "11911111111", identifier: null });
+  await expect(page.getByText("Cliente cadastrado")).toBeVisible();
+});
+
+test("QA#8 every form field is named by its own label; CPF says optional", async ({ page }) => {
+  await page.goto("/dashboard/clients");
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByRole("textbox", { name: "CPF (opcional)" })).toBeVisible();
+  for (const name of ["Nome completo", "E-mail", "Telefone"]) {
+    await expect(dlg.getByRole("textbox", { name, exact: true })).toHaveAttribute("aria-required", "true");
+  }
+});
+
+test("QA#6 client phones use the same mask as professionals", async ({ page }) => {
+  await page.goto("/dashboard/clients");
+  await expect(rows(page).first()).toContainText("(11) 9 8000-0000");
+});
+
+test("QA#5 Agendar para <cliente> opens the appointment dialog with that client selected", async ({ page }) => {
+  await page.goto("/dashboard/clients");
+  await page.getByRole("button", { name: "Agendar para Ana Souza" }).click();
+  const dlg = page.getByRole("dialog", { name: "Novo agendamento" });
+  await expect(dlg).toContainText("Ana Souza");
+  await expect(dlg.getByRole("combobox")).toHaveCount(0);
+});
+
+test("QA#4 creating a client from the appointment dialog refetches the list", async ({ page, hits }) => {
+  await page.goto("/dashboard/clients");
+  await expect(rows(page)).toHaveCount(8);
+  const before = hits["clients"];
+  await page.getByRole("button", { name: "Novo agendamento" }).click();
+  const dlg = page.getByRole("dialog", { name: "Novo agendamento" });
+  await dlg.getByRole("button", { name: "+ Cliente novo" }).click();
+  await dlg.getByLabel("Nome completo").fill("Paula Nova");
+  await dlg.getByLabel("Telefone").fill("11987654321");
+  await dlg.getByLabel("E-mail").fill("paula@exemplo.com");
+  await dlg.getByRole("textbox", { name: "Horário" }).fill("16:00");
+  await dlg.getByRole("button", { name: "Agendar" }).click();
+  await expect(page.getByText("Agendamento criado")).toBeVisible();
+  // dialog GET + POST /clients + the page's refetch
+  await expect.poll(() => hits["clients"]).toBe(before + 3);
+});

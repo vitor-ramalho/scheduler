@@ -1,7 +1,7 @@
 export const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const digits = (s: string) => s.replace(/\D/g, "");
 
-interface Searchable { name: string; phone?: string; identifier?: string }
+interface Searchable { name: string; phone?: string; identifier?: string | null }
 
 /** Accent/case-insensitive on name; digits-only on phone and CPF. Shared by the palette and the clients page. */
 export function clientMatches(c: Searchable, query: string): boolean {
