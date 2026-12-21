@@ -67,6 +67,15 @@ export class WhatsappConnectionService {
     });
     await this.repo.save(conn);
 
+    // Logged, not fatal: sending still works; only inbound messages depend on it.
+    try {
+      await this.api.subscribeApp(dto.wabaId, dto.accessToken);
+    } catch (err) {
+      this.logger.warn(
+        `WABA subscribe failed for ${organizationId}: ${err instanceof Error ? err.message : err}`,
+      );
+    }
+
     // A template failure must not fail the connect: it is recorded as ERROR.
     const templates: Record<string, TemplateState> = {};
     for (const def of TEMPLATE_DEFS) {

@@ -27,6 +27,7 @@ function setup(key: string | null = tokenKey) {
   const api = {
     createTemplate: jest.fn().mockResolvedValue({ id: 't', status: 'PENDING' }),
     getTemplates: jest.fn(),
+    subscribeApp: jest.fn().mockResolvedValue(undefined),
   };
   const config = {
     get: () => ({ tokenKey: key ?? undefined }),
@@ -47,6 +48,7 @@ describe('WhatsappConnectionService', () => {
 
     expect(get().accessTokenEnc).not.toContain(dto.accessToken);
     expect(decryptToken(get().accessTokenEnc, tokenKey)).toBe(dto.accessToken);
+    expect(api.subscribeApp).toHaveBeenCalledWith('W1', expect.any(String));
     expect(api.createTemplate).toHaveBeenCalledTimes(2);
     expect(api.createTemplate).toHaveBeenCalledWith(
       'W1',

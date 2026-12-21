@@ -228,6 +228,11 @@ export class WhatsappApiClient {
     return { id: res.id, status: res.status ?? 'PENDING' };
   }
 
+  // Without this Meta never forwards inbound messages of this WABA to our webhook.
+  async subscribeApp(wabaId: string, accessToken: string) {
+    await this.call('post', `${wabaId}/subscribed_apps`, accessToken);
+  }
+
   async getTemplates(
     wabaId: string,
     accessToken: string,
