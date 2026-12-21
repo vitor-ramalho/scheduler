@@ -4,12 +4,14 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { createHmac } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import type { WhatsappConfig } from '../config/whatsapp.config';
 import { Organization } from '../organizations/entities/organization.entity';
 import { ConnectWhatsappDto } from './dto/connect-whatsapp.dto';
+import { EmbeddedSignupDto } from './dto/embedded-signup.dto';
 import {
   TemplateState,
   WhatsappConnection,
@@ -106,6 +108,34 @@ export class WhatsappConnectionService {
     return this.toPublic(conn);
   }
 
+  /** Clinic self-service: finishes Meta Embedded Signup and reuses connect(). */
+  async connectEmbedded(organizationId: string, dto: EmbeddedSignupDto) {
+    const key = this.key();
+    const accessToken = await this.api.exchangeCode(dto.code);
+    const phone = await this.api.getPhone(dto.phoneNumberId, accessToken);
+    // Numbers kept on the WhatsApp Business app (coexistence) are already registered.
+    if (!phone.is_on_biz_app) {
+      try {
+        await this.api.registerPhone(
+          dto.phoneNumberId,
+          accessToken,
+          registrationPin(key, dto.phoneNumberId),
+        );
+      } catch (err) {
+        // Already-registered numbers can fail here and still send fine.
+        this.logger.warn(
+          `Phone register failed for ${organizationId}: ${err instanceof Error ? err.message : err}`,
+        );
+      }
+    }
+    return this.connect(organizationId, {
+      phoneNumberId: dto.phoneNumberId,
+      wabaId: dto.wabaId,
+      displayPhone: phone.display_phone_number ?? dto.phoneNumberId,
+      accessToken,
+    });
+  }
+
   async disconnect(organizationId: string) {
     await this.repo.update({ organizationId }, { status: 'disconnected' });
   }
@@ -188,4 +218,13 @@ export class WhatsappConnectionService {
     }
     await this.repo.save(conn);
   }
+}
+
+/** 2-step verification PIN for a number we register: derived, so it is recoverable without storing it. */
+export function registrationPin(key: string, phoneNumberId: string): string {
+  const n = createHmac('sha256', key)
+    .update(phoneNumberId)
+    .digest()
+    .readUInt32BE(0);
+  return String(n % 1_000_000).padStart(6, '0');
 }

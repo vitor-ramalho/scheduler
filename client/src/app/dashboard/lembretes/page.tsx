@@ -93,7 +93,7 @@ export default function RemindersPage() {
   return (
     <div className="grid items-start gap-4 md:grid-cols-2">
       <div className="space-y-4">
-        <ConnectionCard connection={connection.data} status={connection.status} onRetry={() => connection.load()} />
+        <ConnectionCard connection={connection.data} status={connection.status} onRetry={() => connection.load()} canEdit={canEdit} />
         <RemindersCard {...common} />
         <BookingCard {...common} />
       </div>

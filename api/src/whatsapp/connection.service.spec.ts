@@ -2,7 +2,10 @@ import { randomBytes } from 'node:crypto';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { instanceToPlain } from 'class-transformer';
-import { WhatsappConnectionService } from './connection.service';
+import {
+  registrationPin,
+  WhatsappConnectionService,
+} from './connection.service';
 import { WhatsappConnection } from './entities/whatsapp-connection.entity';
 import { TEMPLATE_DEFS } from './templates';
 import { decryptToken } from './token-crypto';
@@ -28,6 +31,12 @@ function setup(key: string | null = tokenKey) {
     createTemplate: jest.fn().mockResolvedValue({ id: 't', status: 'PENDING' }),
     getTemplates: jest.fn(),
     subscribeApp: jest.fn().mockResolvedValue(undefined),
+    exchangeCode: jest.fn().mockResolvedValue('EAAG-business-token'),
+    getPhone: jest.fn().mockResolvedValue({
+      display_phone_number: '+55 31 97310-4849',
+      is_on_biz_app: false,
+    }),
+    registerPhone: jest.fn().mockResolvedValue(undefined),
   };
   const config = {
     get: () => ({ tokenKey: key ?? undefined }),
@@ -162,5 +171,61 @@ describe('WhatsappConnectionService', () => {
     await expect(setup(null).svc.connect('org1', dto)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+
+  describe('connectEmbedded', () => {
+    const es = { code: 'CODE', phoneNumberId: 'PN1', wabaId: 'W1' };
+
+    it('exchanges the code, registers the number and connects with the business token', async () => {
+      const { svc, api, get } = setup();
+      const pub = await svc.connectEmbedded('org1', es);
+      expect(api.exchangeCode).toHaveBeenCalledWith('CODE');
+      expect(api.registerPhone).toHaveBeenCalledWith(
+        'PN1',
+        'EAAG-business-token',
+        registrationPin(tokenKey, 'PN1'),
+      );
+      expect(api.subscribeApp).toHaveBeenCalledWith(
+        'W1',
+        'EAAG-business-token',
+      );
+      expect(get().displayPhone).toBe('+55 31 97310-4849');
+      expect(decryptToken(get().accessTokenEnc, tokenKey)).toBe(
+        'EAAG-business-token',
+      );
+      expect(JSON.stringify(pub)).not.toContain('EAAG');
+    });
+
+    it('skips register for WhatsApp Business app numbers (coexistence)', async () => {
+      const { svc, api } = setup();
+      api.getPhone.mockResolvedValue({
+        display_phone_number: '+55 31 1',
+        is_on_biz_app: true,
+      });
+      await svc.connectEmbedded('org1', es);
+      expect(api.registerPhone).not.toHaveBeenCalled();
+    });
+
+    it('still connects when register fails (number already registered)', async () => {
+      const { svc, api, get } = setup();
+      api.registerPhone.mockRejectedValue(new Error('already registered'));
+      await svc.connectEmbedded('org1', es);
+      expect(get().status).toBe('active');
+    });
+
+    it('fails before calling Meta when WhatsApp is not configured', async () => {
+      const { svc, api } = setup(null);
+      await expect(svc.connectEmbedded('org1', es)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      expect(api.exchangeCode).not.toHaveBeenCalled();
+    });
+  });
+
+  it('registrationPin is a stable 6-digit PIN per number', () => {
+    const a = registrationPin(tokenKey, 'PN1');
+    expect(a).toMatch(/^\d{6}$/);
+    expect(registrationPin(tokenKey, 'PN1')).toBe(a);
+    expect(registrationPin(tokenKey, 'PN2')).not.toBe(a);
   });
 });

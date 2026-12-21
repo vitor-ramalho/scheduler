@@ -65,6 +65,7 @@ services:
       # WhatsApp (Meta Cloud API); optional, WhatsApp stays inactive when empty
       - META_APP_ID=${META_APP_ID:-}
       - META_APP_SECRET=${META_APP_SECRET:-}
+      - META_ES_CONFIG_ID=${META_ES_CONFIG_ID:-}
       - META_WEBHOOK_VERIFY_TOKEN=${META_WEBHOOK_VERIFY_TOKEN:-}
       - WHATSAPP_TOKEN_KEY=${WHATSAPP_TOKEN_KEY:-}
       - META_GRAPH_VERSION=${META_GRAPH_VERSION:-v21.0}

@@ -68,16 +68,20 @@ export class WhatsappApiClient {
         response?: {
           status?: number;
           data?: {
-            error?: { message?: string; code?: number; error_user_msg?: string };
+            error?: {
+              message?: string;
+              code?: number;
+              error_user_msg?: string;
+            };
           };
         };
       };
       const meta = e.response?.data?.error;
       // Meta's `message` is often just "Invalid parameter"; the real reason is in error_user_msg.
-      const text = [meta?.message, meta?.error_user_msg].filter(Boolean).join(': ');
-      const msg = (text || e.message || 'Graph API error').split(
-        token,
-      );
+      const text = [meta?.message, meta?.error_user_msg]
+        .filter(Boolean)
+        .join(': ');
+      const msg = (text || e.message || 'Graph API error').split(token);
       throw new WhatsappApiError(
         msg.join('***'),
         meta?.code,
@@ -226,6 +230,55 @@ export class WhatsappApiClient {
       },
     );
     return { id: res.id, status: res.status ?? 'PENDING' };
+  }
+
+  // Embedded Signup: the popup's code (valid ~5 min) becomes the clinic's business token.
+  async exchangeCode(code: string): Promise<string> {
+    const c = this.config.get<WhatsappConfig>('whatsapp');
+    if (!c?.appId || !c.appSecret) {
+      throw new WhatsappApiError('META_APP_ID/META_APP_SECRET missing');
+    }
+    try {
+      const res = await axios.get<{ access_token?: string }>(
+        this.url('oauth/access_token'),
+        {
+          params: { client_id: c.appId, client_secret: c.appSecret, code },
+          timeout: 10_000,
+        },
+      );
+      if (!res.data.access_token) throw new Error('no access_token');
+      return res.data.access_token;
+    } catch (err) {
+      const e = err as {
+        response?: {
+          status?: number;
+          data?: { error?: { message?: string; code?: number } };
+        };
+      };
+      const meta = e.response?.data?.error;
+      // Never echo the request: its URL carries the app secret.
+      throw new WhatsappApiError(
+        `Code exchange failed: ${meta?.message ?? 'Graph API error'}`,
+        meta?.code,
+        e.response?.status,
+      );
+    }
+  }
+
+  getPhone(phoneNumberId: string, accessToken: string) {
+    return this.call<{
+      display_phone_number?: string;
+      is_on_biz_app?: boolean;
+    }>('get', phoneNumberId, accessToken, {
+      fields: 'display_phone_number,is_on_biz_app',
+    });
+  }
+
+  async registerPhone(phoneNumberId: string, accessToken: string, pin: string) {
+    await this.call('post', `${phoneNumberId}/register`, accessToken, {
+      messaging_product: 'whatsapp',
+      pin,
+    });
   }
 
   // Without this Meta never forwards inbound messages of this WABA to our webhook.

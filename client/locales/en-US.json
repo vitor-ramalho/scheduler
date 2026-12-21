@@ -722,7 +722,6 @@
       "disconnected": "Not connected",
       "number": "Number",
       "disconnectedText": "Connect the clinic's WhatsApp number to send reminders and receive bookings.",
-      "support": "For now the connection is made by support. Contact support to connect.",
       "loadError": "Could not check the WhatsApp connection.",
       "retry": "Try again",
       "template": {
@@ -737,7 +736,16 @@
         "error": "Creation failed"
       },
       "fallback": "Until the template is approved, reminders go out by e-mail only.",
-      "pendingHelp": "Meta usually answers in minutes, sometimes up to 24 h."
+      "pendingHelp": "Meta usually answers in minutes, sometimes up to 24 h.",
+      "askAdmin": "Ask a clinic admin to connect WhatsApp.",
+      "signup": {
+        "connect": "Connect WhatsApp",
+        "reconnect": "Reconnect or change number",
+        "inMeta": "Continue in the Meta window…",
+        "saving": "Connecting…",
+        "popupHint": "Sign in with the clinic's Facebook and pick the number. If the window didn't open, allow pop-ups for this site.",
+        "error": "Couldn't connect WhatsApp. Try again."
+      }
     },
     "settings": {
       "title": "Automatic reminders",

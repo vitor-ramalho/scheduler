@@ -50,11 +50,12 @@ test("5i mobile: history as lines (no table) and tap targets are at least 44 px"
   }
 });
 
-test("5b not connected: support text, WhatsApp and booking switches off with the reason", async ({ page }) => {
+test("5b not connected: admin gets Conectar WhatsApp, switches off with the reason", async ({ page }) => {
   await json(page, /whatsapp\/connection$/, { connected: false });
+  await json(page, /whatsapp\/connection\/signup-config$/, { enabled: true, appId: "1", configId: "2", graphVersion: "v21.0" });
   await page.goto("/dashboard/lembretes");
   await expect(page.getByText("Não conectado")).toBeVisible();
-  await expect(page.getByText("Por enquanto a conexão é feita pelo suporte. Fale com o suporte para conectar.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conectar WhatsApp" })).toBeVisible();
   await expect(page.getByRole("switch", { name: /^WhatsApp/ })).toBeDisabled();
   await expect(page.getByRole("switch", { name: /Clientes podem marcar/ })).toBeDisabled();
   await expect(page.getByText("conecte o WhatsApp para ligar")).toHaveCount(2);
@@ -225,4 +226,15 @@ test("loading and error of the whole page", async ({ page }) => {
 
 test("the services list is what the booking card counts", () => {
   expect(services.filter((s) => s.active).length).toBe(4);
+});
+
+test.describe("5c not connected, staff", () => {
+  test.use({ orgRole: "staff" });
+  test("staff is told to ask an admin, no connect button", async ({ page }) => {
+    await json(page, /whatsapp\/connection$/, { connected: false });
+    await json(page, /whatsapp\/connection\/signup-config$/, { enabled: true, appId: "1", configId: "2", graphVersion: "v21.0" });
+    await page.goto("/dashboard/lembretes");
+    await expect(page.getByText("Peça a um administrador da clínica para conectar o WhatsApp.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Conectar WhatsApp" })).toHaveCount(0);
+  });
 });

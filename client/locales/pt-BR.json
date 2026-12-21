@@ -722,7 +722,6 @@
       "disconnected": "Não conectado",
       "number": "Número",
       "disconnectedText": "Conecte o número de WhatsApp da clínica para enviar lembretes e receber agendamentos.",
-      "support": "Por enquanto a conexão é feita pelo suporte. Fale com o suporte para conectar.",
       "loadError": "Não foi possível consultar a conexão do WhatsApp.",
       "retry": "Tentar de novo",
       "template": {
@@ -737,7 +736,16 @@
         "error": "Erro ao criar"
       },
       "fallback": "Enquanto o modelo não for aprovado, os lembretes saem só por e-mail.",
-      "pendingHelp": "A Meta costuma responder em minutos, às vezes em até 24 h."
+      "pendingHelp": "A Meta costuma responder em minutos, às vezes em até 24 h.",
+      "askAdmin": "Peça a um administrador da clínica para conectar o WhatsApp.",
+      "signup": {
+        "connect": "Conectar WhatsApp",
+        "reconnect": "Reconectar ou trocar número",
+        "inMeta": "Continue na janela da Meta…",
+        "saving": "Conectando…",
+        "popupHint": "Entre com o Facebook da clínica e escolha o número. Se a janela não abriu, libere pop-ups para este site.",
+        "error": "Não foi possível conectar o WhatsApp. Tente de novo."
+      }
     },
     "settings": {
       "title": "Lembretes automáticos",

@@ -67,6 +67,16 @@ export async function fetchReminderHistory(
 ): Promise<ReminderHistoryPage> {
   return (await api.get("/reminders/history", { params: opts })).data;
 }
+export type WhatsappSignupConfig = { enabled: false } | { enabled: true; appId: string; configId: string; graphVersion: string };
+
+export async function fetchWhatsappSignupConfig(): Promise<WhatsappSignupConfig> {
+  return (await api.get("/whatsapp/connection/signup-config")).data;
+}
+
+export async function connectWhatsappEmbedded(body: { code: string; phoneNumberId: string; wabaId: string }): Promise<WhatsappConnection> {
+  return (await api.post("/whatsapp/connection/embedded-signup", body)).data;
+}
+
 export async function fetchWhatsappConnection(): Promise<WhatsappConnection> {
   return (await api.get("/whatsapp/connection")).data;
 }
