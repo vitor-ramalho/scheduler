@@ -29,6 +29,17 @@ test("next appointment is flagged and the chart is described", async ({ page }) 
   await expect(page.getByRole("img", { name: /jul: 80.*dez: 165/ })).toBeVisible();
 });
 
+test("QA3 an in-progress appointment is flagged and 'próximo às' skips it", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 9, 10)); // 09:00–09:30 is running
+  await page.goto("/dashboard");
+  const kpi = page.locator("main").getByText("Agendamentos hoje", { exact: true }).locator("..");
+  await expect(kpi).toContainText("próximo às 10:30");
+  const items = page.getByRole("region", { name: "Próximos de hoje" }).getByRole("listitem");
+  await expect(items.nth(0)).toContainText("Em andamento");
+  await expect(items.nth(0)).not.toContainText("Próximo");
+  await expect(items.nth(1)).toContainText("Próximo");
+});
+
 test("QA2#4 upcoming shows each appointment status badge", async ({ page }) => {
   await page.goto("/dashboard");
   const items = page.getByRole("region", { name: "Próximos de hoje" }).getByRole("listitem");

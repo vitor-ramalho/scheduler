@@ -7,13 +7,15 @@ interface StatsCardsProps {
   stats: { totalClients: number; totalProfessionals: number; todayAppointments: number; totalAppointments: number; noShowsThisMonth?: number } | null;
   /** HH:MM of the next appointment today, if any. */
   nextTime?: string;
+  /** An appointment today has started and not ended yet (the API only returns ones not over). */
+  inProgress?: boolean;
   empty?: boolean;
 }
 
-export function StatsCards({ stats, nextTime, empty }: StatsCardsProps) {
+export function StatsCards({ stats, nextTime, inProgress, empty }: StatsCardsProps) {
   const t = useTranslations("OverviewPage.kpi");
   const cards = [
-    { key: "today", value: stats?.todayAppointments, hint: nextTime ? t("hint.next", { time: nextTime }) : t("hint.none") },
+    { key: "today", value: stats?.todayAppointments, hint: nextTime ? t("hint.next", { time: nextTime }) : inProgress ? t("hint.inProgress") : t("hint.none") },
     { key: "total", value: stats?.totalAppointments, hint: t("hint.total") },
     { key: "clients", value: stats?.totalClients, hint: t("hint.clients") },
     { key: "professionals", value: stats?.totalProfessionals, hint: t("hint.professionals") },

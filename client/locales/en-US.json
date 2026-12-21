@@ -348,6 +348,7 @@
       },
       "hint": {
         "next": "next at {time}",
+        "inProgress": "in progress now",
         "none": "none today",
         "total": "since the start",
         "clients": "registered",
@@ -360,6 +361,7 @@
       "title": "Up next today",
       "seeAgenda": "View calendar",
       "next": "Next",
+      "inProgress": "In progress",
       "meta": "{professional} · {minutes} min",
       "none": "No appointments today"
     },
