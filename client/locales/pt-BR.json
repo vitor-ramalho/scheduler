@@ -744,7 +744,8 @@
         "inMeta": "Continue na janela da Meta…",
         "saving": "Conectando…",
         "popupHint": "Entre com o Facebook da clínica e escolha o número. Se a janela não abriu, libere pop-ups para este site.",
-        "error": "Não foi possível conectar o WhatsApp. Tente de novo."
+        "error": "Não foi possível conectar o WhatsApp. Tente de novo.",
+        "coexist": "Já uso este número no app WhatsApp Business (continua funcionando no celular)"
       }
     },
     "settings": {

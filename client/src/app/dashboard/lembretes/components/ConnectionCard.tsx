@@ -27,6 +27,7 @@ function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConne
   const t = useTranslations("Lembretes.connection.signup");
   const [cfg, setCfg] = useState<WhatsappSignupConfig | null>(null);
   const [state, setState] = useState<ConnectState>({ phase: "idle" });
+  const [coexist, setCoexist] = useState(true);
   useEffect(() => { fetchWhatsappSignupConfig().then(setCfg, () => setCfg({ enabled: false })); }, []);
   if (!cfg?.enabled) return null;
 
@@ -34,7 +35,7 @@ function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConne
   const start = async () => {
     setState({ phase: "meta" });
     try {
-      const r = await runEmbeddedSignup(cfg);
+      const r = await runEmbeddedSignup(cfg, coexist);
       setState({ phase: "saving" });
       await connectWhatsappEmbedded(r);
       setState({ phase: "idle" });
@@ -52,6 +53,10 @@ function ConnectButton({ reconnect, onConnected }: { reconnect: boolean; onConne
         {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {state.phase === "meta" ? t("inMeta") : state.phase === "saving" ? t("saving") : reconnect ? t("reconnect") : t("connect")}
       </Button>
+      <label className="flex items-start gap-2 text-[13px] text-muted">
+        <input type="checkbox" className="mt-0.5" checked={coexist} disabled={busy} onChange={(e) => setCoexist(e.target.checked)} />
+        <span>{t("coexist")}</span>
+      </label>
       {state.phase === "meta" && <p className="text-[13px] text-muted">{t("popupHint")}</p>}
       {state.phase === "error" && (
         <p role="alert" className="text-[13px] text-danger">{t("error")}{state.detail ? ` (${state.detail})` : ""}</p>

@@ -744,7 +744,8 @@
         "inMeta": "Continue in the Meta window…",
         "saving": "Connecting…",
         "popupHint": "Sign in with the clinic's Facebook and pick the number. If the window didn't open, allow pop-ups for this site.",
-        "error": "Couldn't connect WhatsApp. Try again."
+        "error": "Couldn't connect WhatsApp. Try again.",
+        "coexist": "I already use this number in the WhatsApp Business app (it keeps working on the phone)"
       }
     },
     "settings": {

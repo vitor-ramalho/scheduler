@@ -31,7 +31,8 @@ function loadSdk(appId: string, version: string): Promise<FbSdk> {
 
 const SESSION_WAIT_MS = 15_000;
 
-export async function runEmbeddedSignup(cfg: SignupConfig): Promise<SignupResult> {
+// coexistence: the number stays on the WhatsApp Business app too (onboarded by QR code on the phone).
+export async function runEmbeddedSignup(cfg: SignupConfig, coexistence = false): Promise<SignupResult> {
   const FB = await loadSdk(cfg.appId, cfg.graphVersion);
   return new Promise<SignupResult>((resolve, reject) => {
     let code: string | null = null;
@@ -64,6 +65,6 @@ export async function runEmbeddedSignup(cfg: SignupConfig): Promise<SignupResult
       if (!code) return settle(() => reject(new SignupCancelled()));
       tryFinish();
       setTimeout(() => settle(() => reject(new Error("A Meta não informou o número escolhido."))), SESSION_WAIT_MS);
-    }, { config_id: cfg.configId, response_type: "code", override_default_response_type: true, extras: { setup: {} } });
+    }, { config_id: cfg.configId, response_type: "code", override_default_response_type: true, extras: coexistence ? { setup: {}, featureType: "whatsapp_business_app_onboarding", sessionInfoVersion: "3" } : { setup: {} } });
   });
 }
