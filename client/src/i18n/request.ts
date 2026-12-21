@@ -12,6 +12,9 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
+    // Same zone as the API (CLINIC_TIME_ZONE). Unset, next-intl formats in the server's zone (UTC),
+    // so dates showed 3 h ahead and SSR/CSR could mismatch.
+    timeZone: "America/Sao_Paulo",
     messages: (await import(`../../locales/${locale}.json`)).default,
   };
 });
