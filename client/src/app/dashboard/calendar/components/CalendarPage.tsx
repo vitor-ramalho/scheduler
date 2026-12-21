@@ -46,6 +46,8 @@ export interface GridProps {
 
 type View = "day" | "week" | "month";
 const VIEWS: View[] = ["day", "week", "month"];
+const VIEW_KEY = "calendar-view";
+const isView = (v: string | null): v is View => VIEWS.some((x) => x === v);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function CalendarContent() {
@@ -60,9 +62,12 @@ function CalendarContent() {
 
   const [view, setView] = useState<View>("week");
   const [showCancelled, setShowCancelled] = useState(false); // page-local, off by default, not persisted
-  // on phones the 7-column week scrolls sideways and hides today: start on the day view
+  // The last chosen view survives reloads; without one, phones start on the day view
+  // (the 7-column week scrolls sideways and hides today).
   useEffect(() => {
-    if (window.matchMedia("(max-width: 767px)").matches) setView("day");
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (isView(saved)) setView(saved);
+    else if (window.matchMedia("(max-width: 767px)").matches) setView("day");
   }, []);
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [now, setNow] = useState<Date | null>(null); // client-only: keeps SSR markup stable
@@ -111,6 +116,18 @@ function CalendarContent() {
     if (view === "week") return addDays(d, dir * 7);
     return new Date(d.getFullYear(), d.getMonth() + dir, 1);
   });
+
+  // Switching to a narrower view lands on today when it is visible, else on the first visible day.
+  const changeView = (v: View) => {
+    localStorage.setItem(VIEW_KEY, v);
+    if (v === "day" && view !== "day") {
+      const today = new Date();
+      const first = view === "week" ? startOfWeek(currentDate) : new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const end = view === "week" ? addDays(first, 7) : new Date(first.getFullYear(), first.getMonth() + 1, 1);
+      setCurrentDate(today >= first && today < end ? today : first);
+    }
+    setView(v);
+  };
 
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale, o);
   const title = (() => {
@@ -200,7 +217,7 @@ function CalendarContent() {
                 key={v}
                 type="button"
                 aria-pressed={view === v}
-                onClick={() => setView(v)}
+                onClick={() => changeView(v)}
                 className={`h-9 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary ${view === v ? "bg-white text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}
               >
                 {t(`views.${v}`)}
@@ -219,7 +236,7 @@ function CalendarContent() {
 
       <div className="relative">
         {view === "month" && (
-          <MonthView currentDate={currentDate} events={events} now={now} onPickDay={(d) => { setCurrentDate(d); setView("day"); }} />
+          <MonthView currentDate={currentDate} events={events} now={now} onPickDay={(d) => { localStorage.setItem(VIEW_KEY, "day"); setCurrentDate(d); setView("day"); }} />
         )}
         {view === "week" && <WeekView {...gridProps} />}
         {view === "day" && <Timeline days={[currentDate]} events={events} color={color} loading={loading} now={now} onBook={book} minWidth={0} professionalId={selectedId ?? ""} professionalName={selected?.name ?? ""} />}

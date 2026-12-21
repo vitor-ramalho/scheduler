@@ -127,3 +127,28 @@ test.describe("states", () => {
     });
   });
 });
+
+test("QA#7 Dia from the week view: today when visible, else the week's first day", async ({ page }) => {
+  await gotoWeek(page);
+  await view(page, "Dia").click();
+  await expect(title(page)).toHaveText("Sexta-feira, 18 de dezembro de 2026");
+  await view(page, "Semana").click();
+  await page.getByRole("button", { name: "Próximo período" }).click();
+  await view(page, "Dia").click();
+  await expect(title(page)).toHaveText("Segunda-feira, 21 de dezembro de 2026");
+});
+
+test("QA#10 the chosen view survives a reload", async ({ page }) => {
+  await page.goto("/dashboard/calendar");
+  await view(page, "Mês").click();
+  await page.reload();
+  await expect(view(page, "Mês")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("QA#10 no slot hint is left on the grid after booking with the mouse", async ({ page }) => {
+  await page.goto("/dashboard/calendar");
+  await friday(page).click({ position: { x: 20, y: 98 } });
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("slot-hint")).toHaveCount(0);
+});

@@ -69,9 +69,10 @@ function DayColumn({ day, events, color, loading, now, onBook, onOpen }: ColumnP
         className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         onPointerMove={(e) => setSlot(slotAt(e.clientY, e.currentTarget))}
         onPointerLeave={() => setSlot(null)}
-        onFocus={() => setSlot((s) => s ?? 0)}
+        // Keyboard focus only: the dialog restoring focus here after a mouse booking must not leave a "+ 08:00" ghost.
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setSlot((s) => s ?? 0); }}
         onBlur={() => setSlot(null)}
-        onClick={(e) => onBook(toLocalInput(slotTime(day, slotAt(e.clientY, e.currentTarget))))}
+        onClick={(e) => { onBook(toLocalInput(slotTime(day, slotAt(e.clientY, e.currentTarget)))); setSlot(null); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
