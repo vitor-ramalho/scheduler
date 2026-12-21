@@ -409,6 +409,7 @@
     "cancel": "Cancelar agendamento",
     "reactivate": "Reativar",
     "statusError": "Não foi possível alterar o status. Tente de novo.",
+    "statusChanged": "Status alterado para {status}",
     "cancelled": "Agendamento cancelado",
     "reactivated": "Agendamento reativado",
     "confirm": {

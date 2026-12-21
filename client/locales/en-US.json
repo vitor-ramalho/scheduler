@@ -409,6 +409,7 @@
     "cancel": "Cancel appointment",
     "reactivate": "Reactivate",
     "statusError": "Could not change the status. Try again.",
+    "statusChanged": "Status changed to {status}",
     "cancelled": "Appointment cancelled",
     "reactivated": "Appointment reactivated",
     "confirm": {

@@ -102,6 +102,7 @@ export default function AppointmentDetailPanel({
     try {
       await updateAppointmentStatus(event.id, next);
       patchAppointment(event.id, { status: next });
+      toast.success(t("statusChanged", { status: statusLabel(next) }));
     } catch {
       setStatus(prev);
       toast.error(t("statusError"));

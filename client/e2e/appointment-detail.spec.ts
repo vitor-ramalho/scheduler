@@ -101,6 +101,7 @@ test("status in 1 click shows on the grid as icon + text", async ({ page }) => {
   await p.getByRole("radio", { name: "Realizado" }).click();
   expect((await req).postDataJSON()).toEqual({ status: "realizado" });
   await expect(p.getByRole("radio", { name: "Realizado" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Status alterado para Realizado")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(ev(page, /Bruno Lima — Realizado/)).toBeVisible();
 });
