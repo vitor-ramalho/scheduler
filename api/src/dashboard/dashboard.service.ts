@@ -1,6 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, And, In, LessThan, MoreThanOrEqual, Not } from 'typeorm';
+import {
+  Repository,
+  And,
+  In,
+  LessThan,
+  MoreThan,
+  MoreThanOrEqual,
+  Not,
+} from 'typeorm';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Professional } from '../professional/entities/professional.entity';
@@ -93,13 +101,15 @@ export class DashboardService {
 
   async getUpcomingAppointments(organizationId: string) {
     const now = new Date();
-    const [, endOfDay] = clinicDayRange(now);
+    const [startOfDay, endOfDay] = clinicDayRange(now);
 
+    // today's appointments not yet over: an in-progress one stays until its end time
     const appointments = await this.appointmentRepository.find({
       where: {
         organization: { id: organizationId },
         status: Not('cancelado'),
-        startDate: within(now, endOfDay),
+        startDate: within(startOfDay, endOfDay),
+        endDate: MoreThan(now),
       },
       order: { startDate: 'ASC' },
       take: 10,

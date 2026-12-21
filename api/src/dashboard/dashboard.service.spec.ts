@@ -74,13 +74,16 @@ describe('DashboardService.getDashboardStats', () => {
       ]);
     });
 
-    it('upcoming runs from now to the end of the clinic day', async () => {
+    it('upcoming: started in the clinic day and not yet ended (in-progress stays, ended drops)', async () => {
       await service.getUpcomingAppointments('org-1');
       const where = appointments.find.mock.calls[0][0].where;
       expect(range(where.startDate)).toEqual([
-        '2026-12-21T01:00:00.000Z',
+        '2026-12-20T03:00:00.000Z',
         '2026-12-21T03:00:00.000Z',
       ]);
+      expect(where.endDate.type).toBe('moreThan');
+      expect(where.endDate.value.toISOString()).toBe(now.toISOString());
+      expect(where.status.value).toBe('cancelado');
     });
 
     it('monthly atendimentos: 6 clinic months, current one only up to now, no cancelled/no-shows', async () => {
