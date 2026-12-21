@@ -89,6 +89,13 @@ export class WhatsappInbound {
   }
 
   async onStatus(ctx: InboundContext, status: InboundStatus) {
+    // Meta accepts a send (HTTP 200) and reports delivery failures only here.
+    if (status.status === 'failed') {
+      const e = status.errors?.[0];
+      this.logger.warn(
+        `Delivery failed for ${status.id}: ${e?.code ?? ''} ${e?.title ?? ''} ${e?.message ?? ''}`,
+      );
+    }
     for (const h of this.statusHandlers) {
       try {
         await h(ctx, status);
