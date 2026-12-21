@@ -24,8 +24,8 @@ export class Client {
   @Column({ unique: true })
   phone: string;
 
-  @Column({ unique: true, nullable: true })
-  identifier?: string;
+  @Column({ type: 'varchar', unique: true, nullable: true })
+  identifier?: string | null;
 
   @ManyToOne(() => Organization, (organization) => organization.clients)
   organization: Organization;

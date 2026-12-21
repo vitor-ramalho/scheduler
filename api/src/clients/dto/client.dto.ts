@@ -4,14 +4,20 @@ import {
   IsEmail,
   Matches,
   IsNotEmpty,
-  IsOptional,
+  ValidateIf,
 } from 'class-validator';
 
 export class ClientDto {
-  @ApiProperty({ example: '12526555452', required: false })
-  @IsOptional()
+  @ApiProperty({
+    example: '12526555452',
+    required: false,
+    type: String,
+    nullable: true,
+  })
+  // Optional: absent, null or '' (an empty form field) skip validation; the service stores them as null.
+  @ValidateIf((o: ClientDto) => o.identifier != null && o.identifier !== '')
   @Matches(/^\d{11}$/, { message: 'Identifier must be exactly 11 digits' })
-  identifier?: string;
+  identifier?: string | null;
 
   @ApiProperty({ example: 'John Doe' })
   @IsString()
