@@ -38,7 +38,7 @@ const appointments: Appt[] = [
 
 const dashAppt = (a: Appt, p: number) => ({
   id: a.id, clientName: a.client.name, professionalName: professionals[p % 3].name,
-  startDate: a.startDate, endDate: a.endDate,
+  startDate: a.startDate, endDate: a.endDate, status: a.status,
 });
 
 const filled: Record<string, unknown> = {

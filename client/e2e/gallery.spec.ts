@@ -118,6 +118,14 @@ test.describe("@gallery", () => {
     });
   });
 
+  test("overview-monthly-zero", async ({ page }, info) => {
+    await page.route(/localhost:3020\/api\/dashboard\/monthly-stats$/, (r) =>
+      r.fulfill({ json: ["Jul", "Ago", "Set", "Out", "Nov", "Dez"].map((month, i) => ({ month, appointments: [0, 0, 4, 0, 12, 3][i] })) }));
+    await page.goto("/dashboard");
+    await page.getByRole("img", { name: /jul: 0/ }).waitFor();
+    await shot(page, info.project.name, "overview-monthly-zero");
+  });
+
   test("sidebar-collapsed", async ({ page, isMobile }, info) => {
     test.skip(!!isMobile);
     await page.goto("/dashboard");

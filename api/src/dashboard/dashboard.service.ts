@@ -113,6 +113,7 @@ export class DashboardService {
         appointment.professional?.name || 'Unknown Professional',
       startDate: appointment.startDate,
       endDate: appointment.endDate,
+      status: appointment.status,
     }));
   }
 

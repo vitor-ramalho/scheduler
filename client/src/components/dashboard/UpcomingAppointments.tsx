@@ -3,14 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface Upcoming {
-  id: string;
-  clientName: string;
-  professionalName: string;
-  startDate: string;
-  endDate: string;
-}
+import { StatusBadge } from "@/components/ui/status-badge";
+import type { UpcomingAppointment as Upcoming } from "@/services/dashboardService";
 
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
@@ -41,6 +35,7 @@ export function UpcomingAppointments({ appointments, loading }: { appointments: 
                 <span className="block truncate text-sm font-semibold text-foreground">{a.clientName}</span>
                 <span className="block truncate text-[13px] text-muted">{t("meta", { professional: a.professionalName, minutes })}</span>
               </span>
+              <StatusBadge status={a.status ?? "agendado"} className="shrink-0" />
               {i === 0 && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-semibold text-primary-hover">{t("next")}</span>}
             </li>
           );

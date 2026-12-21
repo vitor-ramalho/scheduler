@@ -41,6 +41,21 @@ describe('DashboardService.getDashboardStats', () => {
     expect(stats.noShowsThisMonth).toBe(3);
   });
 
+  it('upcoming carries each appointment status', async () => {
+    appointments.find.mockResolvedValue([
+      {
+        id: 'a1',
+        status: 'confirmado',
+        startDate: new Date(),
+        endDate: new Date(),
+        client: { name: 'Ana' },
+        professional: { name: 'Bia' },
+      },
+    ]);
+    const [a] = await service.getUpcomingAppointments('org-1');
+    expect(a).toMatchObject({ clientName: 'Ana', status: 'confirmado' });
+  });
+
   describe('at Sunday 20/12 22:00 BRT (already Monday in UTC)', () => {
     const now = new Date('2026-12-21T01:00:00Z');
     // [from, to) of an And(MoreThanOrEqual, LessThan) operator

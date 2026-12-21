@@ -29,6 +29,23 @@ test("next appointment is flagged and the chart is described", async ({ page }) 
   await expect(page.getByRole("img", { name: /jul: 80.*dez: 165/ })).toBeVisible();
 });
 
+test("QA2#4 upcoming shows each appointment status badge", async ({ page }) => {
+  await page.goto("/dashboard");
+  const items = page.getByRole("region", { name: "Próximos de hoje" }).getByRole("listitem");
+  await expect(items.nth(0)).toContainText("Agendado");
+  await expect(items.nth(1)).toContainText("Confirmado");
+  await expect(items.nth(2)).toContainText("Faltou");
+});
+
+test("QA2#3 months with zero atendimentos draw no bar", async ({ page }) => {
+  await page.route(/localhost:3020\/api\/dashboard\/monthly-stats$/, (r) =>
+    r.fulfill({ json: ["Jul", "Ago", "Set", "Out", "Nov", "Dez"].map((month, i) => ({ month, appointments: i === 5 ? 3 : 0 })) }));
+  await page.goto("/dashboard");
+  const chart = page.getByRole("img", { name: /jul: 0.*dez: 3/ });
+  await expect(chart).toBeVisible();
+  await expect(chart.getByTestId("monthly-bar")).toHaveCount(1);
+});
+
 test.describe("empty", () => {
   test.use({ scenario: "empty" });
   test("empty state with both CTAs", async ({ page }) => {
