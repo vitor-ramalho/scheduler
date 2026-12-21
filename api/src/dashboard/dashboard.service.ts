@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, Not } from 'typeorm';
+import { Repository, And, In, LessThan, MoreThanOrEqual, Not } from 'typeorm';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Professional } from '../professional/entities/professional.entity';
+import {
+  CLINIC_TIME_ZONE,
+  clinicDayRange,
+  clinicMonthRange,
+} from '../common/time/clinic-time';
+
+/** [from, to) as a find operator; day/month bounds are clinic-time instants. */
+const within = (from: Date, to: Date) =>
+  And(MoreThanOrEqual(from), LessThan(to));
 
 @Injectable()
 export class DashboardService {
@@ -17,20 +26,8 @@ export class DashboardService {
   ) {}
 
   async getDashboardStats(organizationId: string) {
-    const today = new Date();
-    const startOfDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-    );
-    const endOfDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-      23,
-      59,
-      59,
-    );
+    const now = new Date();
+    const [startOfDay, endOfDay] = clinicDayRange(now);
 
     const [
       totalClients,
@@ -48,7 +45,7 @@ export class DashboardService {
       this.appointmentRepository.count({
         where: {
           organization: { id: organizationId },
-          startDate: Between(startOfDay, endOfDay),
+          startDate: within(startOfDay, endOfDay),
           status: Not('cancelado'),
         },
       }),
@@ -62,10 +59,7 @@ export class DashboardService {
         where: {
           organization: { id: organizationId },
           status: 'faltou',
-          startDate: Between(
-            new Date(today.getFullYear(), today.getMonth(), 1),
-            new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59),
-          ),
+          startDate: within(...clinicMonthRange(now)),
         },
       }),
     ]);
@@ -98,21 +92,14 @@ export class DashboardService {
   }
 
   async getUpcomingAppointments(organizationId: string) {
-    const today = new Date();
-    const endOfDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-      23,
-      59,
-      59,
-    );
+    const now = new Date();
+    const [, endOfDay] = clinicDayRange(now);
 
     const appointments = await this.appointmentRepository.find({
       where: {
         organization: { id: organizationId },
         status: Not('cancelado'),
-        startDate: Between(new Date(), endOfDay),
+        startDate: within(now, endOfDay),
       },
       order: { startDate: 'ASC' },
       take: 10,
@@ -129,47 +116,32 @@ export class DashboardService {
     }));
   }
 
+  /**
+   * Atendimentos (appointments that took place) per clinic month, last 6 months. An appointment
+   * counts once its start time has passed, unless it was cancelled or a no-show; future
+   * agendado/confirmado are not atendimentos yet. Past ones not marked "realizado" still count,
+   * since marking realizado is optional in the agenda.
+   */
   async getMonthlyStats(organizationId: string) {
     const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
+    const months = [-5, -4, -3, -2, -1, 0].map((i) => clinicMonthRange(now, i));
 
-    // Get last 6 months data
-    const monthlyData: Array<{ month: string; appointments: number }> = [];
-
-    for (let i = 5; i >= 0; i--) {
-      const targetDate = new Date(currentYear, currentMonth - i, 1);
-      const startOfMonth = new Date(
-        targetDate.getFullYear(),
-        targetDate.getMonth(),
-        1,
-      );
-      const endOfMonth = new Date(
-        targetDate.getFullYear(),
-        targetDate.getMonth() + 1,
-        0,
-        23,
-        59,
-        59,
-      );
-
-      const appointmentCount = await this.appointmentRepository.count({
-        where: {
-          organization: { id: organizationId },
-          status: Not('cancelado'),
-          startDate: Between(startOfMonth, endOfMonth),
-        },
-      });
-
-      monthlyData.push({
-        month: targetDate.toLocaleDateString('pt-BR', {
+    // shortcut: 6 small COUNT queries; switch to one GROUP BY date_trunc if the window grows.
+    return Promise.all(
+      months.map(async ([start, end]) => ({
+        month: start.toLocaleDateString('pt-BR', {
           month: 'short',
           year: 'numeric',
+          timeZone: CLINIC_TIME_ZONE,
         }),
-        appointments: appointmentCount,
-      });
-    }
-
-    return monthlyData;
+        appointments: await this.appointmentRepository.count({
+          where: {
+            organization: { id: organizationId },
+            status: Not(In(['cancelado', 'faltou'])),
+            startDate: within(start, end < now ? end : now),
+          },
+        }),
+      })),
+    );
   }
 }
