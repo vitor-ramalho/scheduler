@@ -872,7 +872,7 @@
     "keyHelp": "Gerada no softV Caixa, em Integrações. Só é guardada, nunca exibida de novo.",
     "keyKeep": "Deixe em branco para manter a chave atual",
     "enabled": "Enviar ordens de serviço",
-    "enabledHelp": "Desligada, nenhum atendimento novo é enviado.",
+    "enabledHelp": "Quando desligada, nenhum atendimento novo é enviado.",
     "save": "Salvar",
     "saving": "Salvando…",
     "test": "Verificar configuração",
