@@ -14,6 +14,7 @@ import {
   nextDelayMs,
   signRequest,
 } from './os-delivery.logic';
+import { BLOCKED_ERROR, guardedAgents, validateTarget } from './ssrf-guard';
 
 const BATCH = 10;
 const LEASE_MS = 120_000; // claim window so concurrent runners skip a row being sent
@@ -132,12 +133,17 @@ export class OsOutboxService {
     const body = JSON.stringify(row.payload);
     const ts = Math.floor(Date.now() / 1000);
     try {
+      // Re-check at send time: config may predate the guard or the allowlist.
+      if (await validateTarget(integration.caixaBaseUrl)) {
+        return { kind: 'permanent' as const, error: BLOCKED_ERROR };
+      }
       const res = await axios.post<{ number?: string; message?: unknown }>(
         `${integration.caixaBaseUrl}/integrations/inbound/service-orders`,
         body,
         {
           timeout: TIMEOUT_MS,
           maxRedirects: 0,
+          ...guardedAgents(),
           validateStatus: () => true,
           headers: {
             'Content-Type': 'application/json',
@@ -153,9 +159,18 @@ export class OsOutboxService {
       }
       return { kind, error: `HTTP ${res.status}` };
     } catch (err) {
+      // Generic classes only: raw messages would leak internal host:port info.
+      const e = err as { code?: string; message?: string };
+      const error =
+        e.message === BLOCKED_ERROR
+          ? BLOCKED_ERROR
+          : e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT'
+            ? 'Timeout'
+            : 'Falha de rede';
       return {
-        kind: 'retry' as const,
-        error: `Network: ${(err as Error).message}`,
+        kind:
+          error === BLOCKED_ERROR ? ('permanent' as const) : ('retry' as const),
+        error,
       };
     }
   }

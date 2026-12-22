@@ -11,6 +11,7 @@ import { encryptToken } from '../whatsapp/token-crypto';
 import { UpdateCaixaIntegrationDto } from './dto/caixa-integration.dto';
 import { OrganizationIntegration } from './entities/organization-integration.entity';
 import { OsDelivery } from './entities/os-delivery.entity';
+import { validateTarget } from './ssrf-guard';
 
 export function maskKey(key: string): string {
   return `${key.slice(0, 11)}…`;
@@ -45,12 +46,8 @@ export class IntegrationsService {
     if (!caixaBaseUrl || (!existing && !dto.key)) {
       throw new BadRequestException('caixaBaseUrl and key are required');
     }
-    if (
-      process.env.NODE_ENV === 'production' &&
-      !caixaBaseUrl.startsWith('https://')
-    ) {
-      throw new BadRequestException('caixaBaseUrl must use https');
-    }
+    const urlError = await validateTarget(caixaBaseUrl);
+    if (urlError) throw new BadRequestException(urlError);
     const row = existing ?? this.repo.create({ organizationId });
     row.caixaBaseUrl = caixaBaseUrl;
     row.enabled = dto.enabled ?? existing?.enabled ?? true;
