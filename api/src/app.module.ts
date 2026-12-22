@@ -18,6 +18,7 @@ import { EmailModule } from './notification/email.module';
 import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { BookingModule } from './booking/booking.module';
 import { RemindersModule } from './reminders/reminders.module';
+import { IntegrationsModule } from './integrations/integrations.module';
 import { ConversationModule } from './conversation/conversation.module';
 
 @Module({
@@ -53,6 +54,7 @@ import { ConversationModule } from './conversation/conversation.module';
     BookingModule,
     RemindersModule,
     ConversationModule,
+    IntegrationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

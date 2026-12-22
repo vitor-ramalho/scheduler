@@ -17,6 +17,7 @@ import { Client } from '../clients/entities/client.entity';
 import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
+import { OsOutboxService } from '../integrations/os-outbox.service';
 import { formatWhen } from '../common/format-when';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class AppointmentsService {
     @InjectRepository(Service)
     private readonly serviceRepository: Repository<Service>,
     private readonly emailService: EmailService,
+    private readonly osOutbox: OsOutboxService,
   ) {}
 
   async createAppointment(
@@ -223,8 +225,12 @@ export class AppointmentsService {
     status: AppointmentStatus,
   ) {
     const appointment = await this.findOwned(id, organizationId);
+    const becameRealizado =
+      status === 'realizado' && appointment.status !== 'realizado';
     appointment.status = status;
-    return this.toListItem(await this.appointmentRepository.save(appointment));
+    const saved = await this.appointmentRepository.save(appointment);
+    if (becameRealizado) await this.osOutbox.enqueueOnRealizado(saved);
+    return this.toListItem(saved);
   }
 
   private async sendRescheduledEmail(appointment: Appointment) {

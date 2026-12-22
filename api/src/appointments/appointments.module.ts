@@ -9,6 +9,7 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 import { Professional } from '../professional/entities/professional.entity';
 import { Service } from '../services/entities/service.entity';
+import { IntegrationsModule } from '../integrations/integrations.module';
 import { EmailModule } from '../notification/email.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { EmailModule } from '../notification/email.module';
     ProfessionalModule,
     ClientsModule,
     EmailModule,
+    IntegrationsModule,
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService, OrganizationEnabledGuard],

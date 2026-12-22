@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -22,6 +23,13 @@ export class ServiceDto {
   @Min(5)
   @Max(600)
   durationMin: number;
+
+  @ApiPropertyOptional({ example: 150.5, description: 'Price in BRL' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9_999_999_999)
+  price?: number | null;
 
   @ApiPropertyOptional({ example: true, default: true })
   @IsOptional()

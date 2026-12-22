@@ -22,6 +22,19 @@ export class Service {
   @Column({ type: 'int' })
   durationMin: number;
 
+  // Reais; nullable = not priced. numeric comes back as string from pg, hence the transformer.
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 2,
+    nullable: true,
+    transformer: {
+      to: (v: number | null | undefined) => v,
+      from: (v: string | null) => (v === null ? null : Number(v)),
+    },
+  })
+  price: number | null;
+
   @Column({ default: true })
   active: boolean;
 

@@ -13,6 +13,7 @@ import { Professional } from '../src/professional/entities/professional.entity';
 import { Appointment } from '../src/appointments/entities/appointment.entity';
 import { Service } from '../src/services/entities/service.entity';
 import { AppointmentsService } from '../src/appointments/appointments.service';
+import { OsOutboxService } from '../src/integrations/os-outbox.service';
 import { EmailService } from '../src/notification/email.service';
 
 config();
@@ -126,6 +127,7 @@ describe('data foundation (real Postgres)', () => {
       ds.getRepository(Professional),
       ds.getRepository(Service),
       { sendAppointmentConfirmation: jest.fn() } as unknown as EmailService,
+      { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
     );
     const dto = {
       clientId: client.id,

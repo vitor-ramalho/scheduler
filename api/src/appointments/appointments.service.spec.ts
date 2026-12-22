@@ -13,6 +13,7 @@ import { Professional } from '../professional/entities/professional.entity';
 import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
+import { OsOutboxService } from '../integrations/os-outbox.service';
 
 describe('AppointmentsService', () => {
   let service: AppointmentsService;
@@ -20,6 +21,7 @@ describe('AppointmentsService', () => {
   let clientRepository: Repository<Client>;
   let professionalRepository: Repository<Professional>;
   let emailService: EmailService;
+  let osOutbox: { enqueueOnRealizado: jest.Mock };
   let serviceRepository: { findOne: jest.Mock };
 
   const mockAppointment = {
@@ -70,6 +72,10 @@ describe('AppointmentsService', () => {
           useValue: { findOne: jest.fn() },
         },
         {
+          provide: OsOutboxService,
+          useValue: { enqueueOnRealizado: jest.fn() },
+        },
+        {
           provide: EmailService,
           useValue: {
             sendAppointmentConfirmation: jest.fn(),
@@ -88,6 +94,7 @@ describe('AppointmentsService', () => {
     );
     professionalRepository = module.get(getRepositoryToken(Professional));
     emailService = module.get(EmailService);
+    osOutbox = module.get(OsOutboxService);
     serviceRepository = module.get(getRepositoryToken(Service));
   });
 
@@ -491,6 +498,31 @@ describe('AppointmentsService', () => {
       const result = await service.updateStatus('a1', 'org-1', 'cancelado');
 
       expect(result.status).toBe('cancelado');
+    });
+
+    it('enqueues an OS delivery only on the transition into realizado', async () => {
+      (appointmentRepository.save as jest.Mock).mockImplementation(
+        async (a) => a,
+      );
+      const findOne = jest.spyOn(appointmentRepository, 'findOne');
+      findOne.mockResolvedValueOnce({
+        id: 'a1',
+        status: 'confirmado',
+      } as Appointment);
+      await service.updateStatus('a1', 'org-1', 'realizado');
+      expect(osOutbox.enqueueOnRealizado).toHaveBeenCalledTimes(1);
+
+      findOne.mockResolvedValueOnce({
+        id: 'a1',
+        status: 'realizado',
+      } as Appointment);
+      await service.updateStatus('a1', 'org-1', 'realizado');
+      findOne.mockResolvedValueOnce({
+        id: 'a1',
+        status: 'agendado',
+      } as Appointment);
+      await service.updateStatus('a1', 'org-1', 'cancelado');
+      expect(osOutbox.enqueueOnRealizado).toHaveBeenCalledTimes(1);
     });
 
     it('404s for another org id and saves nothing', async () => {

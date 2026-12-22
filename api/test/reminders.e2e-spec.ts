@@ -6,6 +6,7 @@ import { Appointment } from '../src/appointments/entities/appointment.entity';
 import { AppointmentsService } from '../src/appointments/appointments.service';
 import { BookingService } from '../src/booking/booking.service';
 import { Client } from '../src/clients/entities/client.entity';
+import { OsOutboxService } from '../src/integrations/os-outbox.service';
 import { EmailService } from '../src/notification/email.service';
 import { Organization } from '../src/organizations/entities/organization.entity';
 import { Professional } from '../src/professional/entities/professional.entity';
@@ -287,6 +288,7 @@ describe('reminders (real Postgres)', () => {
       d.getRepository(Professional),
       d.getRepository(Service),
       email,
+      { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
     );
     const booking = new BookingService(
       d.getRepository(Service),
