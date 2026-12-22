@@ -7,6 +7,7 @@ import {
   Calendar,
   CalendarDays,
   Contact,
+  Plug,
   LayoutDashboard,
   PanelLeft,
   Tag,
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/dashboard/professionals", key: "professionals", icon: Contact },
   { href: "/dashboard/services", key: "services", icon: Tag },
   { href: "/dashboard/lembretes", key: "lembretes", icon: Bell },
+  { href: "/dashboard/integracoes", key: "integracoes", icon: Plug },
 ] as const;
 
 function Brand({ collapsed }: { collapsed: boolean }) {

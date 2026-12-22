@@ -4,6 +4,8 @@ export interface ServiceItem {
   id: string;
   name: string;
   durationMin: number;
+  /** BRL; null = not priced */
+  price: number | null;
   active: boolean;
   professionals: { id: string; name: string; workingHours?: WorkingRange[] }[];
 }
@@ -18,6 +20,7 @@ export interface WorkingRange {
 export interface ServiceInput {
   name: string;
   durationMin: number;
+  price?: number | null;
   active: boolean;
   professionalIds: string[];
 }

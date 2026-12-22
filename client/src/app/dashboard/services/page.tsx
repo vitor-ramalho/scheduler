@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, Loader2, MoreHorizontal, Plus, Tag, TriangleAlert } from "lucide-react";
 import toast from "react-hot-toast";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -28,9 +28,9 @@ import { fmtDuration } from "@/utils/dateUtils";
 import { cn } from "@/lib/utils";
 
 const DURATIONS = Array.from({ length: 120 }, (_, i) => (i + 1) * 5); // 5 min .. 10 h
-type Form = { name: string; durationMin: string; active: boolean; professionalIds: string[] };
-type FormErrors = Partial<Record<"name" | "durationMin", string>>;
-const EMPTY: Form = { name: "", durationMin: "", active: true, professionalIds: [] };
+type Form = { name: string; durationMin: string; price: string; active: boolean; professionalIds: string[] };
+type FormErrors = Partial<Record<"name" | "durationMin" | "price", string>>;
+const EMPTY: Form = { name: "", durationMin: "", price: "", active: true, professionalIds: [] };
 
 const WA_TONE: Record<WaState, PillTone> = { available: "ok", noHours: "warn", noProfessional: "off", inactive: "off" };
 
@@ -42,6 +42,8 @@ const td = "px-4 py-3";
 
 function ServicesContent() {
   const t = useTranslations("ServicesPage");
+  const locale = useLocale();
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" });
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -71,7 +73,7 @@ function ServicesContent() {
 
   const openForm = (s: ServiceItem | null) => {
     setEditing(s);
-    setForm(s ? { name: s.name, durationMin: String(s.durationMin), active: s.active, professionalIds: s.professionals.map((p) => p.id) } : EMPTY);
+    setForm(s ? { name: s.name, durationMin: String(s.durationMin), price: s.price === null ? "" : String(s.price).replace(".", ","), active: s.active, professionalIds: s.professionals.map((p) => p.id) } : EMPTY);
     setErrors({});
     setFormOpen(true);
   };
@@ -87,10 +89,12 @@ function ServicesContent() {
     const e: FormErrors = {};
     if (!form.name.trim()) e.name = t("errors.name");
     if (!form.durationMin) e.durationMin = t("errors.duration");
+    const price = form.price.trim() === "" ? null : Number(form.price.replace(",", "."));
+    if (price !== null && !(price >= 0 && Math.round(price * 100) / 100 === price)) e.price = t("errors.price");
     setErrors(e);
     if (Object.keys(e).length) return;
     setSubmitting(true);
-    const body = { name: form.name.trim(), durationMin: Number(form.durationMin), active: form.active, professionalIds: form.professionalIds };
+    const body = { name: form.name.trim(), durationMin: Number(form.durationMin), ...(price !== null ? { price } : editing ? { price: null } : {}), active: form.active, professionalIds: form.professionalIds };
     try {
       if (editing) await updateService(editing.id, body);
       else await createService(body);
@@ -148,11 +152,12 @@ function ServicesContent() {
 
       {showTable && (
         <div className="overflow-x-auto rounded-xl border border-border bg-white">
-          <Table className="min-w-[720px]">
+          <Table className="min-w-[800px]">
             <TableHeader>
               <TableRow className="hover:bg-[#F9FBFB]">
                 <TableHead className={th}>{t("table.name")}</TableHead>
                 <TableHead className={th}>{t("table.duration")}</TableHead>
+                <TableHead className={th}>{t("table.price")}</TableHead>
                 <TableHead className={th}>{t("table.professionals")}</TableHead>
                 <TableHead className={th}>{t("table.whatsapp")}</TableHead>
                 <TableHead className={th} aria-label={t("table.actions")} />
@@ -162,6 +167,7 @@ function ServicesContent() {
               {status === "loading" && [0, 1, 2, 3].map((n) => (
                 <TableRow key={n} aria-hidden>
                   <TableCell className={td}><Skeleton className="h-4 w-36" /></TableCell>
+                  <TableCell className={td}><Skeleton className="h-4 w-16" /></TableCell>
                   <TableCell className={td}><Skeleton className="h-4 w-16" /></TableCell>
                   <TableCell className={td}><Skeleton className="h-4 w-44" /></TableCell>
                   <TableCell className={td}><Skeleton className="h-5 w-24" /></TableCell>
@@ -177,6 +183,9 @@ function ServicesContent() {
                       {!s.active && <Pill tone="off" className="ml-2">{t("wa.inactive")}</Pill>}
                     </th>
                     <TableCell className={cn(td, "text-foreground", !s.active && "opacity-65")}>{fmtDuration(s.durationMin)}</TableCell>
+                    <TableCell className={cn(td, s.price === null ? "text-muted" : "text-foreground", !s.active && "opacity-65")}>
+                      {s.price === null ? t("table.noPrice") : money.format(s.price)}
+                    </TableCell>
                     <TableCell className={cn(td, s.professionals.length ? "text-foreground" : "text-muted", !s.active && "opacity-65")}>
                       {s.professionals.length ? s.professionals.map((p) => p.name).join(", ") : t("table.none")}
                     </TableCell>
@@ -232,6 +241,14 @@ function ServicesContent() {
               {errors.durationMin
                 ? <p id="svc-duration-err" className="text-[13px] text-danger">{errors.durationMin}</p>
                 : <p id="svc-duration-help" className="text-[13px] text-muted">{t("form.durationHelp")}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="svc-price">{t("form.price")}</Label>
+              <Input id="svc-price" inputMode="decimal" value={form.price} placeholder={t("form.pricePlaceholder")} aria-invalid={!!errors.price} aria-describedby={errors.price ? "svc-price-err" : "svc-price-help"}
+                className={cn(errors.price && "border-danger")} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
+              {errors.price
+                ? <p id="svc-price-err" className="text-[13px] text-danger">{errors.price}</p>
+                : <p id="svc-price-help" className="text-[13px] text-muted">{t("form.priceHelp")}</p>}
             </div>
             <fieldset className="space-y-1">
               <legend className="mb-1 text-sm font-medium">{t("form.professionals")}</legend>

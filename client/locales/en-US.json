@@ -8,7 +8,8 @@
       "clients": "Clients",
       "professionals": "Professionals",
       "services": "Services",
-      "lembretes": "Reminders"
+      "lembretes": "Reminders",
+      "integracoes": "Integrations"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -661,7 +662,9 @@
       "professionals": "Professionals",
       "whatsapp": "On WhatsApp",
       "actions": "Actions",
-      "none": "None"
+      "none": "None",
+      "price": "Price",
+      "noPrice": "No price"
     },
     "wa": {
       "available": "Available",
@@ -694,11 +697,15 @@
       "professionals": "Professionals who do this service",
       "noHours": "no working hours",
       "active": "Active",
-      "activeHelp": "Inactive services do not show on WhatsApp or for new appointments."
+      "activeHelp": "Inactive services do not show on WhatsApp or for new appointments.",
+      "price": "Price (BRL)",
+      "priceHelp": "Optional. Goes into the softV Caixa service order when the appointment is marked as done.",
+      "pricePlaceholder": "0.00"
     },
     "errors": {
       "name": "Enter the service name.",
-      "duration": "Choose the duration."
+      "duration": "Choose the duration.",
+      "price": "Enter a valid amount (0 or more, up to 2 decimals)."
     },
     "delete": {
       "title": "Delete the service “{name}”?",
@@ -848,6 +855,52 @@
       "falhou": "Failed",
       "falhouWhy": "Failed · {reason}",
       "respondido": "Replied: {response}"
+    }
+  },
+  "IntegracaoCaixa": {
+    "title": "softV Caixa integration",
+    "subtitle": "When an appointment is marked as done, the Scheduler sends a service order to softV Caixa.",
+    "loadError": "Could not load the integration.",
+    "retry": "Try again",
+    "adminOnly": "Only clinic admins can set up this integration. Ask an admin.",
+    "statusTitle": "Configuration",
+    "notConfigured": "Not configured. Enter the softV Caixa address and the integration key.",
+    "configured": "Configured. Current key: {hint}",
+    "url": "softV Caixa address",
+    "urlHelp": "Include the /api prefix, for example https://caixa.yourcompany.com/api",
+    "key": "Integration key",
+    "keyHelp": "Generated in softV Caixa, under Integrations. It is only stored, never shown again.",
+    "keyKeep": "Leave blank to keep the current key",
+    "enabled": "Send service orders",
+    "enabledHelp": "When off, no new appointment is sent.",
+    "save": "Save",
+    "saving": "Saving…",
+    "test": "Check configuration",
+    "testNote": "Only checks the saved configuration. The real proof is the first delivered service order below.",
+    "errors": {
+      "url": "Enter the softV Caixa address.",
+      "key": "Enter the integration key."
+    },
+    "toasts": {
+      "saved": "Integration saved",
+      "saveFailed": "Could not save the integration.",
+      "testOk": "Configuration is valid",
+      "testFail": "Integration is not configured yet"
+    },
+    "deliveries": {
+      "title": "Latest deliveries",
+      "empty": "No service order sent yet.",
+      "loadError": "Could not load the deliveries.",
+      "appointment": "Appointment",
+      "status": "Status",
+      "os": "Service order",
+      "attempts": "Attempts",
+      "when": "Created",
+      "none": "—",
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "failedHelp": "Permanent failures (key or data rejected) are not resent."
     }
   }
 }

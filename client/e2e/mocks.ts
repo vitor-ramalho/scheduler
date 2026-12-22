@@ -4,6 +4,7 @@ export type Scenario = "filled" | "empty" | "loading" | "error";
 
 export const NOW = new Date(2026, 11, 18, 8, 40); // local time, matches the approved prototype
 
+const iso0 = (h: number, m = 0) => new Date(2026, 11, 18, h, m).toISOString();
 const at = (h: number, m = 0, dayOffset = 0) => new Date(2026, 11, 18 + dayOffset, h, m).toISOString();
 
 export const clients = [
@@ -28,13 +29,19 @@ export const professionals = ["Dra. Carla Mendes", "Rafael Costa", "Dra. Lúcia 
 }));
 
 export const services = [
-  { id: "s1", name: "Limpeza", durationMin: 30, active: true, professionals: [professionals[0], professionals[1]] },
-  { id: "s2", name: "Canal", durationMin: 90, active: true, professionals: [professionals[0]] },
-  { id: "s3", name: "Clareamento", durationMin: 60, active: true, professionals: [professionals[1]] },
-  { id: "s4", name: "Avaliação", durationMin: 20, active: true, professionals: [] },
-  { id: "s5", name: "Ortodontia", durationMin: 45, active: false, professionals: [professionals[0]] },
+  { id: "s1", name: "Limpeza", durationMin: 30, price: 150.5, active: true, professionals: [professionals[0], professionals[1]] },
+  { id: "s2", name: "Canal", durationMin: 90, price: null, active: true, professionals: [professionals[0]] },
+  { id: "s3", name: "Clareamento", durationMin: 60, price: null, active: true, professionals: [professionals[1]] },
+  { id: "s4", name: "Avaliação", durationMin: 20, price: null, active: true, professionals: [] },
+  { id: "s5", name: "Ortodontia", durationMin: 45, price: null, active: false, professionals: [professionals[0]] },
 ];
 
+export const caixaIntegration = { configured: true, caixaBaseUrl: "https://caixa.exemplo.com.br/api", keyHint: "sk_live_ab1…", enabled: true };
+export const osDeliveries = [
+  { id: "d1", appointmentId: "a4", status: "delivered", attempts: 1, osNumber: "OS-000012", lastError: null, createdAt: iso0(15, 31) },
+  { id: "d2", appointmentId: "a3", status: "pending", attempts: 2, osNumber: null, lastError: "HTTP 503", createdAt: iso0(14, 50) },
+  { id: "d3", appointmentId: "a2", status: "failed", attempts: 1, osNumber: null, lastError: "HTTP 401", createdAt: iso0(11, 5) },
+];
 export const reminderSettings = { email: true, whatsapp: true, whatsappBooking: true, leadHours: [2, 24] };
 export const connection = {
   connected: true,
@@ -80,6 +87,8 @@ const filled: Record<string, unknown> = {
   clients,
   professionals,
   services,
+  "integrations/caixa": caixaIntegration,
+  "integrations/caixa/deliveries": osDeliveries,
   "reminders/settings": reminderSettings,
   "reminders/preview": preview,
   "reminders/history": { items: history, total: history.length, pageSize: 20 },
@@ -95,6 +104,8 @@ const empty: Record<string, unknown> = {
   clients: [],
   professionals: [],
   services: [],
+  "integrations/caixa": { configured: false, caixaBaseUrl: "", keyHint: "", enabled: false },
+  "integrations/caixa/deliveries": [],
   "reminders/settings": { email: true, whatsapp: false, whatsappBooking: false, leadHours: [24] },
   "reminders/preview": { ...preview, sample: true, appointment: null },
   "reminders/history": { items: [], total: 0, pageSize: 20 },

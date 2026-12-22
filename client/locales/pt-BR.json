@@ -8,7 +8,8 @@
       "clients": "Clientes",
       "professionals": "Profissionais",
       "services": "Serviços",
-      "lembretes": "Lembretes"
+      "lembretes": "Lembretes",
+      "integracoes": "Integrações"
     },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
@@ -661,7 +662,9 @@
       "professionals": "Profissionais",
       "whatsapp": "No WhatsApp",
       "actions": "Ações",
-      "none": "Nenhum"
+      "none": "Nenhum",
+      "price": "Preço",
+      "noPrice": "Sem preço"
     },
     "wa": {
       "available": "Disponível",
@@ -694,11 +697,15 @@
       "professionals": "Profissionais que fazem este serviço",
       "noHours": "sem expediente",
       "active": "Ativo",
-      "activeHelp": "Inativo não aparece no WhatsApp nem para novos agendamentos."
+      "activeHelp": "Inativo não aparece no WhatsApp nem para novos agendamentos.",
+      "price": "Preço (R$)",
+      "priceHelp": "Opcional. Vai para a ordem de serviço do softV Caixa quando o atendimento é marcado como realizado.",
+      "pricePlaceholder": "0,00"
     },
     "errors": {
       "name": "Informe o nome do serviço.",
-      "duration": "Escolha a duração."
+      "duration": "Escolha a duração.",
+      "price": "Informe um valor válido (0 ou mais, até 2 casas decimais)."
     },
     "delete": {
       "title": "Excluir o serviço “{name}”?",
@@ -848,6 +855,52 @@
       "falhou": "Falhou",
       "falhouWhy": "Falhou · {reason}",
       "respondido": "Respondido: {response}"
+    }
+  },
+  "IntegracaoCaixa": {
+    "title": "Integração softV Caixa",
+    "subtitle": "Quando um atendimento é marcado como realizado, o Agendador envia uma ordem de serviço para o softV Caixa.",
+    "loadError": "Não foi possível carregar a integração.",
+    "retry": "Tentar de novo",
+    "adminOnly": "Só administradores da clínica configuram esta integração. Peça a um administrador.",
+    "statusTitle": "Configuração",
+    "notConfigured": "Não configurada. Informe o endereço do softV Caixa e a chave de integração.",
+    "configured": "Configurada. Chave atual: {hint}",
+    "url": "Endereço do softV Caixa",
+    "urlHelp": "Inclua o prefixo /api, por exemplo https://caixa.suaempresa.com.br/api",
+    "key": "Chave de integração",
+    "keyHelp": "Gerada no softV Caixa, em Integrações. Só é guardada, nunca exibida de novo.",
+    "keyKeep": "Deixe em branco para manter a chave atual",
+    "enabled": "Enviar ordens de serviço",
+    "enabledHelp": "Desligada, nenhum atendimento novo é enviado.",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "test": "Verificar configuração",
+    "testNote": "Verifica só a configuração salva. A prova real é a primeira ordem de serviço entregue abaixo.",
+    "errors": {
+      "url": "Informe o endereço do softV Caixa.",
+      "key": "Informe a chave de integração."
+    },
+    "toasts": {
+      "saved": "Integração salva",
+      "saveFailed": "Não foi possível salvar a integração.",
+      "testOk": "Configuração válida",
+      "testFail": "Integração ainda não configurada"
+    },
+    "deliveries": {
+      "title": "Últimos envios",
+      "empty": "Nenhuma ordem de serviço enviada ainda.",
+      "loadError": "Não foi possível carregar os envios.",
+      "appointment": "Atendimento",
+      "status": "Situação",
+      "os": "Ordem de serviço",
+      "attempts": "Tentativas",
+      "when": "Criado em",
+      "none": "—",
+      "pending": "Pendente",
+      "delivered": "Entregue",
+      "failed": "Falhou",
+      "failedHelp": "Falhas permanentes (chave ou dados recusados) não são reenviadas."
     }
   }
 }
