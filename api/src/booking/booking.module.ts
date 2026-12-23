@@ -8,6 +8,7 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { Professional } from '../professional/entities/professional.entity';
 import { Service } from '../services/entities/service.entity';
 import { BookingService } from './booking.service';
+import { DepositsModule } from '../deposits/deposits.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BookingService } from './booking.service';
     ]),
     AppointmentsModule,
     EmailModule,
+    DepositsModule,
   ],
   providers: [BookingService],
   exports: [BookingService],

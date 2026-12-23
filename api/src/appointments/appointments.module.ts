@@ -11,6 +11,7 @@ import { Professional } from '../professional/entities/professional.entity';
 import { Service } from '../services/entities/service.entity';
 import { IntegrationsModule } from '../integrations/integrations.module';
 import { EmailModule } from '../notification/email.module';
+import { DepositsModule } from '../deposits/deposits.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { EmailModule } from '../notification/email.module';
     ClientsModule,
     EmailModule,
     IntegrationsModule,
+    DepositsModule,
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService, OrganizationEnabledGuard],

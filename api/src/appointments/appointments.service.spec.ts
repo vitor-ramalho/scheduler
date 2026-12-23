@@ -14,6 +14,13 @@ import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
+import { DepositService } from '../deposits/deposit.service';
+
+jest.mock('../common/audit/audit', () => ({
+  ...jest.requireActual('../common/audit/audit'),
+  audit: jest.fn(),
+}));
+let repoSave: (x: unknown) => unknown;
 
 describe('AppointmentsService', () => {
   let service: AppointmentsService;
@@ -55,7 +62,17 @@ describe('AppointmentsService', () => {
             save: jest.fn(),
             find: jest.fn(),
             findOne: jest.fn(),
+            // the transaction's manager delegates to the same mocked save
+            manager: {
+              transaction: jest.fn((fn: (em: unknown) => unknown) =>
+                fn({ save: (x: unknown) => repoSave(x) }),
+              ),
+            },
           },
+        },
+        {
+          provide: DepositService,
+          useValue: { onAppointmentStatus: jest.fn() },
         },
         {
           provide: getRepositoryToken(Client),
@@ -89,6 +106,7 @@ describe('AppointmentsService', () => {
     appointmentRepository = module.get<Repository<Appointment>>(
       getRepositoryToken(Appointment),
     );
+    repoSave = (x) => appointmentRepository.save(x as Appointment);
     clientRepository = module.get<Repository<Client>>(
       getRepositoryToken(Client),
     );
@@ -168,7 +186,7 @@ describe('AppointmentsService', () => {
 
       expect(appointmentRepository.find).toHaveBeenCalledWith({
         where: { organization: { id: 'org-1' } },
-        relations: ['client', 'professional', 'service'],
+        relations: ['client', 'professional', 'service', 'deposit'],
       });
       expect(result).toEqual(
         appointments.map((appointment) => ({

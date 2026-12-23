@@ -26,6 +26,7 @@ import {
   UpdateStatusDto,
 } from './dto/update-appointment.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { user } from '../common/audit/audit';
 import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
 
 @ApiTags('appointments')
@@ -74,11 +75,15 @@ export class AppointmentsController {
     @Body() { status }: UpdateStatusDto,
     @GetUser('organizationId') organizationId: string,
     @GetUser('orgRole') orgRole: string,
+    @GetUser('sub') userId: string,
   ) {
     if (orgRole !== 'admin') {
       throw new ForbiddenException('Only clinic admins can change status');
     }
-    return this.appointmentsService.updateStatus(id, organizationId, status);
+    return this.appointmentsService.updateStatus(id, organizationId, status, {
+      by: 'staff',
+      actor: user(userId),
+    });
   }
 
   @ApiOperation({ summary: 'Get all appointments' })

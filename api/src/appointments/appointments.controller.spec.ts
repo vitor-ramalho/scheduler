@@ -143,7 +143,13 @@ describe('AppointmentsController', () => {
   describe('updateStatus', () => {
     it('forbids staff and does not call the service', () => {
       expect(() =>
-        controller.updateStatus('1', { status: 'cancelado' }, 'org-1', 'staff'),
+        controller.updateStatus(
+          '1',
+          { status: 'cancelado' },
+          'org-1',
+          'staff',
+          'user-1',
+        ),
       ).toThrow(ForbiddenException);
       expect(service.updateStatus).not.toHaveBeenCalled();
     });
@@ -158,12 +164,14 @@ describe('AppointmentsController', () => {
         { status: 'realizado' },
         'org-1',
         'admin',
+        'user-1',
       );
 
       expect(service.updateStatus).toHaveBeenCalledWith(
         '1',
         'org-1',
         'realizado',
+        { by: 'staff', actor: { type: 'user', userId: 'user-1' } },
       );
     });
   });

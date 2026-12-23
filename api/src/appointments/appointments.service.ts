@@ -19,6 +19,13 @@ import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
 import { formatWhen } from '../common/format-when';
+import { Actor, audit, SYSTEM } from '../common/audit/audit';
+import { DepositService } from '../deposits/deposit.service';
+
+export interface StatusChange {
+  by: 'staff' | 'customer';
+  actor: Actor;
+}
 
 @Injectable()
 export class AppointmentsService {
@@ -33,6 +40,7 @@ export class AppointmentsService {
     private readonly serviceRepository: Repository<Service>,
     private readonly emailService: EmailService,
     private readonly osOutbox: OsOutboxService,
+    private readonly deposits: DepositService,
   ) {}
 
   async createAppointment(
@@ -40,7 +48,12 @@ export class AppointmentsService {
     organizationId: string,
     professionalId: string,
     // internal only (never set by the HTTP controller)
-    options?: { source?: AppointmentSource },
+    options?: {
+      source?: AppointmentSource;
+      status?: AppointmentStatus;
+      publicToken?: string;
+      skipClientEmail?: boolean;
+    },
   ) {
     const client = await this.clientRepository.findOne({
       where: {
@@ -81,6 +94,8 @@ export class AppointmentsService {
     const appointment = this.appointmentRepository.create({
       ...fields,
       ...(options?.source && { source: options.source }),
+      ...(options?.status && { status: options.status }),
+      ...(options?.publicToken && { publicToken: options.publicToken }),
       startDate: start,
       endDate: end,
       service,
@@ -103,7 +118,10 @@ export class AppointmentsService {
 
     // Send emails (won't block if they fail)
     if (fullAppointment) {
-      this.sendAppointmentEmails(fullAppointment).catch((error) => {
+      this.sendAppointmentEmails(
+        fullAppointment,
+        !options?.skipClientEmail,
+      ).catch((error) => {
         console.error('Error sending appointment emails:', error);
       });
     }
@@ -151,7 +169,10 @@ export class AppointmentsService {
     return appointment;
   }
 
-  private toListItem(appointment: Appointment) {
+  // Spread makes a plain object, so @Exclude no longer applies: drop the bearer token by hand.
+  private toListItem(full: Appointment) {
+    const { publicToken, ...appointment } = full;
+    void publicToken;
     return {
       ...appointment,
       clientName: appointment.client?.name || 'Cliente não encontrado',
@@ -223,12 +244,39 @@ export class AppointmentsService {
     id: string,
     organizationId: string,
     status: AppointmentStatus,
+    change: StatusChange = { by: 'staff', actor: SYSTEM },
   ) {
     const appointment = await this.findOwned(id, organizationId);
+    const previous = appointment.status;
     const becameRealizado =
       status === 'realizado' && appointment.status !== 'realizado';
     appointment.status = status;
-    const saved = await this.appointmentRepository.save(appointment);
+    // Status, deposit policy and audit trail commit together.
+    const saved = await this.appointmentRepository.manager.transaction(
+      async (em) => {
+        const s = await em.save(appointment);
+        if (previous !== status) {
+          await this.deposits.onAppointmentStatus(
+            em,
+            s,
+            status,
+            change.by,
+            change.actor,
+          );
+          if (status === 'cancelado') {
+            await audit(
+              em,
+              organizationId,
+              change.actor,
+              'appointment.cancelled',
+              { type: 'appointment', id },
+              { by: change.by, from: previous },
+            );
+          }
+        }
+        return s;
+      },
+    );
     if (becameRealizado) await this.osOutbox.enqueueOnRealizado(saved);
     return this.toListItem(saved);
   }
@@ -246,7 +294,10 @@ export class AppointmentsService {
   }
 
   // Send appointment emails asynchronously
-  private async sendAppointmentEmails(appointment: Appointment): Promise<void> {
+  private async sendAppointmentEmails(
+    appointment: Appointment,
+    toClient = true,
+  ): Promise<void> {
     try {
       const { date: dateStr, time: timeStr } = formatWhen(
         appointment.startDate,
@@ -254,7 +305,7 @@ export class AppointmentsService {
       );
 
       // Send confirmation to client (clients may have no email)
-      if (appointment.client.email) {
+      if (toClient && appointment.client.email) {
         await this.emailService.sendAppointmentConfirmation({
           clientEmail: appointment.client.email,
           clientName: appointment.client.name,
@@ -289,7 +340,7 @@ export class AppointmentsService {
   async findAppointments(organizationId: string) {
     const appointments = await this.appointmentRepository.find({
       where: { organization: { id: organizationId } },
-      relations: ['client', 'professional', 'service'],
+      relations: ['client', 'professional', 'service', 'deposit'],
     });
 
     return appointments.map((appointment) => this.toListItem(appointment));

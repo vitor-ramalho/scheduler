@@ -1,3 +1,5 @@
+import { DepositService } from '../src/deposits/deposit.service';
+import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Integration test against the real dev Postgres (DATABASE_URL, migrations applied).
 // Skips itself when the database is unreachable. Creates its own throwaway
 // organizations and deletes them (cascade) afterwards.
@@ -128,6 +130,7 @@ describe('data foundation (real Postgres)', () => {
       ds.getRepository(Service),
       { sendAppointmentConfirmation: jest.fn() } as unknown as EmailService,
       { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
+      new DepositService(ds.getRepository(AppointmentDeposit), ds),
     );
     const dto = {
       clientId: client.id,

@@ -1,3 +1,5 @@
+import { DepositService } from '../src/deposits/deposit.service';
+import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Real Postgres (DATABASE_URL). Skips when unreachable; cleans up its own org.
 import { config } from 'dotenv';
 import { join } from 'path';
@@ -52,11 +54,15 @@ describe('booking (real Postgres)', () => {
       { name: 'A', phone: '1', organization: org },
       { name: 'B', phone: '2', organization: org },
     ]);
-    // 2031-05-05 is a Monday; org timezone defaults to America/Sao_Paulo
+    // Every weekday 08-12 local; the slot is 3 days ahead (inside the 14-day booking window).
     const professional = await ds.getRepository(Professional).save({
       name: 'Dr',
       organization: org,
-      workingHours: [{ weekday: 1, start: '08:00', end: '12:00' }],
+      workingHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        start: '08:00',
+        end: '12:00',
+      })),
     });
     const svc = await ds.getRepository(Service).save({
       name: 'Consulta',
@@ -76,6 +82,7 @@ describe('booking (real Postgres)', () => {
       ds.getRepository(Service),
       email,
       { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
+      new DepositService(ds.getRepository(AppointmentDeposit), ds),
     );
     const booking = new BookingService(
       ds.getRepository(Service),
@@ -84,8 +91,12 @@ describe('booking (real Postgres)', () => {
       ds.getRepository(Organization),
       appointmentsService,
       email,
+      new DepositService(ds.getRepository(AppointmentDeposit), ds),
     );
-    const start = new Date('2031-05-05T13:00:00Z'); // 10:00 local
+    const day = new Date(Date.now() + 3 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const start = new Date(`${day}T13:00:00Z`); // 10:00 local (UTC-3)
     const input = { serviceId: svc.id, professionalId: 'any', start };
 
     const results = await Promise.allSettled([

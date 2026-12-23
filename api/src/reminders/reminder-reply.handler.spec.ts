@@ -103,6 +103,7 @@ describe('ReminderReplyHandler', () => {
       'a1',
       'org1',
       'cancelado',
+      { by: 'customer', actor: { type: 'customer' } },
     );
     expect(d.booking.notifyReception).toHaveBeenCalledWith(
       'org1',

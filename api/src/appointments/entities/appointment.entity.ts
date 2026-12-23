@@ -12,7 +12,7 @@ import { Client } from '../../clients/entities/client.entity';
 import { Professional } from '../../professional/entities/professional.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { Service } from '../../services/entities/service.entity';
-import { AppointmentDeposit } from '../../booking/entities/appointment-deposit.entity';
+import { AppointmentDeposit } from '../../deposits/entities/appointment-deposit.entity';
 
 export const APPOINTMENT_STATUSES = [
   'agendado',
@@ -29,7 +29,11 @@ export const PANEL_STATUSES = APPOINTMENT_STATUSES.filter(
 );
 
 // 'agenda' is shown as "Painel" in the UI.
-export const APPOINTMENT_SOURCES = ['agenda', 'whatsapp', 'link_publico'] as const;
+export const APPOINTMENT_SOURCES = [
+  'agenda',
+  'whatsapp',
+  'link_publico',
+] as const;
 export type AppointmentSource = (typeof APPOINTMENT_SOURCES)[number];
 
 @Entity({ name: 'appointments' })

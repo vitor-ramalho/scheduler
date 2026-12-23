@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { CUSTOMER } from '../common/audit/audit';
 import { In, Repository } from 'typeorm';
 import { AppointmentsService } from '../appointments/appointments.service';
 import { Appointment } from '../appointments/entities/appointment.entity';
@@ -151,6 +152,7 @@ export class ReminderReplyHandler implements OnModuleInit {
         a.id,
         ctx.organizationId,
         'cancelado',
+        { by: 'customer', actor: CUSTOMER },
       );
       const { date, time } = formatWhen(a.startDate, a.organization.timezone);
       await this.booking.notifyReception(

@@ -66,6 +66,24 @@ describe('availableSlots', () => {
     expect(slots[0]).toBe('10:00');
   });
 
+  it('keeps bufferMin free on both sides of a busy interval', () => {
+    // busy 09:00-09:30 local (12:00Z-12:30Z), 15-min buffer
+    const busy = [
+      {
+        start: new Date('2031-05-05T12:00:00Z'),
+        end: new Date('2031-05-05T12:30:00Z'),
+      },
+    ];
+    const plain = local(availableSlots({ ...base, busy }));
+    expect(plain).toContain('08:30');
+    expect(plain).toContain('09:30');
+    const buffered = local(availableSlots({ ...base, busy, bufferMin: 15 }));
+    expect(buffered).not.toContain('08:30'); // ends 09:00, needs 15 min before busy
+    expect(buffered).toContain('08:15');
+    expect(buffered).not.toContain('09:30');
+    expect(buffered).toContain('09:45');
+  });
+
   it('returns nothing on a day without ranges', () => {
     expect(
       availableSlots({

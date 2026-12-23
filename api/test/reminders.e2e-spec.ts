@@ -1,3 +1,5 @@
+import { DepositService } from '../src/deposits/deposit.service';
+import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Real Postgres (DATABASE_URL). Skips when unreachable; every test uses its own org and cleans up.
 import { config } from 'dotenv';
 import { join } from 'path';
@@ -289,6 +291,7 @@ describe('reminders (real Postgres)', () => {
       d.getRepository(Service),
       email,
       { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
+      new DepositService(d.getRepository(AppointmentDeposit), d),
     );
     const booking = new BookingService(
       d.getRepository(Service),
@@ -297,6 +300,7 @@ describe('reminders (real Postgres)', () => {
       d.getRepository(Organization),
       appointmentsService,
       email,
+      new DepositService(d.getRepository(AppointmentDeposit), d),
     );
     const inbound = new WhatsappInbound();
     const handler = new ReminderReplyHandler(

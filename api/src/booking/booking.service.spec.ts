@@ -44,6 +44,7 @@ function setup() {
   const email: any = {
     sendReceptionNotice: jest.fn().mockResolvedValue(undefined),
   };
+  const deposits: any = { expireDue: jest.fn().mockResolvedValue([]) };
   const service = new BookingService(
     services,
     appointments,
@@ -51,8 +52,10 @@ function setup() {
     organizations,
     appointmentsService,
     email,
+    deposits,
   );
   return {
+    deposits,
     service,
     services,
     appointments,
@@ -73,7 +76,8 @@ const withService = (s: ReturnType<typeof setup>, professionals: any[]) =>
 
 describe('BookingService', () => {
   beforeEach(() =>
-    jest.useFakeTimers({ now: new Date('2031-01-01T00:00:00Z') }),
+    // within the 14-day booking window of MONDAY
+    jest.useFakeTimers({ now: new Date('2031-05-01T00:00:00Z') }),
   );
   afterEach(() => jest.useRealTimers());
 
@@ -289,6 +293,7 @@ describe('BookingService', () => {
         'ap1',
         'org',
         'cancelado',
+        { by: 'customer', actor: { type: 'customer' } },
       );
       expect(s.email.sendReceptionNotice).toHaveBeenCalledWith(
         expect.objectContaining({ to: 'recepcao@clinic.com' }),
@@ -309,6 +314,104 @@ describe('BookingService', () => {
       s.organizations.findOne.mockResolvedValue({ id: 'org', timezone: 'UTC' });
       await s.service.notifyReception('org', 'x', []);
       expect(s.email.sendReceptionNotice).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('self-service rules (public link + bot share them)', () => {
+    const withRules = (s: ReturnType<typeof setup>, booking: object) =>
+      s.organizations.findOne.mockResolvedValue({
+        id: 'org',
+        timezone: 'America/Sao_Paulo',
+        settings: { booking },
+      });
+
+    it('hides services and professionals that are not visible online', async () => {
+      const s = setup();
+      s.services.find.mockResolvedValue([
+        { id: 'ok', professionals: [pro('p1', 'A')] },
+        {
+          id: 'hidden-pro',
+          professionals: [{ ...pro('p2', 'B'), onlineVisible: false }],
+        },
+      ]);
+      expect((await s.service.listServices('org')).map((x) => x.id)).toEqual([
+        'ok',
+      ]);
+      expect(s.services.find.mock.calls[0][0].where.onlineVisible).toBe(true);
+      withService(s, [
+        pro('p1', 'Ana'),
+        { ...pro('p3', 'Off'), onlineVisible: false },
+      ]);
+      expect(
+        (await s.service.listProfessionals('org', 'svc')).map((p) => p.id),
+      ).toEqual(['p1']);
+    });
+
+    it('applies the org buffer and minimum notice', async () => {
+      const s = setup();
+      withService(s, [pro('p1', 'Ana')]);
+      withRules(s, { bufferMin: 15 });
+      // busy 09:00-09:30 local
+      s.appointments.find.mockResolvedValue([
+        { startDate: at('12:00'), endDate: at('12:30') },
+      ]);
+      const starts = (
+        await s.service.listSlots('org', 'svc', 'p1', MONDAY)
+      ).map((x) => +x.start);
+      expect(starts).not.toContain(+at('11:30')); // 08:30 ends 09:00: inside the buffer
+      expect(starts).toContain(+at('11:15'));
+      expect(starts).not.toContain(+at('12:30'));
+      expect(starts).toContain(+at('12:45'));
+    });
+
+    it('offers nothing beyond the maximum window', async () => {
+      const s = setup();
+      withService(s, [pro('p1', 'Ana')]);
+      withRules(s, { maxDays: 3 }); // now = 2031-05-01: May 5 is out
+      expect(await s.service.listSlots('org', 'svc', 'p1', MONDAY)).toEqual([]);
+      withRules(s, { maxDays: 14 });
+      expect(
+        (await s.service.listSlots('org', 'svc', 'p1', MONDAY)).length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('releases expired deposits before computing slots', async () => {
+      const s = setup();
+      withService(s, [pro('p1', 'Ana')]);
+      await s.service.listSlots('org', 'svc', 'p1', MONDAY);
+      expect(s.deposits.expireDue).toHaveBeenCalledWith(
+        expect.any(Date),
+        'org',
+      );
+    });
+
+    it('link client: no waId, consent only when ticked, existing name kept', async () => {
+      const s = setup();
+      const created: any = await s.service.findOrCreateClientByPhone(
+        'org',
+        '5511987654321',
+        'Ana',
+        { source: 'link_publico', consent: false, email: 'A@x.com' },
+      );
+      expect(created.waId).toBeNull();
+      expect(created.whatsappConsentAt).toBeNull();
+      expect(created.email).toBe('a@x.com');
+      expect(s.clients.findOne).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ waId: expect.anything() }),
+        }),
+      );
+
+      const existing: any = { id: 'c1', name: 'Old', phone: '11987654321' };
+      s.qb.getOne.mockResolvedValue(existing);
+      const found: any = await s.service.findOrCreateClientByPhone(
+        'org',
+        '5511987654321',
+        'New name',
+        { source: 'link_publico', consent: true },
+      );
+      expect(found.name).toBe('Old');
+      expect(found.whatsappConsentSource).toBe('link_publico');
     });
   });
 });

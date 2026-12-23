@@ -85,6 +85,8 @@ export function availableSlots(opts: {
   timeZone: string;
   leadMin?: number;
   stepMin?: number;
+  // Minimum gap kept free on both sides of every busy interval.
+  bufferMin?: number;
 }): Date[] {
   const { workingHours, durationMin, busy, from, to, now, timeZone } = opts;
   const earliest = Math.max(
@@ -93,6 +95,7 @@ export function availableSlots(opts: {
   );
   const step = (opts.stepMin ?? 15) * MIN;
   const duration = durationMin * MIN;
+  const buffer = (opts.bufferMin ?? 0) * MIN;
   const slots: Date[] = [];
 
   const lastDay = localDate(to, timeZone);
@@ -109,7 +112,9 @@ export function availableSlots(opts: {
         if (t < earliest || t >= to.getTime()) continue;
         // touching intervals are allowed (same rule as assertNoConflict)
         const clash = busy.some(
-          (b) => t < b.end.getTime() && t + duration > b.start.getTime(),
+          (b) =>
+            t < b.end.getTime() + buffer &&
+            t + duration + buffer > b.start.getTime(),
         );
         if (!clash) slots.push(new Date(t));
       }
