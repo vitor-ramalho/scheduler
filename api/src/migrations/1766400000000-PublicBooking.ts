@@ -96,7 +96,9 @@ export class PublicBooking1766400000000 implements MigrationInterface {
     mapping: string,
     defaultValue: string | null,
   ) {
-    await q.query(`ALTER TABLE "${table}" ALTER COLUMN "${column}" DROP DEFAULT`);
+    await q.query(
+      `ALTER TABLE "${table}" ALTER COLUMN "${column}" DROP DEFAULT`,
+    );
     await q.query(`ALTER TYPE "${type}" RENAME TO "${type}_old"`);
     await q.query(
       `CREATE TYPE "${type}" AS ENUM (${values.map((v) => `'${v}'`).join(', ')})`,

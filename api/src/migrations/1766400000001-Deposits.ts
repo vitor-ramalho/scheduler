@@ -44,7 +44,9 @@ export class Deposits1766400000001 implements MigrationInterface {
         ADD COLUMN "pixMerchantName" varchar(25),
         ADD COLUMN "pixCity" varchar(15)
     `);
-    await queryRunner.query(`ALTER TABLE "services" ADD COLUMN "deposit" jsonb`);
+    await queryRunner.query(
+      `ALTER TABLE "services" ADD COLUMN "deposit" jsonb`,
+    );
     await queryRunner.query(
       `ALTER TABLE "professionals" ADD COLUMN "depositMode" varchar(10) NOT NULL DEFAULT 'inherit'`,
     );
