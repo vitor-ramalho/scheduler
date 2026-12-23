@@ -454,7 +454,13 @@ describe('Commissions (real Postgres)', () => {
       paidByName: string;
     }[];
     expect(history).toHaveLength(1);
-    expect(history[0].paidByName).toBe('Dona Ana');
+    expect(history[0]).toMatchObject({
+      paidByName: 'Dona Ana',
+      paidAt: '2026-12-31',
+      periodFrom: '2026-12-01',
+      periodTo: '2026-12-31',
+      paymentMethod: 'pix',
+    });
     // Q is untouched by P's closing.
     expect(
       st2.professionals.find((x) => x.professionalId === w.Q.id)!.openCents,

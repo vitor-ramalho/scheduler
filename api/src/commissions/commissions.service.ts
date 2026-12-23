@@ -43,7 +43,7 @@ interface EntryRow {
   createdByName: string | null;
 }
 
-type ClosingRow = CommissionClosing & {
+type ClosingRow = Omit<CommissionClosing, 'organizationId'> & {
   professionalName: string;
   paidByName: string | null;
 };
@@ -57,6 +57,17 @@ const ENTRY_SELECT = `
   LEFT JOIN "appointments" a ON a."id" = e."appointmentId"
   LEFT JOIN "clients" c ON c."id" = a."clientId"
   LEFT JOIN "users" u ON u."id" = e."createdByUserId"`;
+
+// Dates as text: node-pg would turn a DATE into a local-midnight Date and shift it across time zones.
+const CLOSING_SELECT = `
+  SELECT cl."id", cl."professionalId", to_char(cl."periodFrom", 'YYYY-MM-DD') AS "periodFrom",
+         to_char(cl."periodTo", 'YYYY-MM-DD') AS "periodTo", cl."totalCents",
+         to_char(cl."paidAt", 'YYYY-MM-DD') AS "paidAt", cl."paymentMethod", cl."note", cl."paidByUserId", cl."createdAt",
+         p."name" AS "professionalName",
+         NULLIF(TRIM(CONCAT(u."firstName", ' ', u."lastName")), '') AS "paidByName"
+  FROM "commission_closings" cl
+  JOIN "professionals" p ON p."id" = cl."professionalId"
+  LEFT JOIN "users" u ON u."id" = cl."paidByUserId"`;
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -332,11 +343,7 @@ export class CommissionsService {
 
   async listClosings(organizationId: string, professionalId?: string) {
     return this.m.query<ClosingRow[]>(
-      `SELECT cl.*, p."name" AS "professionalName",
-              NULLIF(TRIM(CONCAT(u."firstName", ' ', u."lastName")), '') AS "paidByName"
-       FROM "commission_closings" cl
-       JOIN "professionals" p ON p."id" = cl."professionalId"
-       LEFT JOIN "users" u ON u."id" = cl."paidByUserId"
+      `${CLOSING_SELECT}
        WHERE cl."organizationId" = $1 AND ($2::uuid IS NULL OR cl."professionalId" = $2)
        ORDER BY cl."createdAt" DESC
        LIMIT 200`,
@@ -346,11 +353,7 @@ export class CommissionsService {
 
   async getClosing(organizationId: string, id: string) {
     const [closing] = await this.m.query<ClosingRow[]>(
-      `SELECT cl.*, p."name" AS "professionalName",
-              NULLIF(TRIM(CONCAT(u."firstName", ' ', u."lastName")), '') AS "paidByName"
-       FROM "commission_closings" cl
-       JOIN "professionals" p ON p."id" = cl."professionalId"
-       LEFT JOIN "users" u ON u."id" = cl."paidByUserId"
+      `${CLOSING_SELECT}
        WHERE cl."organizationId" = $1 AND cl."id" = $2`,
       [organizationId, id],
     );
