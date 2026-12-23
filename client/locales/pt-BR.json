@@ -9,7 +9,8 @@
       "professionals": "Profissionais",
       "services": "Serviços",
       "lembretes": "Lembretes",
-      "integracoes": "Integrações"
+      "integracoes": "Integrações",
+      "comissoes": "Comissões"
     },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
@@ -901,6 +902,196 @@
       "delivered": "Entregue",
       "failed": "Falhou",
       "failedHelp": "Falhas permanentes (chave ou dados recusados) não são reenviadas."
+    }
+  },
+  "Comissoes": {
+    "title": "Comissões",
+    "subtitle": "Quanto cada profissional gerou e quanto você deve pagar, a partir dos atendimentos realizados.",
+    "adminOnly": "Só administradores da clínica veem e configuram comissões. Peça a um administrador.",
+    "loadError": "Não foi possível carregar as comissões.",
+    "retry": "Tentar de novo",
+    "tabs": {
+      "label": "Seções de comissões",
+      "fechamento": "Fechamento",
+      "regras": "Regras",
+      "historico": "Histórico"
+    },
+    "period": {
+      "label": "Período",
+      "week": "Semana",
+      "fortnight": "Quinzena",
+      "month": "Mês",
+      "custom": "Intervalo",
+      "prev": "Período anterior",
+      "next": "Próximo período",
+      "from": "De",
+      "to": "Até",
+      "range": "{from} a {to}"
+    },
+    "statement": {
+      "export": "Exportar CSV",
+      "print": "Imprimir",
+      "emptyTitle": "Nenhum profissional com comissão ativa",
+      "emptyBody": "Ative a comissão e defina o percentual de cada profissional para os atendimentos realizados virarem lançamentos.",
+      "configure": "Configurar regras",
+      "noEntries": "Nenhum lançamento neste período.",
+      "professional": "Profissional",
+      "appointments": "Atendimentos",
+      "base": "Base",
+      "commission": "Comissão",
+      "adjustments": "Ajustes",
+      "toPay": "A pagar",
+      "status": "Situação",
+      "actions": "Ações",
+      "expand": "Ver lançamentos de {name}",
+      "collapse": "Ocultar lançamentos de {name}",
+      "adjust": "Ajuste",
+      "markPaid": "Marcar pago",
+      "lateCount": "{count, plural, one {# atrasado} other {# atrasados}}",
+      "lateHelp": "Atrasado: atendimento de período anterior ainda não pago; entra no próximo pagamento.",
+      "totalRow": "Total",
+      "rowStatus": {
+        "aberto": "Aberto",
+        "pago": "Pago",
+        "parcial": "Parcial"
+      }
+    },
+    "entry": {
+      "date": "Data",
+      "service": "Serviço",
+      "client": "Cliente",
+      "kind": "Tipo",
+      "base": "Base",
+      "percent": "%",
+      "amount": "Comissão",
+      "status": "Situação",
+      "reason": "Motivo",
+      "kinds": {
+        "servico": "Atendimento",
+        "estorno": "Estorno",
+        "ajuste": "Ajuste",
+        "sinal_retido": "Sinal retido"
+      },
+      "statuses": {
+        "aberto": "Aberto",
+        "pago": "Pago"
+      },
+      "late": "Atrasado",
+      "noPrice": "Sem preço",
+      "reversed": "Estornado",
+      "noPriceHelp": "Serviço sem preço: comissão zero. Corrija com um ajuste, se for o caso.",
+      "by": "por {name}"
+    },
+    "adjust": {
+      "title": "Ajuste para {name}",
+      "type": "Tipo",
+      "bonus": "Bônus (soma)",
+      "discount": "Desconto (subtrai)",
+      "amount": "Valor (R$)",
+      "amountHelp": "Ex.: 25,00",
+      "reason": "Motivo",
+      "reasonHelp": "Obrigatório. Fica registrado com seu nome.",
+      "errors": {
+        "amount": "Informe um valor maior que zero, com até 2 casas.",
+        "reason": "Descreva o motivo (pelo menos 3 letras)."
+      },
+      "cancel": "Cancelar",
+      "save": "Lançar ajuste",
+      "saving": "Lançando…",
+      "saved": "Ajuste lançado",
+      "failed": "Não foi possível lançar o ajuste."
+    },
+    "pay": {
+      "title": "Marcar {name} como pago",
+      "summary": "{count, plural, one {# lançamento em aberto} other {# lançamentos em aberto}} até {to}. Total: {total}.",
+      "lockNote": "Depois de pago, esses lançamentos ficam travados. Correções entram como ajuste no próximo fechamento.",
+      "paidAt": "Data do pagamento",
+      "method": "Forma de pagamento",
+      "note": "Observação (opcional)",
+      "methods": {
+        "pix": "Pix",
+        "dinheiro": "Dinheiro",
+        "transferencia": "Transferência",
+        "outro": "Outro"
+      },
+      "errors": {
+        "paidAt": "Informe a data do pagamento."
+      },
+      "cancel": "Cancelar",
+      "confirm": "Confirmar pagamento",
+      "saving": "Registrando…",
+      "saved": "Pagamento registrado",
+      "conflict": "Não há mais lançamentos em aberto (talvez já pago). A tela foi atualizada.",
+      "failed": "Não foi possível registrar o pagamento."
+    },
+    "rules": {
+      "depositTitle": "Sinal retido por falta",
+      "depositLabel": "Sinal retido entra na comissão",
+      "depositHelp": "Vale quando o sinal Pix estiver ativo: o sinal retido de uma falta gera comissão com o mesmo percentual do serviço.",
+      "depositSaved": "Configuração salva",
+      "depositFailed": "Não foi possível salvar a configuração.",
+      "emptyTitle": "Nenhum profissional cadastrado",
+      "emptyBody": "Cadastre profissionais para definir a comissão de cada um.",
+      "enabled": "Comissão ativa",
+      "defaultPercent": "Percentual padrão (%)",
+      "defaultHelp": "De 0 a 100, até 2 casas. Ex.: 40 ou 33,33.",
+      "overrides": "Exceções por serviço",
+      "overridesHelp": "Percentual diferente para um serviço específico.",
+      "noOverrides": "Sem exceções: todos os serviços usam o percentual padrão.",
+      "noServices": "Cadastre serviços para criar exceções.",
+      "service": "Serviço",
+      "servicePlaceholder": "Escolha o serviço",
+      "percent": "Percentual (%)",
+      "add": "Adicionar exceção",
+      "remove": "Remover exceção de {service}",
+      "errors": {
+        "percent": "Use um número de 0 a 100, com até 2 casas.",
+        "service": "Escolha o serviço.",
+        "duplicate": "Serviço repetido."
+      },
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Regras de {name} salvas",
+      "failed": "Não foi possível salvar as regras.",
+      "pastNote": "Mudanças valem só para os próximos atendimentos; lançamentos já feitos não mudam."
+    },
+    "history": {
+      "emptyTitle": "Nenhum pagamento registrado",
+      "emptyBody": "Os fechamentos marcados como pagos aparecem aqui.",
+      "paidAt": "Pago em",
+      "professional": "Profissional",
+      "period": "Período",
+      "total": "Total",
+      "method": "Forma",
+      "paidBy": "Registrado por",
+      "print": "Imprimir",
+      "printOf": "Imprimir fechamento de {name}"
+    },
+    "print": {
+      "title": "Fechamento de comissões",
+      "closingTitle": "Comissão paga — {name}",
+      "period": "Período: {from} a {to}",
+      "paidInfo": "Pago em {date} via {method} · registrado por {by}",
+      "print": "Imprimir",
+      "back": "Voltar",
+      "generatedAt": "Gerado em {date}",
+      "loadError": "Não foi possível carregar o fechamento."
+    },
+    "csv": {
+      "file": "comissoes_{from}_{to}.csv",
+      "header": [
+        "Data",
+        "Profissional",
+        "Tipo",
+        "Serviço",
+        "Cliente",
+        "Base (R$)",
+        "%",
+        "Comissão (R$)",
+        "Situação",
+        "Motivo"
+      ],
+      "total": "TOTAL"
     }
   }
 }

@@ -12,6 +12,7 @@ import {
   PanelLeft,
   Tag,
   Users,
+  Wallet,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const NAV = [
   { href: "/dashboard/services", key: "services", icon: Tag },
   { href: "/dashboard/lembretes", key: "lembretes", icon: Bell },
   { href: "/dashboard/integracoes", key: "integracoes", icon: Plug },
+  { href: "/dashboard/comissoes", key: "comissoes", icon: Wallet, adminOnly: true },
 ] as const;
 
 function Brand({ collapsed }: { collapsed: boolean }) {
@@ -50,9 +52,10 @@ function Brand({ collapsed }: { collapsed: boolean }) {
 function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const t = useTranslations("Shell");
   const pathname = usePathname();
+  const isAdmin = useUserStore((s) => s.user?.orgRole) === "admin";
   return (
     <nav aria-label={t("nav.main")} className="flex flex-col gap-1">
-      {NAV.map(({ href, key, icon: Icon, ...rest }) => {
+      {NAV.filter((item) => isAdmin || !("adminOnly" in item)).map(({ href, key, icon: Icon, ...rest }) => {
         const active = "exact" in rest ? pathname === href : pathname.startsWith(href);
         const label = t(`nav.${key}`);
         return (
@@ -88,7 +91,7 @@ export default function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col border-r border-border bg-surface px-3 py-4 md:flex",
+        "hidden shrink-0 flex-col border-r border-border bg-surface px-3 py-4 md:flex print:hidden",
         collapsed ? "w-[72px]" : "w-60",
       )}
     >

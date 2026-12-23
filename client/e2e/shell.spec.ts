@@ -8,6 +8,7 @@ const PAGES = [
   { path: "/dashboard/services", title: "Serviços" },
   { path: "/dashboard/lembretes", title: "Lembretes" },
   { path: "/dashboard/integracoes", title: "Integrações" },
+  { path: "/dashboard/comissoes", title: "Comissões" },
 ];
 
 const sidebarNav = (page: import("@playwright/test").Page) => page.locator("aside nav");

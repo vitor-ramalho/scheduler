@@ -25,6 +25,7 @@ const TITLES: [string, string][] = [
   ["/dashboard/services", "services"],
   ["/dashboard/lembretes", "lembretes"],
   ["/dashboard/integracoes", "integracoes"],
+  ["/dashboard/comissoes", "comissoes"],
 ];
 
 export default function Header() {
@@ -44,7 +45,7 @@ export default function Header() {
   const initials = `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
 
   return (
-    <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-surface px-6 py-3 max-sm:px-4">
+    <header className="print:hidden flex min-h-16 flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-surface px-6 py-3 max-sm:px-4">
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"

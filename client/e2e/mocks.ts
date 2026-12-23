@@ -63,6 +63,40 @@ export const preview = {
   whatsapp: { template: "lembrete_consulta", body: "Olá Ana Souza, lembrete da sua consulta de Limpeza com Dra. Carla Mendes em segunda-feira, 21 de dezembro de 2026 às 09:00 na Clínica Bem Estar.", footer: "Responda SAIR para não receber mais.", buttons: ["Confirmar", "Não poderei ir"] },
 };
 
+// Commissions: Rafael has a late (previous-month) entry, a reversal and an adjustment; Carla is fully paid.
+const entry = (o: Record<string, unknown>) => ({
+  appointmentId: "a4", serviceName: "Limpeza", clientName: "Juliana Alves", baseCents: 15050, percent: 40, amountCents: 6020,
+  reason: null, reversalOfId: null, reversed: false, closingId: null, createdAt: at(16), createdByName: null,
+  status: "aberto", late: false, noPrice: false, kind: "servico", ...o,
+});
+export const commissionStatement = {
+  from: "2026-12-01", to: "2026-12-31",
+  professionals: [
+    { professionalId: "p1", professionalName: "Dra. Carla Mendes", enabled: true, appointments: 1, baseCents: 15050, commissionCents: 6020,
+      adjustmentsCents: 0, openCents: 0, paidCents: 6020, openCount: 0,
+      entries: [entry({ id: "e1", closingId: "cl1", status: "pago" })] },
+    { professionalId: "p2", professionalName: "Rafael Costa", enabled: true, appointments: 2, baseCents: 15050, commissionCents: 4515,
+      adjustmentsCents: -500, openCents: 4015, paidCents: 0, openCount: 5,
+      entries: [
+        entry({ id: "e2", occurredAt: at(10, 0, -20), percent: 30, amountCents: 4515, late: true }),
+        entry({ id: "e3", occurredAt: at(11), percent: 30, amountCents: 4515, reversed: true, clientName: "Bruno Lima" }),
+        entry({ id: "e4", occurredAt: at(11), kind: "estorno", baseCents: -15050, percent: 30, amountCents: -4515, reversalOfId: "e3", clientName: "Bruno Lima" }),
+        entry({ id: "e5", occurredAt: at(14), serviceName: "Canal", baseCents: 0, percent: 30, amountCents: 0, noPrice: true, clientName: "Carlos Dias" }),
+        entry({ id: "e6", occurredAt: at(17), kind: "ajuste", appointmentId: null, serviceName: null, clientName: null, baseCents: 0, percent: 0,
+          amountCents: -500, reason: "Desconto; produto \"X\"", createdByName: "Marina Alves" }),
+      ] },
+  ],
+};
+export const commissionRules = [
+  { professionalId: "p1", professionalName: "Dra. Carla Mendes", enabled: true, defaultPercent: 40, overrides: [{ serviceId: "s2", percent: 50 }] },
+  { professionalId: "p2", professionalName: "Rafael Costa", enabled: true, defaultPercent: 30, overrides: [] },
+  { professionalId: "p3", professionalName: "Dra. Lúcia Prado", enabled: false, defaultPercent: 0, overrides: [] },
+];
+export const commissionClosings = [
+  { id: "cl1", professionalId: "p1", professionalName: "Dra. Carla Mendes", periodFrom: "2026-11-01", periodTo: "2026-11-30", totalCents: 6020,
+    paidAt: "2026-12-05", paymentMethod: "pix", note: null, paidByName: "Marina Alves", createdAt: at(9, 0, -13) },
+];
+
 type Appt = { id: string; clientId: string; startDate: string; endDate: string; status: string; notes: string | null; client: (typeof clients)[number] };
 // a1 agendado (with notes) · a2 confirmado · a3 faltou (45 min) · a4 realizado · a5 next day · a6 cancelado (hidden by default)
 const appointments: Appt[] = [
@@ -94,6 +128,10 @@ const filled: Record<string, unknown> = {
   "reminders/history": { items: history, total: history.length, pageSize: 20 },
   "whatsapp/connection": connection,
   "whatsapp/conversations": handoffRows,
+  "commissions/statement": commissionStatement,
+  "commissions/rules": commissionRules,
+  "commissions/settings": { includeRetainedDeposit: false },
+  "commissions/closings": commissionClosings,
 };
 
 const empty: Record<string, unknown> = {
@@ -111,6 +149,10 @@ const empty: Record<string, unknown> = {
   "reminders/history": { items: [], total: 0, pageSize: 20 },
   "whatsapp/connection": { connected: false },
   "whatsapp/conversations": [],
+  "commissions/statement": { from: "2026-12-01", to: "2026-12-31", professionals: [] },
+  "commissions/rules": [],
+  "commissions/settings": { includeRetainedDeposit: false },
+  "commissions/closings": [],
 };
 
 /** Intercepts every backend call (NEXT_PUBLIC_API_URL host) so no real API is needed. Returns the per-path request counter. */
