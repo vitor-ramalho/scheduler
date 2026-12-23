@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { PICKABLE, STATUS_META, StatusBadge, useStatusLabel, type AppointmentStatus } from "@/components/ui/status-badge";
-import { updateAppointmentDetails, updateAppointmentStatus } from "@/services/appointmentService";
+import {
+  updateAppointmentDetails, updateAppointmentStatus, type AppointmentDepositInfo, type AppointmentSource,
+} from "@/services/appointmentService";
+import DepositSection from "./DepositSection";
 import { fetchReminderHistory, type ReminderLogRow } from "@/services/reminderService";
 import { useReminderLabels } from "@/utils/reminders";
 import { useAppointmentStore } from "@/store/appointmentStore";
@@ -34,8 +37,10 @@ export interface PanelEvent {
   notes: string;
   serviceName?: string;
   serviceMinutes?: number;
-  source?: "agenda" | "whatsapp";
+  source?: AppointmentSource;
   createdAt?: string;
+  deposit?: AppointmentDepositInfo | null;
+  servicePrice?: number | null;
 }
 
 type NotesState = "idle" | "saving" | "saved" | "error";
@@ -61,6 +66,7 @@ export default function AppointmentDetailPanel({
   const openNewAppointment = useUiStore((s) => s.openNewAppointment);
 
   const [status, setStatus] = useState(event.status);
+  const [deposit, setDeposit] = useState(event.deposit ?? null);
   const [statusBusy, setStatusBusy] = useState(false);
   const [notes, setNotes] = useState(event.notes);
   const [notesState, setNotesState] = useState<NotesState>("idle");
@@ -244,11 +250,11 @@ export default function AppointmentDetailPanel({
               {event.serviceName && (
                 <div className="grid grid-cols-[88px_1fr] gap-2"><dt className="text-muted">{t("service")}</dt><dd className="font-semibold text-foreground">{event.serviceName}{event.serviceMinutes ? ` · ${fmtDuration(event.serviceMinutes)}` : ""}</dd></div>
               )}
-              {event.source === "whatsapp" && (
+              {(event.source === "whatsapp" || event.source === "link_publico") && (
                 <div className="grid grid-cols-[88px_1fr] gap-2">
                   <dt className="text-muted">{t("origin")}</dt>
                   <dd className="text-foreground">
-                    <span className="mr-1.5 rounded bg-status-realizado-tint px-1.5 text-[11px] font-bold text-status-realizado">{t("whatsapp")}</span>
+                    <span className="mr-1.5 rounded bg-status-realizado-tint px-1.5 text-[11px] font-bold text-status-realizado">{event.source === "whatsapp" ? t("whatsapp") : t("linkPublico")}</span>
                     {event.createdAt ? t("bookedByClient", fmtDateTime(event.createdAt, locale)) : t("bookedByClientNoDate")}
                   </dd>
                 </div>
@@ -261,9 +267,28 @@ export default function AppointmentDetailPanel({
               </div>
             </dl>
 
+          {deposit && (
+            <DepositSection
+              appointmentId={event.id}
+              deposit={deposit}
+              servicePrice={event.servicePrice}
+              isAdmin={isAdmin}
+              onChange={(d, next) => {
+                setDeposit(d);
+                patchAppointment(event.id, { deposit: d, ...(next && { status: next }) });
+                if (next) setStatus(next);
+              }}
+            />
+          )}
+
           <section>
             <span id="appt-status-label" className={label}>{t("status")}</span>
-            {isAdmin && !cancelled ? (
+            {status === "aguardando_sinal" ? (
+              <>
+                <StatusBadge status={status} />
+                <p className="mt-2 text-sm text-muted">{t("depositHint")}</p>
+              </>
+            ) : isAdmin && !cancelled ? (
               <div
                 role="radiogroup"
                 aria-labelledby="appt-status-label"

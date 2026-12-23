@@ -22,7 +22,7 @@ test("2a shows the 7 days: ranges for working days, 'Não atende' for the others
   const dlg = await open(page, "Dra. Carla Mendes");
   await expect(dlg.getByText("Expediente")).toBeVisible();
   await expect(dlg.getByText("Usado para oferecer horários no WhatsApp.")).toBeVisible();
-  await expect(dlg.getByRole("switch")).toHaveCount(7);
+  await expect(dlg.getByRole("switch")).toHaveCount(9); // 7 days + 2 online-booking toggles
   await expect(day(dlg, "segunda")).toHaveAttribute("aria-checked", "true");
   await expect(dlg.getByLabel("Início de segunda")).toHaveCount(2);
   await expect(dlg.getByLabel("Início de segunda").first()).toHaveValue("08:00");

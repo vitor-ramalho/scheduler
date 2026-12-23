@@ -44,7 +44,7 @@ test("Tab reaches sidebar links, search and Novo agendamento in order", async ({
 test("Enter activates each sidebar link", async ({ page }) => {
   await page.goto("/dashboard");
   for (const [i, name] of LINKS.entries()) {
-    await page.locator("aside nav").getByRole("link", { name }).focus();
+    await page.locator("aside nav").getByRole("link", { name, exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp(`${["/dashboard$", "/calendar", "/clients", "/professionals", "/services", "/lembretes"][i]}`));
   }

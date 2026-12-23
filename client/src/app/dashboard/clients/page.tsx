@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarPlus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
+import { CalendarPlus, Eraser, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -19,7 +19,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Client, fetchClients, addClient, updateClient, deleteClient, duplicateOf, type ClientDuplicate } from "@/services/clientService";
+import { useUserStore } from "@/store/userStore";
+import { Client, fetchClients, addClient, updateClient, deleteClient, anonymizeClient, duplicateOf, type ClientDuplicate } from "@/services/clientService";
 import { useUiStore } from "@/store/uiStore";
 import { cn } from "@/lib/utils";
 import { clientMatches, digits, initialsOf } from "@/utils/search";
@@ -57,6 +58,8 @@ function ClientsContent() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [toDelete, setToDelete] = useState<Client | null>(null);
+  const [toErase, setToErase] = useState<Client | null>(null);
+  const isAdmin = useUserStore((s) => s.user?.orgRole) === "admin";
   const [dup, setDup] = useState<ClientDuplicate | null>(null);
 
   const load = useCallback(async () => {
@@ -154,6 +157,20 @@ function ClientsContent() {
       toast.error(t("errors.deleteFailed"));
     } finally {
       setToDelete(null);
+    }
+  };
+
+  const confirmErase = async () => {
+    if (!toErase) return;
+    try {
+      const done = await anonymizeClient(toErase.id!);
+      setClients((cs) => cs.map((c) => (c.id === toErase.id ? { ...c, ...done } : c)));
+      toast.success(t("notifications.clientErased"));
+    } catch (err) {
+      console.error("Error erasing client data:", err);
+      toast.error(t("errors.eraseFailed"));
+    } finally {
+      setToErase(null);
     }
   };
 
@@ -289,6 +306,7 @@ function ClientsContent() {
                       <button type="button" className={iconBtn} aria-label={t("buttons.schedule", { name: c.name })} title={t("buttons.schedule", { name: c.name })} onClick={() => openNewAppointment({ initialClient: c })}><CalendarPlus className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={iconBtn} aria-label={t("buttons.edit", { name: c.name })} title={t("buttons.edit", { name: c.name })} onClick={() => openForm(c)}><Pencil className="size-[18px]" aria-hidden /></button>
                       <button type="button" className={`${iconBtn} hover:!bg-[#FEE2E2] hover:!text-danger`} aria-label={t("buttons.remove", { name: c.name })} title={t("buttons.remove", { name: c.name })} onClick={() => setToDelete(c)}><Trash2 className="size-[18px]" aria-hidden /></button>
+                      {isAdmin && <button type="button" className={iconBtn} aria-label={t("buttons.erase", { name: c.name })} title={t("buttons.erase", { name: c.name })} onClick={() => setToErase(c)}><Eraser className="size-[18px]" aria-hidden /></button>}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -345,6 +363,19 @@ function ClientsContent() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!toErase} onOpenChange={(o) => !o && setToErase(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("dialog.confirmErase", { name: toErase?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("dialog.eraseWarning")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("buttons.cancel")}</AlertDialogCancel>
+            <AlertDialogAction className="bg-danger text-white hover:bg-danger/90" onClick={confirmErase}>{t("buttons.eraseConfirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>

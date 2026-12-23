@@ -28,9 +28,13 @@ import { fmtDuration } from "@/utils/dateUtils";
 import { cn } from "@/lib/utils";
 
 const DURATIONS = Array.from({ length: 120 }, (_, i) => (i + 1) * 5); // 5 min .. 10 h
-type Form = { name: string; durationMin: string; price: string; active: boolean; professionalIds: string[] };
-type FormErrors = Partial<Record<"name" | "durationMin" | "price", string>>;
-const EMPTY: Form = { name: "", durationMin: "", price: "", active: true, professionalIds: [] };
+type DepositMode = "inherit" | "off" | "fixed";
+type Form = {
+  name: string; durationMin: string; price: string; active: boolean; professionalIds: string[];
+  onlineVisible: boolean; hidePrice: boolean; depositMode: DepositMode; depositAmount: string;
+};
+type FormErrors = Partial<Record<"name" | "durationMin" | "price" | "depositAmount", string>>;
+const EMPTY: Form = { name: "", durationMin: "", price: "", active: true, professionalIds: [], onlineVisible: true, hidePrice: false, depositMode: "inherit", depositAmount: "" };
 
 const WA_TONE: Record<WaState, PillTone> = { available: "ok", noHours: "warn", noProfessional: "off", inactive: "off" };
 
@@ -73,7 +77,12 @@ function ServicesContent() {
 
   const openForm = (s: ServiceItem | null) => {
     setEditing(s);
-    setForm(s ? { name: s.name, durationMin: String(s.durationMin), price: s.price === null ? "" : String(s.price).replace(".", ","), active: s.active, professionalIds: s.professionals.map((p) => p.id) } : EMPTY);
+    setForm(s ? {
+      name: s.name, durationMin: String(s.durationMin), price: s.price === null ? "" : String(s.price).replace(".", ","), active: s.active, professionalIds: s.professionals.map((p) => p.id),
+      onlineVisible: s.onlineVisible ?? true, hidePrice: s.hidePrice ?? false,
+      depositMode: !s.deposit ? "inherit" : !s.deposit.enabled ? "off" : "fixed",
+      depositAmount: s.deposit?.enabled && s.deposit.kind === "fixed" && s.deposit.value ? (s.deposit.value / 100).toFixed(2).replace(".", ",") : "",
+    } : EMPTY);
     setErrors({});
     setFormOpen(true);
   };
@@ -91,10 +100,16 @@ function ServicesContent() {
     if (!form.durationMin) e.durationMin = t("errors.duration");
     const price = form.price.trim() === "" ? null : Number(form.price.replace(",", "."));
     if (price !== null && !(price >= 0 && Math.round(price * 100) / 100 === price)) e.price = t("errors.price");
+    const depositCents = Math.round(Number(form.depositAmount.replace(",", ".")) * 100);
+    if (form.depositMode === "fixed" && !(depositCents >= 1)) e.depositAmount = t("errors.depositAmount");
     setErrors(e);
     if (Object.keys(e).length) return;
     setSubmitting(true);
-    const body = { name: form.name.trim(), durationMin: Number(form.durationMin), ...(price !== null ? { price } : editing ? { price: null } : {}), active: form.active, professionalIds: form.professionalIds };
+    const deposit = form.depositMode === "inherit" ? null : form.depositMode === "off" ? { enabled: false } : { enabled: true, kind: "fixed" as const, value: depositCents };
+    const body = {
+      name: form.name.trim(), durationMin: Number(form.durationMin), ...(price !== null ? { price } : editing ? { price: null } : {}), active: form.active, professionalIds: form.professionalIds,
+      onlineVisible: form.onlineVisible, hidePrice: form.hidePrice, deposit,
+    };
     try {
       if (editing) await updateService(editing.id, body);
       else await createService(body);
@@ -264,6 +279,27 @@ function ServicesContent() {
               <Switch checked={form.active} onCheckedChange={(v) => setForm((f) => ({ ...f, active: v }))} label={t("form.active")} />
               <p className="text-[13px] text-muted">{t("form.activeHelp")}</p>
             </div>
+            <fieldset className="space-y-2 border-t border-border pt-3">
+              <legend className="text-sm font-semibold text-foreground">{t("form.online")}</legend>
+              <Switch checked={form.onlineVisible} onCheckedChange={(v) => setForm((f) => ({ ...f, onlineVisible: v }))} label={t("form.onlineVisible")} />
+              <Switch checked={form.hidePrice} onCheckedChange={(v) => setForm((f) => ({ ...f, hidePrice: v }))} label={t("form.hidePrice")} />
+              <Label htmlFor="svc-deposit">{t("form.deposit")}</Label>
+              <select id="svc-deposit" value={form.depositMode} onChange={(e) => setForm((f) => ({ ...f, depositMode: e.target.value as DepositMode }))}
+                className="h-10 w-full rounded-lg border border-input-border bg-white px-3 text-sm">
+                <option value="inherit">{t("form.depositInherit")}</option>
+                <option value="off">{t("form.depositOff")}</option>
+                <option value="fixed">{t("form.depositFixed")}</option>
+              </select>
+              {form.depositMode === "fixed" && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="svc-deposit-amount">{t("form.depositAmount")}</Label>
+                  <Input id="svc-deposit-amount" inputMode="decimal" placeholder="20,00" value={form.depositAmount} aria-invalid={!!errors.depositAmount}
+                    aria-describedby={errors.depositAmount ? "svc-dep-err" : undefined} className={cn(errors.depositAmount && "border-danger")}
+                    onChange={(e) => setForm((f) => ({ ...f, depositAmount: e.target.value }))} />
+                  {errors.depositAmount && <p id="svc-dep-err" className="text-[13px] text-danger">{errors.depositAmount}</p>}
+                </div>
+              )}
+            </fieldset>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setFormOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
               <Button type="submit" disabled={submitting}>

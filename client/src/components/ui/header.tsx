@@ -24,6 +24,7 @@ const TITLES: [string, string][] = [
   ["/dashboard/professionals", "professionals"],
   ["/dashboard/services", "services"],
   ["/dashboard/lembretes", "lembretes"],
+  ["/dashboard/agendamento-online", "agendamentoOnline"],
   ["/dashboard/integracoes", "integracoes"],
 ];
 

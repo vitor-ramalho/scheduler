@@ -9,7 +9,8 @@
       "professionals": "Profissionais",
       "services": "Serviços",
       "lembretes": "Lembretes",
-      "integracoes": "Integrações"
+      "integracoes": "Integrações",
+      "agendamentoOnline": "Agendamento online"
     },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
@@ -141,7 +142,8 @@
     "showCancelled": "Mostrar cancelados",
     "noShows": "{count, plural, one {# falta} other {# faltas}}",
     "cancelledCount": "{count, plural, one {+# cancelado} other {+# cancelados}}",
-    "whatsappBadge": "WhatsApp"
+    "whatsappBadge": "WhatsApp",
+    "linkBadge": "Link"
   },
   "CreateAppointmentModal": {
     "title": "Novo agendamento",
@@ -234,7 +236,11 @@
     "form": {
       "name": "Nome completo",
       "email": "E-mail (opcional)",
-      "phone": "Telefone (opcional)"
+      "phone": "Telefone (opcional)",
+      "online": "Agendamento online",
+      "onlineVisible": "Aparece no link público",
+      "depositInherit": "Cobrar sinal (regra da empresa)",
+      "depositInheritHint": "Desligue para nunca cobrar sinal deste profissional."
     },
     "modal": {
       "createTitle": "Novo profissional",
@@ -345,7 +351,9 @@
       "delete": "Excluir cliente",
       "schedule": "Agendar para {name}",
       "edit": "Editar {name}",
-      "remove": "Excluir {name}"
+      "remove": "Excluir {name}",
+      "erase": "Excluir dados pessoais de {name} (LGPD)",
+      "eraseConfirm": "Excluir dados"
     },
     "empty": {
       "title": "Nenhum cliente cadastrado",
@@ -362,15 +370,19 @@
     "notifications": {
       "clientDeleted": "Cliente excluído",
       "clientCreated": "Cliente cadastrado",
-      "clientUpdated": "Cliente atualizado"
+      "clientUpdated": "Cliente atualizado",
+      "clientErased": "Dados pessoais excluídos"
     },
     "errors": {
       "deleteFailed": "Não foi possível excluir o cliente",
-      "saveFailed": "Não foi possível salvar o cliente"
+      "saveFailed": "Não foi possível salvar o cliente",
+      "eraseFailed": "Não foi possível excluir os dados. Tente de novo."
     },
     "dialog": {
       "confirmDelete": "Excluir {name}?",
-      "deleteWarning": "Esta ação não pode ser desfeita."
+      "deleteWarning": "Esta ação não pode ser desfeita.",
+      "confirmErase": "Excluir os dados pessoais de {name}?",
+      "eraseWarning": "Nome, telefone, e-mail, CPF e consentimentos são apagados de forma definitiva. O histórico de agendamentos continua, como “Cliente removido”. Use quando o cliente pedir."
     },
     "consent": {
       "label": "Aceita receber lembretes por WhatsApp",
@@ -452,7 +464,8 @@
     "confirmado": "Confirmado",
     "realizado": "Realizado",
     "faltou": "Faltou",
-    "cancelado": "Cancelado"
+    "cancelado": "Cancelado",
+    "aguardando_sinal": "Aguardando sinal"
   },
   "AppointmentPanel": {
     "description": "Detalhes do agendamento, status e observações.",
@@ -495,7 +508,9 @@
       "optout": "Cliente pediu para sair (SAIR)",
       "none": "Nenhum lembrete enviado ainda",
       "error": "Não foi possível carregar os lembretes."
-    }
+    },
+    "linkPublico": "Link público",
+    "depositHint": "O horário fica reservado até o sinal ser confirmado ou o prazo acabar."
   },
   "Meta": {
     "default": {
@@ -700,12 +715,21 @@
       "activeHelp": "Inativo não aparece no WhatsApp nem para novos agendamentos.",
       "price": "Preço (R$)",
       "priceHelp": "Opcional. Vai para a ordem de serviço do softV Caixa quando o atendimento é marcado como realizado.",
-      "pricePlaceholder": "0,00"
+      "pricePlaceholder": "0,00",
+      "online": "Agendamento online",
+      "onlineVisible": "Aparece no link público",
+      "hidePrice": "Ocultar preço no link",
+      "deposit": "Sinal Pix",
+      "depositInherit": "Seguir a regra da empresa",
+      "depositOff": "Não cobrar sinal neste serviço",
+      "depositFixed": "Valor próprio",
+      "depositAmount": "Valor do sinal (R$)"
     },
     "errors": {
       "name": "Informe o nome do serviço.",
       "duration": "Escolha a duração.",
-      "price": "Informe um valor válido (0 ou mais, até 2 casas decimais)."
+      "price": "Informe um valor válido (0 ou mais, até 2 casas decimais).",
+      "depositAmount": "Informe um valor maior que zero."
     },
     "delete": {
       "title": "Excluir o serviço “{name}”?",
@@ -901,6 +925,249 @@
       "delivered": "Entregue",
       "failed": "Falhou",
       "failedHelp": "Falhas permanentes (chave ou dados recusados) não são reenviadas."
+    }
+  },
+  "DepositPanel": {
+    "title": "Sinal Pix",
+    "waiting": "Aguardando pagamento de {amount}",
+    "reported": "Cliente disse que pagou {amount} — confira no extrato",
+    "status": {
+      "pago": "Sinal pago {amount}",
+      "expirado": "Sinal de {amount} não pago (expirou)",
+      "devolvido": "Sinal de {amount} a devolver",
+      "retido": "Sinal de {amount} retido"
+    },
+    "due": "Falta {amount} no balcão",
+    "reason": "Motivo: {reason}",
+    "confirm": "Confirmar sinal",
+    "release": "Liberar horário",
+    "toRetido": "Marcar como retido",
+    "toDevolvido": "Marcar como devolvido",
+    "reasonHelp": "Fica registrado com seu nome, data e hora.",
+    "reasonLabel": "Motivo",
+    "cancel": "Voltar",
+    "save": "Salvar",
+    "confirmed": "Sinal confirmado",
+    "released": "Horário liberado",
+    "resolved": "Sinal atualizado",
+    "error": "Não foi possível atualizar o sinal. Tente de novo."
+  },
+  "OnlineBooking": {
+    "title": "Agendamento online",
+    "subtitle": "O link público para seus clientes agendarem sozinhos e o sinal Pix opcional.",
+    "loadError": "Não foi possível carregar as configurações.",
+    "retry": "Tentar de novo",
+    "readOnly": "Somente administradores alteram estas configurações.",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saved": "Configurações salvas",
+    "copy": "Copiar",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar",
+    "open": "Abrir",
+    "errors": {
+      "INVALID_SLUG": "Endereço inválido: use 3 a 40 letras minúsculas, números ou hífen (alguns nomes são reservados).",
+      "SLUG_TAKEN": "Este endereço já está em uso por outra empresa.",
+      "INVALID_PIX_KEY": "Chave Pix inválida para o tipo escolhido.",
+      "INVALID_PIX_MERCHANT": "Informe o nome do recebedor e a cidade.",
+      "DEPOSIT_NEEDS_PIX": "Cadastre uma chave Pix antes de ligar o sinal.",
+      "INVALID_DEPOSIT_VALUE": "Valor do sinal inválido (percentual de 1 a 100).",
+      "generic": "Não foi possível salvar. Tente de novo."
+    },
+    "link": {
+      "title": "Link público",
+      "on": "Ligado",
+      "off": "Desligado",
+      "enable": "Aceitar agendamentos pelo link",
+      "slug": "Endereço do link",
+      "slugHint": "Letras minúsculas, números e hífen. Mudar o endereço quebra o link antigo.",
+      "slugInvalid": "O endereço atual não é válido: escolha um antes de ligar o link.",
+      "visibilityHint": "Escolha o que aparece no link em",
+      "services": "Serviços",
+      "professionals": "Profissionais"
+    },
+    "identity": {
+      "title": "Identidade visual",
+      "color": "Cor da marca",
+      "logo": "Endereço do logo",
+      "logoHint": "Endereço https de uma imagem (aparece também na prévia do WhatsApp).",
+      "description": "Descrição curta"
+    },
+    "rules": {
+      "title": "Regras de horário",
+      "minNotice": "Antecedência mínima (minutos)",
+      "minNoticeHint": "Ex.: 120 = só horários a partir de 2 h depois de agora.",
+      "maxDays": "Janela máxima (dias)",
+      "buffer": "Intervalo entre atendimentos (minutos)",
+      "cancelNotice": "Cancelar/remarcar até (horas antes)",
+      "cancelNoticeHint": "Depois disso, o cliente precisa falar com vocês."
+    },
+    "deposit": {
+      "title": "Sinal Pix anti-falta",
+      "optional": "Opcional. O agendamento funciona completo sem sinal. O valor vai direto para a sua chave Pix; a softV não recebe dinheiro.",
+      "enable": "Cobrar sinal nos agendamentos pelo link",
+      "kind": "Tipo de valor",
+      "fixed": "Valor fixo",
+      "percent": "Percentual (%)",
+      "amount": "Valor (R$)",
+      "deadline": "Prazo para pagar (minutos)",
+      "refundNotice": "Devolução se cancelar até (horas antes)",
+      "refundNoticeHint": "Cancelou antes: sinal devolvido. Depois ou faltou: sinal retido.",
+      "onlyNew": "Cobrar só de clientes novos",
+      "policy": "Política mostrada ao cliente",
+      "policyHint": "Aparece antes do QR Code. Em branco, usamos um texto padrão com o prazo acima.",
+      "overridesHint": "Cada serviço e profissional pode seguir esta regra ou não cobrar, na tela de cada um."
+    },
+    "pix": {
+      "title": "Chave Pix",
+      "hint": "Usada para gerar o QR Code do sinal.",
+      "keyType": "Tipo de chave",
+      "key": "Chave",
+      "merchantName": "Nome do recebedor",
+      "city": "Cidade",
+      "types": {
+        "evp": "Aleatória",
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "E-mail",
+        "phone": "Celular"
+      }
+    },
+    "report": {
+      "title": "Relatório do período",
+      "from": "De",
+      "to": "Até",
+      "loadError": "Não foi possível carregar o relatório.",
+      "retry": "Tentar de novo",
+      "received": "Sinais recebidos",
+      "retained": "Retidos por falta",
+      "refunded": "A devolver / devolvidos",
+      "count": "{n, plural, one {# agendamento} other {# agendamentos}}",
+      "metricsTitle": "Números do período",
+      "bySource": "Agendamentos por origem",
+      "sourcePanel": "Painel",
+      "sourceLink": "Link",
+      "sourceBot": "WhatsApp",
+      "noShow": "Taxa de falta",
+      "withDeposit": "com sinal",
+      "withoutDeposit": "sem sinal",
+      "timeToPay": "Tempo mediano até pagar o sinal",
+      "minutes": "{n} min"
+    },
+    "pending": {
+      "title": "{n, plural, one {# sinal aguardando conferência} other {# sinais aguardando conferência}}",
+      "hint": "O cliente disse que pagou. Confira no extrato e confirme ou libere na Agenda.",
+      "until": "reservado até {when}",
+      "open": "Abrir a Agenda"
+    }
+  },
+  "PublicBooking": {
+    "meta": {
+      "title": "Agende na {name}",
+      "description": "Escolha o serviço, o profissional e o horário. Agende online em menos de 1 minuto.",
+      "fallbackTitle": "Agendamento online",
+      "bookingTitle": "Seu agendamento"
+    },
+    "logoAlt": "Logo da {name}",
+    "talkWhatsapp": "Falar no WhatsApp",
+    "retry": "Tentar de novo",
+    "back": "Voltar",
+    "stepOf": "Passo {step} de {total}",
+    "minutes": "{n} min",
+    "steps": {
+      "service": "Escolha o serviço",
+      "professional": "Escolha o profissional",
+      "time": "Escolha o dia e o horário",
+      "details": "Seus dados"
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "body": "Este link de agendamento não existe ou foi desligado pela empresa."
+    },
+    "service": {
+      "empty": "Nenhum serviço disponível para agendamento online no momento."
+    },
+    "professional": {
+      "any": "Qualquer profissional"
+    },
+    "time": {
+      "day": "Dia",
+      "noDays": "Nenhum horário livre nos próximos dias.",
+      "noSlots": "Nenhum horário livre neste dia. Escolha outro dia."
+    },
+    "details": {
+      "name": "Seu nome",
+      "phone": "WhatsApp",
+      "phonePlaceholder": "(11) 98765-4321",
+      "email": "E-mail (opcional)",
+      "emailHint": "Para receber a confirmação também por e-mail.",
+      "website": "Não preencha este campo",
+      "consent": "Quero receber confirmação e lembretes deste agendamento pelo WhatsApp.",
+      "depositNotice": "Este agendamento pede um sinal via Pix, que é descontado do valor do atendimento.",
+      "privacy": "Usamos seu nome e WhatsApp só para este agendamento.",
+      "confirm": "Confirmar agendamento",
+      "sending": "Agendando…"
+    },
+    "errors": {
+      "load": "Não foi possível carregar.",
+      "name": "Informe seu nome.",
+      "phone": "Informe um celular com DDD, ex.: (11) 98765-4321.",
+      "email": "E-mail inválido.",
+      "slotTaken": "Esse horário acabou de ser reservado por outra pessoa. Escolha outro.",
+      "duplicate": "Você já tem um agendamento neste horário.",
+      "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+      "network": "Sem conexão. Verifique a internet e tente de novo.",
+      "generic": "Não foi possível concluir. Tente de novo.",
+      "tooLate": "Já passou do prazo para alterar pelo link. Fale com a empresa pelo WhatsApp."
+    },
+    "pix": {
+      "title": "Pague o sinal de {amount}",
+      "deadline": "Tempo para pagar: {left} (até {time})",
+      "policyTitle": "Política do sinal",
+      "policyDefault": "O sinal é descontado do valor do atendimento. Cancelando até {hours} h antes, ele é devolvido; depois disso ou em caso de falta, fica retido.",
+      "qrAlt": "QR Code Pix do sinal",
+      "copyPaste": "Pix copia e cola",
+      "copy": "Copiar código Pix",
+      "copied": "Código copiado",
+      "paid": "Já paguei",
+      "paidHint": "Toque depois de pagar. A empresa confere o pagamento e confirma o seu horário.",
+      "reportedTitle": "Pagamento informado — aguardando conferência",
+      "reportedBody": "A empresa vai conferir o Pix. Seu horário fica reservado até {time} de {day}.",
+      "reportPending": "Você já tem outro pagamento aguardando conferência. Aguarde a empresa confirmar.",
+      "reportFailed": "Não foi possível avisar. Tente de novo."
+    },
+    "booking": {
+      "newTitle": "Agendamento feito!",
+      "confirmedTitle": "Agendamento confirmado",
+      "pendingTitle": "Horário reservado — falta o sinal",
+      "cancelledTitle": "Agendamento cancelado",
+      "expiredTitle": "O prazo do sinal acabou",
+      "expiredBody": "O horário foi liberado. Você pode agendar de novo.",
+      "doneTitle": "Atendimento realizado",
+      "noShowTitle": "Agendamento marcado como falta",
+      "service": "Serviço",
+      "professional": "Profissional",
+      "when": "Quando",
+      "price": "Valor",
+      "deposit": "Sinal",
+      "saveLink": "Guarde este link: por ele você consulta, remarca ou cancela.",
+      "bookAgain": "Agendar de novo",
+      "reschedule": "Remarcar",
+      "cancel": "Cancelar agendamento",
+      "changeUntil": "Você pode remarcar ou cancelar até {hours} h antes.",
+      "tooLateHint": "O prazo para alterar pelo link já passou. Fale com a empresa pelo WhatsApp.",
+      "rescheduleTitle": "Escolha o novo horário",
+      "confirmMove": "Confirmar novo horário",
+      "keep": "Manter agendamento",
+      "cancelTitle": "Cancelar este agendamento?",
+      "cancelBody": "O horário fica livre para outra pessoa.",
+      "cancelDepositBody": "Cancelando até {hours} h antes do horário, o sinal de {amount} é devolvido. Depois disso, ele fica retido.",
+      "cancelConfirm": "Cancelar agendamento"
+    },
+    "depositStatus": {
+      "pago": "pago",
+      "retido": "retido",
+      "devolvido": "a devolver"
     }
   }
 }

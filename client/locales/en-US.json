@@ -9,7 +9,8 @@
       "professionals": "Professionals",
       "services": "Services",
       "lembretes": "Reminders",
-      "integracoes": "Integrations"
+      "integracoes": "Integrations",
+      "agendamentoOnline": "Online booking"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -141,7 +142,8 @@
     "showCancelled": "Show cancelled",
     "noShows": "{count, plural, one {# no-show} other {# no-shows}}",
     "cancelledCount": "{count, plural, one {+# cancelled} other {+# cancelled}}",
-    "whatsappBadge": "WhatsApp"
+    "whatsappBadge": "WhatsApp",
+    "linkBadge": "Link"
   },
   "CreateAppointmentModal": {
     "title": "New appointment",
@@ -234,7 +236,11 @@
     "form": {
       "name": "Full name",
       "email": "Email (optional)",
-      "phone": "Phone (optional)"
+      "phone": "Phone (optional)",
+      "online": "Online booking",
+      "onlineVisible": "Shown on the public link",
+      "depositInherit": "Charge deposit (business rule)",
+      "depositInheritHint": "Turn off to never charge a deposit for this professional."
     },
     "modal": {
       "createTitle": "New professional",
@@ -353,7 +359,9 @@
       "delete": "Delete client",
       "schedule": "Schedule for {name}",
       "edit": "Edit {name}",
-      "remove": "Delete {name}"
+      "remove": "Delete {name}",
+      "erase": "Erase personal data of {name} (LGPD)",
+      "eraseConfirm": "Erase data"
     },
     "empty": {
       "title": "No clients yet",
@@ -370,15 +378,19 @@
     "notifications": {
       "clientDeleted": "Client deleted",
       "clientCreated": "Client added",
-      "clientUpdated": "Client updated"
+      "clientUpdated": "Client updated",
+      "clientErased": "Personal data erased"
     },
     "errors": {
       "deleteFailed": "Could not delete the client",
-      "saveFailed": "Could not save the client"
+      "saveFailed": "Could not save the client",
+      "eraseFailed": "Could not erase the data. Try again."
     },
     "dialog": {
       "confirmDelete": "Delete {name}?",
-      "deleteWarning": "This action cannot be undone."
+      "deleteWarning": "This action cannot be undone.",
+      "confirmErase": "Erase the personal data of {name}?",
+      "eraseWarning": "Name, phone, e-mail, CPF and consents are permanently erased. The appointment history stays, as “Removed client”. Use it when the client asks."
     },
     "consent": {
       "label": "Accepts WhatsApp reminders",
@@ -452,7 +464,8 @@
     "confirmado": "Confirmed",
     "realizado": "Done",
     "faltou": "No-show",
-    "cancelado": "Cancelled"
+    "cancelado": "Cancelled",
+    "aguardando_sinal": "Awaiting deposit"
   },
   "AppointmentPanel": {
     "description": "Appointment details, status and notes.",
@@ -495,7 +508,9 @@
       "optout": "Client asked to stop (SAIR)",
       "none": "No reminders sent yet",
       "error": "Could not load the reminders."
-    }
+    },
+    "linkPublico": "Public link",
+    "depositHint": "The slot is held until the deposit is confirmed or the deadline passes."
   },
   "Meta": {
     "default": {
@@ -700,12 +715,21 @@
       "activeHelp": "Inactive services do not show on WhatsApp or for new appointments.",
       "price": "Price (BRL)",
       "priceHelp": "Optional. Goes into the softV Caixa service order when the appointment is marked as done.",
-      "pricePlaceholder": "0.00"
+      "pricePlaceholder": "0.00",
+      "online": "Online booking",
+      "onlineVisible": "Shown on the public link",
+      "hidePrice": "Hide price on the link",
+      "deposit": "Pix deposit",
+      "depositInherit": "Follow the business rule",
+      "depositOff": "No deposit for this service",
+      "depositFixed": "Own amount",
+      "depositAmount": "Deposit amount (R$)"
     },
     "errors": {
       "name": "Enter the service name.",
       "duration": "Choose the duration.",
-      "price": "Enter a valid amount (0 or more, up to 2 decimals)."
+      "price": "Enter a valid amount (0 or more, up to 2 decimals).",
+      "depositAmount": "Enter an amount above zero."
     },
     "delete": {
       "title": "Delete the service “{name}”?",
@@ -901,6 +925,249 @@
       "delivered": "Delivered",
       "failed": "Failed",
       "failedHelp": "Permanent failures (key or data rejected) are not resent."
+    }
+  },
+  "DepositPanel": {
+    "title": "Pix deposit",
+    "waiting": "Waiting for payment of {amount}",
+    "reported": "Client says they paid {amount} — check your statement",
+    "status": {
+      "pago": "Deposit paid {amount}",
+      "expirado": "Deposit of {amount} not paid (expired)",
+      "devolvido": "Deposit of {amount} to refund",
+      "retido": "Deposit of {amount} retained"
+    },
+    "due": "{amount} left at the desk",
+    "reason": "Reason: {reason}",
+    "confirm": "Confirm deposit",
+    "release": "Release slot",
+    "toRetido": "Mark as retained",
+    "toDevolvido": "Mark as refunded",
+    "reasonHelp": "Recorded with your name, date and time.",
+    "reasonLabel": "Reason",
+    "cancel": "Back",
+    "save": "Save",
+    "confirmed": "Deposit confirmed",
+    "released": "Slot released",
+    "resolved": "Deposit updated",
+    "error": "Could not update the deposit. Try again."
+  },
+  "OnlineBooking": {
+    "title": "Online booking",
+    "subtitle": "The public link for your clients to book on their own, and the optional Pix deposit.",
+    "loadError": "Could not load the settings.",
+    "retry": "Try again",
+    "readOnly": "Only administrators change these settings.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Settings saved",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy",
+    "open": "Open",
+    "errors": {
+      "INVALID_SLUG": "Invalid address: use 3 to 40 lowercase letters, digits or hyphens (some names are reserved).",
+      "SLUG_TAKEN": "This address is already used by another business.",
+      "INVALID_PIX_KEY": "Invalid Pix key for the chosen type.",
+      "INVALID_PIX_MERCHANT": "Enter the receiver name and the city.",
+      "DEPOSIT_NEEDS_PIX": "Add a Pix key before turning the deposit on.",
+      "INVALID_DEPOSIT_VALUE": "Invalid deposit value (percent from 1 to 100).",
+      "generic": "Could not save. Try again."
+    },
+    "link": {
+      "title": "Public link",
+      "on": "On",
+      "off": "Off",
+      "enable": "Accept bookings through the link",
+      "slug": "Link address",
+      "slugHint": "Lowercase letters, digits and hyphens. Changing it breaks the old link.",
+      "slugInvalid": "The current address is not valid: pick one before turning the link on.",
+      "visibilityHint": "Choose what shows on the link in",
+      "services": "Services",
+      "professionals": "Professionals"
+    },
+    "identity": {
+      "title": "Branding",
+      "color": "Brand colour",
+      "logo": "Logo address",
+      "logoHint": "An https image address (also shown in the WhatsApp preview).",
+      "description": "Short description"
+    },
+    "rules": {
+      "title": "Time rules",
+      "minNotice": "Minimum notice (minutes)",
+      "minNoticeHint": "E.g. 120 = only slots from 2 h from now.",
+      "maxDays": "Maximum window (days)",
+      "buffer": "Gap between appointments (minutes)",
+      "cancelNotice": "Cancel/reschedule until (hours before)",
+      "cancelNoticeHint": "After that, the client has to contact you."
+    },
+    "deposit": {
+      "title": "Anti no-show Pix deposit",
+      "optional": "Optional. Booking works fully without a deposit. The money goes straight to your Pix key; softV never holds money.",
+      "enable": "Charge a deposit on link bookings",
+      "kind": "Value type",
+      "fixed": "Fixed amount",
+      "percent": "Percent (%)",
+      "amount": "Amount (R$)",
+      "deadline": "Time to pay (minutes)",
+      "refundNotice": "Refund if cancelled until (hours before)",
+      "refundNoticeHint": "Cancelled earlier: refunded. Later or no-show: retained.",
+      "onlyNew": "Charge new clients only",
+      "policy": "Policy shown to the client",
+      "policyHint": "Shown before the QR code. Blank uses a default text with the deadline above.",
+      "overridesHint": "Each service and professional can follow this rule or not charge, on their own screen."
+    },
+    "pix": {
+      "title": "Pix key",
+      "hint": "Used to generate the deposit QR code.",
+      "keyType": "Key type",
+      "key": "Key",
+      "merchantName": "Receiver name",
+      "city": "City",
+      "types": {
+        "evp": "Random",
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "E-mail",
+        "phone": "Mobile"
+      }
+    },
+    "report": {
+      "title": "Period report",
+      "from": "From",
+      "to": "To",
+      "loadError": "Could not load the report.",
+      "retry": "Try again",
+      "received": "Deposits received",
+      "retained": "Retained for no-show",
+      "refunded": "To refund / refunded",
+      "count": "{n, plural, one {# appointment} other {# appointments}}",
+      "metricsTitle": "Period numbers",
+      "bySource": "Bookings by origin",
+      "sourcePanel": "Panel",
+      "sourceLink": "Link",
+      "sourceBot": "WhatsApp",
+      "noShow": "No-show rate",
+      "withDeposit": "with deposit",
+      "withoutDeposit": "without deposit",
+      "timeToPay": "Median time to pay the deposit",
+      "minutes": "{n} min"
+    },
+    "pending": {
+      "title": "{n, plural, one {# deposit awaiting check} other {# deposits awaiting check}}",
+      "hint": "The client says they paid. Check your statement and confirm or release it in the Calendar.",
+      "until": "held until {when}",
+      "open": "Open the Calendar"
+    }
+  },
+  "PublicBooking": {
+    "meta": {
+      "title": "Book at {name}",
+      "description": "Pick the service, the professional and the time. Book online in under a minute.",
+      "fallbackTitle": "Online booking",
+      "bookingTitle": "Your booking"
+    },
+    "logoAlt": "{name} logo",
+    "talkWhatsapp": "Chat on WhatsApp",
+    "retry": "Try again",
+    "back": "Back",
+    "stepOf": "Step {step} of {total}",
+    "minutes": "{n} min",
+    "steps": {
+      "service": "Choose the service",
+      "professional": "Choose the professional",
+      "time": "Choose the day and time",
+      "details": "Your details"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "This booking link does not exist or was turned off by the business."
+    },
+    "service": {
+      "empty": "No service available for online booking right now."
+    },
+    "professional": {
+      "any": "Any professional"
+    },
+    "time": {
+      "day": "Day",
+      "noDays": "No free time in the coming days.",
+      "noSlots": "No free time on this day. Pick another day."
+    },
+    "details": {
+      "name": "Your name",
+      "phone": "WhatsApp",
+      "phonePlaceholder": "(11) 98765-4321",
+      "email": "E-mail (optional)",
+      "emailHint": "To also get the confirmation by e-mail.",
+      "website": "Do not fill in this field",
+      "consent": "I want to get the confirmation and reminders of this booking on WhatsApp.",
+      "depositNotice": "This booking asks for a Pix deposit, deducted from the service price.",
+      "privacy": "We use your name and WhatsApp only for this booking.",
+      "confirm": "Confirm booking",
+      "sending": "Booking…"
+    },
+    "errors": {
+      "load": "Could not load.",
+      "name": "Enter your name.",
+      "phone": "Enter a mobile number with area code, e.g. (11) 98765-4321.",
+      "email": "Invalid e-mail.",
+      "slotTaken": "Someone just took this time. Pick another one.",
+      "duplicate": "You already have a booking at this time.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "network": "No connection. Check the internet and try again.",
+      "generic": "Could not finish. Try again.",
+      "tooLate": "It is too late to change it through the link. Contact the business on WhatsApp."
+    },
+    "pix": {
+      "title": "Pay the {amount} deposit",
+      "deadline": "Time to pay: {left} (until {time})",
+      "policyTitle": "Deposit policy",
+      "policyDefault": "The deposit is deducted from the service price. Cancel up to {hours} h before and it is refunded; after that or on a no-show it is retained.",
+      "qrAlt": "Deposit Pix QR code",
+      "copyPaste": "Pix copy and paste",
+      "copy": "Copy Pix code",
+      "copied": "Code copied",
+      "paid": "I have paid",
+      "paidHint": "Tap after paying. The business checks the payment and confirms your slot.",
+      "reportedTitle": "Payment reported — awaiting check",
+      "reportedBody": "The business will check the Pix. Your slot is held until {time} on {day}.",
+      "reportPending": "You already have another payment awaiting check. Wait for the business to confirm.",
+      "reportFailed": "Could not notify. Try again."
+    },
+    "booking": {
+      "newTitle": "Booked!",
+      "confirmedTitle": "Booking confirmed",
+      "pendingTitle": "Slot held — deposit pending",
+      "cancelledTitle": "Booking cancelled",
+      "expiredTitle": "The deposit deadline passed",
+      "expiredBody": "The slot was released. You can book again.",
+      "doneTitle": "Service done",
+      "noShowTitle": "Booking marked as no-show",
+      "service": "Service",
+      "professional": "Professional",
+      "when": "When",
+      "price": "Price",
+      "deposit": "Deposit",
+      "saveLink": "Keep this link: use it to check, reschedule or cancel.",
+      "bookAgain": "Book again",
+      "reschedule": "Reschedule",
+      "cancel": "Cancel booking",
+      "changeUntil": "You can reschedule or cancel up to {hours} h before.",
+      "tooLateHint": "The time to change it through the link has passed. Contact the business on WhatsApp.",
+      "rescheduleTitle": "Pick the new time",
+      "confirmMove": "Confirm new time",
+      "keep": "Keep booking",
+      "cancelTitle": "Cancel this booking?",
+      "cancelBody": "The slot becomes free for someone else.",
+      "cancelDepositBody": "Cancelling up to {hours} h before, the {amount} deposit is refunded. After that, it is retained.",
+      "cancelConfirm": "Cancel booking"
+    },
+    "depositStatus": {
+      "pago": "paid",
+      "retido": "retained",
+      "devolvido": "to refund"
     }
   }
 }

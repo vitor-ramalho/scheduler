@@ -7,6 +7,7 @@ const PAGES = [
   { path: "/dashboard/professionals", title: "Profissionais" },
   { path: "/dashboard/services", title: "Serviços" },
   { path: "/dashboard/lembretes", title: "Lembretes" },
+  { path: "/dashboard/agendamento-online", title: "Agendamento online" },
   { path: "/dashboard/integracoes", title: "Integrações" },
 ];
 
@@ -18,7 +19,7 @@ test.describe("PRD#1 active page + title", () => {
       test.skip(!!isMobile, "sidebar is hidden on mobile; drawer covered below");
       await page.goto(path);
       await expect(sidebarNav(page).locator("[aria-current=page]")).toHaveCount(1);
-      await expect(sidebarNav(page).getByRole("link", { name: title })).toHaveAttribute("aria-current", "page");
+      await expect(sidebarNav(page).getByRole("link", { name: title, exact: true })).toHaveAttribute("aria-current", "page");
       await expect(page.locator("header h1")).toHaveText(title);
     });
   }
@@ -39,7 +40,7 @@ test("PRD#3 collapse persists after reload", async ({ page, isMobile }) => {
   await page.getByRole("button", { name: "Recolher menu" }).click();
   const aside = page.locator("aside");
   await expect(aside.getByText("Agenda")).toBeHidden();
-  for (const { title } of PAGES) await expect(aside.getByRole("link", { name: title })).toBeVisible();
+  for (const { title } of PAGES) await expect(aside.getByRole("link", { name: title, exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Expandir menu" })).toBeVisible();
   await expect(aside.getByText("Agenda")).toBeHidden();

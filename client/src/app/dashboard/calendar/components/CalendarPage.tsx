@@ -16,8 +16,10 @@ import { useProfessionalStore } from "@/store/professionalStore";
 import { colorFor } from "@/utils/professionalColors";
 import { addDays, startOfWeek } from "@/utils/dateUtils";
 import type { AppointmentStatus } from "@/components/ui/status-badge";
+import type { AppointmentDepositInfo, AppointmentSource } from "@/services/appointmentService";
 import { cn } from "@/lib/utils";
 import MonthView from "./MonthView";
+import PendingDeposits from "@/components/booking/PendingDeposits";
 import Timeline from "./Timeline";
 import WeekView from "./WeekView";
 
@@ -33,8 +35,10 @@ export interface IEvent {
   notes: string;
   serviceName?: string;
   serviceMinutes?: number;
-  source?: "agenda" | "whatsapp";
+  source?: AppointmentSource;
   createdAt?: string;
+  deposit?: AppointmentDepositInfo | null;
+  servicePrice?: number | null;
 }
 
 export interface GridProps {
@@ -122,6 +126,8 @@ function CalendarContent() {
     serviceMinutes: a.service?.durationMin,
     source: a.source,
     createdAt: a.createdAt,
+    deposit: a.deposit ?? null,
+    servicePrice: a.service?.price ?? null,
   })).filter((e) => showCancelled || e.status !== "cancelado"), [appointments, t, showCancelled]);
 
   const navigate = (dir: number) => setCurrentDate((d) => {
@@ -183,6 +189,7 @@ function CalendarContent() {
 
   return (
     <div className="space-y-4">
+      <PendingDeposits showLink={false} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
         <Button variant="outline" onClick={() => setCurrentDate(new Date())}>{t("today")}</Button>
         <div className="flex items-center gap-1">

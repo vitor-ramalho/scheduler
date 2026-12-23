@@ -53,6 +53,11 @@ export async function updateClient(clientId: string, clientData: Client) {
   return response.data;
 }
 
+/** LGPD erase on request: keeps the history, wipes the personal data (admin only). */
+export async function anonymizeClient(clientId: string): Promise<Client> {
+  return (await api.post(`/clients/${clientId}/anonymize`)).data;
+}
+
 export async function deleteClient(clientId: string) {
   const response = await api.delete(`/clients/${clientId}`);
   return response.data;

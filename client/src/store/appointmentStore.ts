@@ -1,6 +1,7 @@
 import api from '@/services/apiService';
 import type { AppointmentStatus } from '@/components/ui/status-badge';
 import { create } from 'zustand';
+import type { AppointmentDepositInfo, AppointmentSource } from '@/services/appointmentService';
 
 export interface Client { 
   identifier: string,
@@ -16,9 +17,10 @@ interface Appointment {
   endDate: string;   // ISO 8601 format
   status?: AppointmentStatus; // absent on just-created items: treated as agendado
   notes?: string | null;
-  service?: { id: string; name: string; durationMin: number } | null;
-  source?: "agenda" | "whatsapp";
+  service?: { id: string; name: string; durationMin: number; price?: number | null } | null;
+  source?: AppointmentSource;
   createdAt?: string;
+  deposit?: AppointmentDepositInfo | null;
   client: Client
 }
 

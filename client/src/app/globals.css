@@ -31,6 +31,8 @@
   --color-status-faltou-tint: #fef3c7;
   --color-status-cancelado: #4b5563;
   --color-status-cancelado-tint: #f3f4f6;
+  --color-status-sinal: #9a3412;
+  --color-status-sinal-tint: #ffedd5;
 
   --radius-control: 8px;
   --radius-card: 12px;

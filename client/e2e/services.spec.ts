@@ -79,7 +79,7 @@ test("1e/1f create: validation blocks the request, then saves with the toast (1h
   await dlg.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Serviço salvo")).toBeVisible();
   await expect(dlg).toBeHidden();
-  expect(bodies).toEqual([{ name: "Profilaxia", durationMin: 45, price: 89.9, active: true, professionalIds: ["p1"] }]);
+  expect(bodies).toEqual([{ name: "Profilaxia", durationMin: 45, price: 89.9, active: true, professionalIds: ["p1"], onlineVisible: true, hidePrice: false, deposit: null }]);
 });
 
 test("edit prefills and PATCHes; a failure keeps the dialog open with the error toast", async ({ page }) => {

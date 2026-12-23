@@ -28,6 +28,8 @@ export interface Professional {
   email?: string;
   phone?: string;
   workingHours?: { weekday: number; start: string; end: string }[];
+  onlineVisible?: boolean;
+  depositMode?: "inherit" | "off";
 }
 
 const EMPTY: Professional = { id: "", name: "", email: "", phone: "", workingHours: [] };
@@ -57,7 +59,7 @@ function ProfessionalsContent() {
   useEffect(() => { load(); }, [load]);
 
   const openForm = (p: Professional | null) => {
-    setForm(p ? { id: p.id, name: p.name, email: p.email ?? "", phone: (p.phone ?? "").replace(/\D/g, ""), workingHours: p.workingHours ?? [] } : EMPTY);
+    setForm(p ? { id: p.id, name: p.name, email: p.email ?? "", phone: (p.phone ?? "").replace(/\D/g, ""), workingHours: p.workingHours ?? [], onlineVisible: p.onlineVisible ?? true, depositMode: p.depositMode ?? "inherit" } : EMPTY);
     setFormOpen(true);
   };
 

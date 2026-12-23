@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import BookingFlow from "@/components/booking/BookingFlow";
+
+type Props = { params: Promise<{ slug: string }> };
+
+interface OgProfile {
+  name: string;
+  description: string | null;
+  logoUrl: string | null;
+}
+
+// Server-side so WhatsApp/Instagram previews get the business name and logo (PRD AC15).
+async function profileForMeta(slug: string): Promise<OgProfile | null> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/public/booking/${encodeURIComponent(slug)}`, {
+      next: { revalidate: 60 },
+    });
+    return res.ok ? ((await res.json()) as OgProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const t = await getTranslations("PublicBooking.meta");
+  const p = await profileForMeta(slug);
+  if (!p) return { title: t("fallbackTitle"), robots: { index: false } };
+  const description = p.description || t("description", { name: p.name });
+  return {
+    title: { absolute: t("title", { name: p.name }) },
+    description,
+    openGraph: { title: p.name, description, type: "website", ...(p.logoUrl && { images: [{ url: p.logoUrl }] }) },
+    twitter: { card: "summary", title: p.name, description, ...(p.logoUrl && { images: [p.logoUrl] }) },
+  };
+}
+
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return <BookingFlow slug={slug} />;
+}

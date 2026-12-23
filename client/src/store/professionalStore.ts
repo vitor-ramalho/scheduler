@@ -10,6 +10,8 @@ interface Professional {
   phone?: string;
   active: boolean;
   workingHours?: { weekday: number; start: string; end: string }[];
+  onlineVisible?: boolean;
+  depositMode?: "inherit" | "off";
 }
 
 interface ProfessionalState {

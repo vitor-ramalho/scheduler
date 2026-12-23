@@ -5,8 +5,10 @@ import { join } from "node:path";
 // Source-level guard: logged-in area must use next-intl, not literal UI text.
 const ROOTS = ["src/app/dashboard", "src/components/ui", "src/components/modals", "src/components/dashboard", "src/components/command-palette.tsx", "src/components/AdminGuard.tsx",
   // public pages (ui-publico)
-  "src/app/page.tsx", "src/app/sign-in", "src/app/sign-up", "src/app/organization-disabled", "src/app/backoffice", "src/components/public", "src/components/LandingPageGuard.tsx"];
-const PUBLIC = ROOTS.filter((r) => /app\/(page|sign-|organization|backoffice)|public|LandingPageGuard/.test(r));
+  "src/app/page.tsx", "src/app/sign-in", "src/app/sign-up", "src/app/organization-disabled", "src/app/backoffice", "src/components/public", "src/components/LandingPageGuard.tsx",
+  // public booking link (agendamento online)
+  "src/app/agendar", "src/components/booking"];
+const PUBLIC = ROOTS.filter((r) => /app\/(page|sign-|organization|backoffice|agendar)|public|booking|LandingPageGuard/.test(r));
 const walk = (p: string): string[] =>
   statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.tsx$/.test(p) ? [p] : [];
 

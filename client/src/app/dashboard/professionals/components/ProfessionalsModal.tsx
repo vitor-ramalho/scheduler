@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useProfessionalStore } from "@/store/professionalStore";
 import { addProfessional, updateProfessional } from "@/services/professionalService";
 import { formatPhoneInput } from "@/utils/utils";
@@ -82,6 +83,12 @@ export default function ProfessionalsModal({ isModalOpen, setIsModalOpen, curren
           {field("email")}
           {field("phone")}
           <WorkingHoursEditor value={form.workingHours ?? []} onChange={(workingHours) => setForm((f) => ({ ...f, workingHours }))} />
+          <fieldset className="space-y-1 border-t border-border pt-3">
+            <legend className="text-sm font-semibold text-foreground">{t("form.online")}</legend>
+            <Switch checked={form.onlineVisible ?? true} onCheckedChange={(v) => setForm((f) => ({ ...f, onlineVisible: v }))} label={t("form.onlineVisible")} />
+            <Switch checked={(form.depositMode ?? "inherit") === "inherit"} onCheckedChange={(v) => setForm((f) => ({ ...f, depositMode: v ? "inherit" : "off" }))}
+              label={t("form.depositInherit")} hint={t("form.depositInheritHint")} />
+          </fieldset>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} disabled={submitting}>{t("buttons.cancel")}</Button>
             <Button type="submit" disabled={submitting}>{submitting ? t("buttons.saving") : t("buttons.save")}</Button>

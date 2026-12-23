@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Contact,
   Plug,
+  Link2,
   LayoutDashboard,
   PanelLeft,
   Tag,
@@ -26,6 +27,7 @@ const NAV = [
   { href: "/dashboard/professionals", key: "professionals", icon: Contact },
   { href: "/dashboard/services", key: "services", icon: Tag },
   { href: "/dashboard/lembretes", key: "lembretes", icon: Bell },
+  { href: "/dashboard/agendamento-online", key: "agendamentoOnline", icon: Link2 },
   { href: "/dashboard/integracoes", key: "integracoes", icon: Plug },
 ] as const;
 

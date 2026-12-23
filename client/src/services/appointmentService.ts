@@ -10,6 +10,27 @@ export interface AppointmentItem {
   notes?: string | null;
 }
 
+export type AppointmentSource = 'agenda' | 'whatsapp' | 'link_publico';
+export type DepositStatus = 'aguardando' | 'pago' | 'expirado' | 'devolvido' | 'retido';
+export interface AppointmentDepositInfo {
+  amountCents: number;
+  status: DepositStatus;
+  customerReportedAt: string | null;
+  deadlineAt: string;
+  confirmedAt: string | null;
+  resolutionReason?: string | null;
+}
+
+export async function confirmDeposit(appointmentId: string): Promise<AppointmentDepositInfo> {
+  return (await api.post(`/appointments/${appointmentId}/deposit/confirm`)).data;
+}
+export async function releaseDeposit(appointmentId: string): Promise<AppointmentDepositInfo> {
+  return (await api.post(`/appointments/${appointmentId}/deposit/release`)).data;
+}
+export async function resolveDeposit(appointmentId: string, to: 'devolvido' | 'retido', reason: string): Promise<AppointmentDepositInfo> {
+  return (await api.post(`/appointments/${appointmentId}/deposit/resolve`, { to, reason })).data;
+}
+
 export async function fetchAvailableTimeSlots(date: string, consultationType: string) {
   const response = await api.get(`/appointments/slots?date=${date}&type=${consultationType}`);
   return response.data;

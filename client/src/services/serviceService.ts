@@ -7,7 +7,17 @@ export interface ServiceItem {
   /** BRL; null = not priced */
   price: number | null;
   active: boolean;
+  onlineVisible?: boolean;
+  hidePrice?: boolean;
+  deposit?: ServiceDepositOverride | null;
   professionals: { id: string; name: string; workingHours?: WorkingRange[] }[];
+}
+
+/** null = follow the business setting; enabled false = never charge for this service. value in cents (fixed). */
+export interface ServiceDepositOverride {
+  enabled: boolean;
+  kind?: "fixed" | "percent";
+  value?: number;
 }
 
 /** weekday 0 (Sunday) – 6 (Saturday), "HH:mm" */
@@ -22,6 +32,9 @@ export interface ServiceInput {
   durationMin: number;
   price?: number | null;
   active: boolean;
+  onlineVisible?: boolean;
+  hidePrice?: boolean;
+  deposit?: ServiceDepositOverride | null;
   professionalIds: string[];
 }
 

@@ -42,6 +42,18 @@ export const osDeliveries = [
   { id: "d2", appointmentId: "a3", status: "pending", attempts: 2, osNumber: null, lastError: "HTTP 503", createdAt: iso0(14, 50) },
   { id: "d3", appointmentId: "a2", status: "failed", attempts: 1, osNumber: null, lastError: "HTTP 401", createdAt: iso0(11, 5) },
 ];
+export const bookingSettings = {
+  slug: "bem-estar", slugValid: true, link: "https://agendador.softv.cloud/agendar/bem-estar",
+  booking: { publicEnabled: true, minNoticeMin: 120, maxDays: 14, bufferMin: 0, cancelMinNoticeH: 2, color: null, logoUrl: null, description: null },
+  deposit: { enabled: false, kind: "fixed", value: 0, deadlineMin: 15, onlyNewClients: false, refundMinNoticeH: 24, policyText: null },
+  pix: null,
+};
+const depositReport = { receivedCents: 0, receivedCount: 0, retainedCents: 0, retainedCount: 0, refundedCents: 0, refundedCount: 0 };
+const bookingMetrics = {
+  bySource: { agenda: 5, link_publico: 0, whatsapp: 0 },
+  noShow: { withDeposit: 0, withDepositNoShow: 0, withoutDeposit: 2, withoutDepositNoShow: 1, withDepositRate: null, withoutDepositRate: 0.5 },
+  medianMinutesToPay: null,
+};
 export const reminderSettings = { email: true, whatsapp: true, whatsappBooking: true, leadHours: [2, 24] };
 export const connection = {
   connected: true,
@@ -80,6 +92,9 @@ const dashAppt = (a: Appt, p: number) => ({
 });
 
 const filled: Record<string, unknown> = {
+  "booking-settings": bookingSettings,
+  "booking-settings/report": depositReport,
+  "booking-settings/metrics": bookingMetrics,
   "dashboard/stats": { todayAppointments: 5, totalAppointments: 1284, totalClients: 214, totalProfessionals: 3, noShowsThisMonth: 7 },
   "dashboard/recent-appointments": appointments.slice(0, 5).map(dashAppt),
   "dashboard/upcoming-appointments": appointments.slice(0, 4).map(dashAppt),
@@ -97,6 +112,9 @@ const filled: Record<string, unknown> = {
 };
 
 const empty: Record<string, unknown> = {
+  "booking-settings": bookingSettings,
+  "booking-settings/report": depositReport,
+  "booking-settings/metrics": bookingMetrics,
   "dashboard/stats": { todayAppointments: 0, totalAppointments: 0, totalClients: 0, totalProfessionals: 0, noShowsThisMonth: 0 },
   "dashboard/recent-appointments": [],
   "dashboard/upcoming-appointments": [],
