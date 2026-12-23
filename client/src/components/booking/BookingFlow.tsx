@@ -40,7 +40,7 @@ export function TimePicker({
   if (days.length === 0) return <p className="rounded-xl border border-border bg-white p-4 text-sm text-muted">{t("time.noDays")}</p>;
   return (
     <div className="space-y-4">
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-semibold">{t("time.day")}</legend>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {days.map((d) => (
@@ -61,8 +61,8 @@ export function TimePicker({
         </div>
       </fieldset>
       {date && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold capitalize">{zonedDay(date, timeZone)}</legend>
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-semibold first-letter:uppercase">{zonedDay(date, timeZone)}</legend>
           {slotsState === "loading" && <Skeleton className="h-32 w-full rounded-xl" />}
           {slotsState === "error" && <Notice>{t("errors.load")} <RetryLink onClick={onRetry} /></Notice>}
           {slotsState === "ok" && slots.length === 0 && <p className="text-sm text-muted">{t("time.noSlots")}</p>}
@@ -320,7 +320,7 @@ export default function BookingFlow({ slug }: { slug: string }) {
         <form onSubmit={submit} noValidate className="space-y-4">
           <div className="rounded-xl border border-border bg-white p-4 text-sm">
             <p className="font-semibold">{service.name}{proName && ` · ${proName}`}</p>
-            <p className="capitalize text-muted">{zonedDay(slot.start, tz)} · {zonedTime(slot.start, tz)}</p>
+            <p className="text-muted first-letter:uppercase">{zonedDay(slot.start, tz)} · {zonedTime(slot.start, tz)}</p>
           </div>
           <div>
             <Label htmlFor="pb-name" className="mb-1.5 block">{t("details.name")}</Label>

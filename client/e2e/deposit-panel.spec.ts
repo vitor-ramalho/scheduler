@@ -13,7 +13,7 @@ test("reported deposit is highlighted; any user confirms it and the slot becomes
   let confirmed = 0;
   await page.route(/localhost:3020\/api\/appointments\/p1$/, (r) => r.fulfill({ json: [pending] }));
   await page.route(/localhost:3020\/api\/booking-settings\/pending-deposits$/, (r) =>
-    r.fulfill({ json: [{ appointmentId: "a9", startDate: pending.startDate, clientName: "Tais Lopes", professionalName: "Dra. Carla Mendes", serviceName: "Limpeza", amountCents: 3000, customerReportedAt: at(8, 30), deadlineAt: at(15, 30) }] }));
+    r.fulfill({ json: confirmed ? [] : [{ appointmentId: "a9", startDate: pending.startDate, clientName: "Tais Lopes", professionalName: "Dra. Carla Mendes", serviceName: "Limpeza", amountCents: 3000, customerReportedAt: at(8, 30), deadlineAt: at(15, 30) }] }));
   await page.route(/localhost:3020\/api\/appointments\/a9\/deposit\/confirm$/, (r) => {
     confirmed++;
     return r.fulfill({ json: { ...pending.deposit, status: "pago", confirmedAt: at(8, 40) } });
@@ -31,4 +31,5 @@ test("reported deposit is highlighted; any user confirms it and the slot becomes
   await expect(p).toContainText("Sinal pago R$ 30,00");
   await expect(p).toContainText("Falta R$ 120,50 no balcão");
   expect(confirmed).toBe(1);
+  await expect(page.getByText("1 sinal aguardando conferência")).toHaveCount(0); // banner refreshes after the confirm
 });

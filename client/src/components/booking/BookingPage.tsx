@@ -230,7 +230,7 @@ export default function BookingPage({ token }: { token: string }) {
           <dl className="mt-3 space-y-1 text-sm">
             {booking.service && <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.service")}</dt><dd className="text-right font-semibold">{booking.service.name}</dd></div>}
             <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.professional")}</dt><dd className="text-right font-semibold">{booking.professional.name}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.when")}</dt><dd className="text-right font-semibold capitalize">{zonedDay(booking.start, tz)} · {zonedTime(booking.start, tz)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.when")}</dt><dd className="text-right font-semibold first-letter:uppercase">{zonedDay(booking.start, tz)} · {zonedTime(booking.start, tz)}</dd></div>
             {price != null && <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.price")}</dt><dd className="text-right font-semibold">{formatPrice(price)}</dd></div>}
             {d && ["pago", "retido", "devolvido"].includes(d.status) && (
               <div className="flex justify-between gap-3"><dt className="text-muted">{t("booking.deposit")}</dt><dd className="text-right font-semibold">{formatBRL(d.amountCents)} · {t(`depositStatus.${d.status}`)}</dd></div>

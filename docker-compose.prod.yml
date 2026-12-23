@@ -52,6 +52,8 @@ services:
       # URLs
       - API_URL=${API_URL}
       - CLIENT_URL=${CLIENT_URL}
+      # base of the public booking links sent to customers (/agendar/{slug}); empty = the app default
+      - PUBLIC_APP_URL=${PUBLIC_APP_URL:-}
       
       # Payment
       

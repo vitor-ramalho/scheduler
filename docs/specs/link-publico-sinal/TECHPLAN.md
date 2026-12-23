@@ -286,3 +286,4 @@ Ordem: B1 → B2 ∥ B3 → B4 → B5 → B6 ∥ B7 → (D1 já pode rodar em pa
 
 ## Resume point
 - 2026-12-23: PRD + TECHPLAN escritos (fase A). Aguardando a aprovação do Stakeholder antes da fase B.
+- 2026-12-23: fase B aprovada e implementada (backend + frontend + seed). Ver STATUS.md para o que foi verificado, como rodar e as lacunas sinalizadas.

@@ -10,6 +10,7 @@ const day = (offset: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const D1 = day(1);
+const DAYS = Array.from({ length: 14 }, (_, i) => day(i + 1)); // a full window: must not overflow on mobile
 const slotAt = (h: number) => `${D1}T${String(h + 3).padStart(2, "0")}:00:00.000Z`; // 3 h = São Paulo offset
 
 const profile = {
@@ -34,7 +35,7 @@ const pendingDeposit = (over: Record<string, unknown> = {}) => ({
 
 const flowReplies = (over: Replies = {}): Replies => ({
   [`GET public/booking/${SLUG}`]: { json: profile },
-  [`GET public/booking/${SLUG}/days`]: { json: { days: [D1, day(2)] } },
+  [`GET public/booking/${SLUG}/days`]: { json: { days: DAYS } },
   [`GET public/booking/${SLUG}/slots`]: { json: { slots: [{ start: slotAt(9), professionalId: "p2" }, { start: slotAt(10), professionalId: "p1" }] } },
   [`POST public/booking/${SLUG}/bookings`]: { status: 201, json: { token: TOKEN, status: "confirmado" } },
   [`GET public/booking/r/${TOKEN}`]: { json: booking() },
@@ -48,6 +49,9 @@ test("books in four steps without an account and lands on the booking page", asy
   await expect(page.getByText("R$ 50,00")).toBeVisible();
   await page.getByRole("button", { name: /Corte masculino/ }).click();
   await page.getByRole("button", { name: "Qualquer profissional" }).click();
+  await expect(page.getByRole("button", { name: "09:00" })).toBeVisible();
+  // the day strip scrolls inside its row, never widens the page
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.getByRole("button", { name: "09:00" }).click();
   await expect(page.getByText(/Corte masculino · Carla/)).toBeVisible();
 

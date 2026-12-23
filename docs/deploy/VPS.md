@@ -64,6 +64,7 @@ cp .env.production.example .env && nano .env
 #   POSTGRES_PASSWORD, JWT_SECRET (openssl rand -base64 64)
 #   API_URL=https://api.agenda.seudominio.com.br   (entra no build do front)
 #   CLIENT_URL=https://agenda.seudominio.com.br     (links dos e-mails)
+#   PUBLIC_APP_URL=https://agenda.seudominio.com.br (base do link público /agendar/{slug} e dos links de agendamento)
 #   MAIL_*, BACKUP_REMOTE
 ./scripts/deploy.sh
 ```
@@ -71,6 +72,10 @@ cp .env.production.example .env && nano .env
 O `deploy.sh` faz um backup, gera as imagens, sobe tudo e espera API e front ficarem saudáveis. As
 migrations rodam quando a API sobe. **O `deploy.sh` faz `git pull origin main`:** o branch `fix/deploy`
 precisa estar no `main` antes.
+
+Agendamento online (link público + sinal Pix): a API roda com `trust proxy = 1` (um Caddy na frente) para o
+rate limit ler o IP real do cliente. Se houver mais de um proxy na frente, ajuste em `api/src/main.ts`.
+O rate limit é em memória (uma instância da API); com várias réplicas, ele precisa ir para o Redis/DB.
 
 ## 4. Stock control (sobe o Caddy)
 
