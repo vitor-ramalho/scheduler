@@ -82,7 +82,8 @@ export class DepositService {
     };
     if (d.status === 'retido')
       return this.commissions.onDepositRetained(input, em);
-    if (d.status === 'devolvido')
+    // devolvido, or pago again after a corrected no-show: the retained-deposit entry no longer applies
+    if (d.status === 'devolvido' || d.status === 'pago')
       return this.commissions.onDepositRefunded(input, em);
   }
 
@@ -306,15 +307,28 @@ export class DepositService {
     }
     // Cancelled before paying: the charge simply lapses.
     if (d.status === 'aguardando' && status === 'cancelado') next = 'expirado';
+    // No-show corrected: the customer came, so the deposit is paid again and abates the total.
+    const corrected = d.status === 'retido' && status === 'realizado';
+    if (corrected) next = 'pago';
     if (!next) return d;
     const from = d.status;
-    Object.assign(d, {
-      status: next,
-      ...(next !== 'expirado' && {
-        resolvedAt: now,
-        resolvedByUserId: actor.userId ?? null,
-      }),
-    });
+    Object.assign(
+      d,
+      corrected
+        ? {
+            status: next,
+            resolvedAt: null,
+            resolvedByUserId: null,
+            resolutionReason: null,
+          }
+        : {
+            status: next,
+            ...(next !== 'expirado' && {
+              resolvedAt: now,
+              resolvedByUserId: actor.userId ?? null,
+            }),
+          },
+    );
     await em.save(d);
     await audit(
       em,
@@ -322,7 +336,7 @@ export class DepositService {
       actor,
       `deposit.${next}`,
       { type: 'appointment', id: appointment.id },
-      { from, by },
+      { from, by, ...(corrected && { reason: 'corrigido para realizado' }) },
     );
     await this.syncCommission(em, d, actor);
     return d;

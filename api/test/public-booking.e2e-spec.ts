@@ -751,6 +751,73 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
     expect(e.reduce((sum, x) => sum + x.amountCents, 0)).toBe(1000);
   });
 
+  it('integration: a no-show corrected to realizado puts the deposit back to pago and keeps only the service commission', async () => {
+    if (!ds) return;
+    const w = await world({ deposit: true });
+    await http()
+      .put(`/api/commissions/rules/${w.pros[0].id}`)
+      .set(w.admin.auth)
+      .send({ enabled: true, defaultPercent: 50, overrides: [] })
+      .expect(200);
+    await http()
+      .put('/api/commissions/settings')
+      .set(w.admin.auth)
+      .send({ includeRetainedDeposit: true })
+      .expect(200);
+    const { start } = await freeStart(w.org.slug, w.service.id, 'any', 3);
+    const { token } = (
+      await book(w.org.slug, { serviceId: w.service.id, start }).expect(201)
+    ).body as { token: string };
+    const a = await ds
+      .getRepository(Appointment)
+      .findOneByOrFail({ publicToken: token });
+    await http()
+      .post(`/api/appointments/${a.id}/deposit/confirm`)
+      .set(w.staff.auth)
+      .expect(200);
+    const setStatus = (status: string) =>
+      http()
+        .patch(`/api/appointments/${a.id}/status`)
+        .set(w.admin.auth)
+        .send({ status })
+        .expect(200);
+    const entries = () =>
+      ds!.getRepository(CommissionEntry).find({
+        where: { organizationId: w.org.id, appointmentId: a.id },
+        order: { createdAt: 'ASC' },
+      });
+    const deposit = () =>
+      ds!
+        .getRepository(AppointmentDeposit)
+        .findOneByOrFail({ appointmentId: a.id });
+
+    await setStatus('faltou');
+    expect((await deposit()).status).toBe('retido');
+    expect((await entries()).map((x) => [x.kind, x.amountCents])).toEqual([
+      ['sinal_retido', 1000],
+    ]);
+
+    await setStatus('realizado');
+    await setStatus('realizado'); // idempotent
+    expect(await deposit()).toMatchObject({ status: 'pago', resolvedAt: null });
+    const e = await entries();
+    const live = e.filter((x) => x.reversedAt === null);
+    expect(live.map((x) => [x.kind, x.amountCents]).sort()).toEqual([
+      ['estorno', -1000],
+      ['servico', 2500], // 50% of R$ 50
+    ]);
+    expect(e.reduce((sum, x) => sum + x.amountCents, 0)).toBe(2500);
+    const audits = await ds.getRepository(AuditLog).find({
+      where: { organizationId: w.org.id, action: 'deposit.pago' },
+    });
+    expect(audits).toHaveLength(1);
+    expect(audits[0]).toMatchObject({
+      actorType: 'user',
+      actorUserId: w.admin.id,
+      data: { from: 'retido', reason: 'corrigido para realizado' },
+    });
+  });
+
   it('AC13: reschedule through the token; too late = 409 TOO_LATE', async () => {
     if (!ds) return;
     const w = await world();

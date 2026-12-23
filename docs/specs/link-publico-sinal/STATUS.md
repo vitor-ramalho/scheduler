@@ -166,7 +166,14 @@ NEXT_PUBLIC_API_URL=http://localhost:4010 npx next start -p 4011
     **ligado** para a demo, 30 agendamentos no mês atual e no anterior, um fechamento pago e ajustes.
   - Logins unificados em `@barbearia-exemplo.test` (as senhas ficam só em `scripts/seed-demo.ts`).
   - O script `seed:comissao` foi removido. Os dois scripts recusam um `DATABASE_URL` que não seja localhost.
-- **Lacuna sinalizada:** se um agendamento com sinal `retido` (falta) for corrigido depois para `realizado`,
-  o sinal continua `retido`. O profissional então recebe a comissão do serviço **e** a do sinal retido. Nenhuma
-  regra do PRD decide esse caso, então não foi tratado.
-
+- **Falta corrigida para `realizado`** (decisão do Stakeholder): o cliente veio, então o sinal `retido` volta a
+  `pago` e abate o total normalmente ("Sinal pago R$ X · Falta R$ Y").
+  - O lançamento `sinal_retido` é estornado pelo `onDepositRefunded`, na mesma transação. Depois disso, o
+    `reconcile` cria o lançamento normal do serviço.
+  - A auditoria registra `deposit.pago` com o ator e `reason: "corrigido para realizado"`. É idempotente.
+  - Teste e2e: `faltou` (+R$ 10 de sinal) → `realizado` ×2 → o sinal fica `pago`, o lançamento do sinal é
+    estornado e o serviço entra com R$ 25. O total líquido fica só com a comissão do serviço.
+- **Bateria depois da integração e da correção:**
+  - API unit: 48 suítes, 375/375.
+  - API e2e: 52/53. A falha é a do `AppController GET /`, que já existia.
+  - `public-booking`: 14/14.
