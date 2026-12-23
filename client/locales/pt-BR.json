@@ -11,7 +11,7 @@
       "lembretes": "Lembretes",
       "integracoes": "Integrações",
       "agendamentoOnline": "Agendamento online",
-      "comissoes": "Comissões"
+      "comissoes": "Desempenho"
     },
     "collapse": "Recolher menu",
     "expand": "Expandir menu",
@@ -1172,13 +1172,14 @@
     }
   },
   "Comissoes": {
-    "title": "Comissões",
-    "subtitle": "Quanto cada profissional gerou e quanto você deve pagar, a partir dos atendimentos realizados.",
-    "adminOnly": "Só administradores da clínica veem e configuram comissões. Peça a um administrador.",
+    "title": "Desempenho",
+    "subtitle": "Atendimentos de cada profissional no período e, se você usar, a comissão a pagar.",
+    "adminOnly": "Só administradores da clínica veem o desempenho e configuram comissões. Peça a um administrador.",
     "loadError": "Não foi possível carregar as comissões.",
     "retry": "Tentar de novo",
     "tabs": {
-      "label": "Seções de comissões",
+      "label": "Seções de desempenho",
+      "atendimentos": "Atendimentos",
       "fechamento": "Fechamento",
       "regras": "Regras",
       "historico": "Histórico"
@@ -1359,6 +1360,55 @@
         "Motivo"
       ],
       "total": "TOTAL"
+    },
+    "switch": {
+      "title": "Comissão",
+      "label": "Usar comissão",
+      "help": "Opcional. Ligada, os atendimentos realizados geram comissão por profissional (regras, fechamento e histórico). Desligar não apaga lançamentos; religar não recalcula o passado.",
+      "on": "Comissão ligada.",
+      "off": "Comissão desligada. O histórico foi mantido.",
+      "failed": "Não foi possível salvar. Tente de novo."
+    },
+    "performance": {
+      "help": "Atendimentos realizados, faltas e cancelados por profissional. O faturamento soma o preço do serviço no momento em que o atendimento foi marcado como realizado.",
+      "loadError": "Não foi possível carregar os atendimentos.",
+      "emptyTitle": "Nenhum profissional cadastrado",
+      "emptyBody": "Cadastre profissionais para acompanhar os atendimentos de cada um.",
+      "noAppointments": "Nenhum atendimento realizado, falta ou cancelamento neste período.",
+      "realizados": "Realizados",
+      "faltas": "Faltas",
+      "cancelados": "Cancelados",
+      "revenue": "Faturamento",
+      "averageTicket": "Ticket médio",
+      "expand": "Ver atendimentos de {name}",
+      "collapse": "Ocultar atendimentos de {name}",
+      "unpricedCount": "{count, plural, one {# sem preço} other {# sem preço}}",
+      "noPrice": "Sem preço",
+      "noPriceHelp": "Serviço sem preço quando foi realizado: conta como atendimento, mas não soma no faturamento.",
+      "date": "Data",
+      "service": "Serviço",
+      "client": "Cliente",
+      "status": "Situação",
+      "price": "Preço",
+      "statuses": {
+        "realizado": "Realizado",
+        "faltou": "Faltou",
+        "cancelado": "Cancelado"
+      },
+      "printTitle": "Atendimentos por profissional",
+      "csv": {
+        "file": "atendimentos_{from}_{to}.csv",
+        "header": [
+          "Data",
+          "Profissional",
+          "Serviço",
+          "Cliente",
+          "Situação",
+          "Preço (R$)"
+        ],
+        "total": "TOTAL",
+        "counts": "{realizados} realizados · {faltas} faltas · {cancelados} cancelados"
+      }
     }
   }
 }

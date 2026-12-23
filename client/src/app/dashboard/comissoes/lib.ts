@@ -95,6 +95,32 @@ export function buildCsv(
   return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
+export interface PerformanceCsvRow {
+  professionalName: string;
+  appointments: { startDate: string; status: string; serviceName: string | null; clientName: string | null; priceCents: number | null }[];
+  totals: { realizados: number; faltas: number; cancelados: number; revenueCents: number };
+}
+
+/** One line per appointment, then a per-professional total line and an overall one. Unpriced → empty price. */
+export function buildPerformanceCsv(
+  rows: PerformanceCsvRow[],
+  grand: PerformanceCsvRow["totals"],
+  labels: { header: string[]; total: string; status: (s: string) => string; date: (iso: string) => string; counts: (t: PerformanceCsvRow["totals"]) => string },
+) {
+  const lines = [labels.header.map(csvCell).join(";")];
+  for (const p of rows) {
+    for (const a of p.appointments) {
+      lines.push([
+        labels.date(a.startDate), p.professionalName, a.serviceName ?? "", a.clientName ?? "", labels.status(a.status),
+        a.status === "realizado" && a.priceCents !== null ? csvMoney(a.priceCents) : "",
+      ].map(csvCell).join(";"));
+    }
+    lines.push([labels.total, p.professionalName, "", "", labels.counts(p.totals), csvMoney(p.totals.revenueCents)].map(csvCell).join(";"));
+  }
+  lines.push([labels.total, "", "", "", labels.counts(grand), csvMoney(grand.revenueCents)].map(csvCell).join(";"));
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
 export function downloadFile(name: string, content: string, type = "text/csv;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");

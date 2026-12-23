@@ -1,12 +1,56 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
-import { commissionClosings, commissionStatement } from "./mocks";
+import type { Page } from "@playwright/test";
+import { commissionClosings, commissionStatement, performanceReport } from "./mocks";
 
 const API = (p: string) => new RegExp(`localhost:3020/api/commissions/${p}`);
+// The page opens on "Atendimentos"; the commission tabs exist because the filled mock has the switch on.
+const openClosing = async (page: Page) => {
+  await page.goto("/dashboard/comissoes");
+  await page.getByRole("tab", { name: "Fechamento" }).click();
+};
+
+test("report (default tab): counts, revenue, unpriced flag and drill-down, no ledger call", async ({ page, hits }) => {
+  await page.goto("/dashboard/comissoes");
+  await expect(page.getByRole("tab", { name: "Atendimentos" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("switch", { name: "Usar comissão" })).toHaveAttribute("aria-checked", "true");
+  const carla = page.locator('tr[data-professional="Dra. Carla Mendes"]');
+  await expect(carla).toContainText("R$ 301,00");
+  await expect(carla).toContainText("R$ 150,50");
+  await expect(carla).toContainText("1 sem preço");
+  await expect(page.getByTestId("revenue-total")).toContainText("R$ 381,00");
+  await page.getByRole("button", { name: "Ver atendimentos de Dra. Carla Mendes" }).click();
+  await expect(page.locator("tr[data-status]")).toHaveCount(5);
+  await expect(page.locator('tr[data-status="realizado"]').nth(2)).toContainText("Sem preço");
+  await expect(page.locator('tr[data-status="faltou"]')).toContainText("Faltou");
+  expect(hits["commissions/statement"]).toBeUndefined();
+});
+
+test("report CSV + print: one row per appointment, totals that match the screen", async ({ page }) => {
+  const queries: string[] = [];
+  await page.route(/localhost:3020\/api\/performance/, (r) => { queries.push(new URL(r.request().url()).search); return r.fallback(); });
+  await page.goto("/dashboard/comissoes");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exportar CSV" }).click()]);
+  expect(download.suggestedFilename()).toBe("atendimentos_2026-12-01_2026-12-31.csv");
+  const csv = readFileSync((await download.path())!, "utf8").replace(/^\uFEFF/, "").trim().split("\r\n");
+  const appts = performanceReport.professionals.flatMap((p) => p.appointments);
+  expect(csv).toHaveLength(1 + appts.length + 2 + 1);
+  expect(csv[0]).toBe("Data;Profissional;Serviço;Cliente;Situação;Preço (R$)");
+  expect(csv).toContain("TOTAL;Dra. Carla Mendes;;;3 realizados · 1 faltas · 1 cancelados;301,00");
+  expect(csv.at(-1)).toBe("TOTAL;;;;4 realizados · 1 faltas · 1 cancelados;381,00");
+  expect(csv.filter((l) => l.endsWith(";Realizado;"))).toHaveLength(1); // the unpriced one
+  expect(queries[0]).toBe("?from=2026-12-01&to=2026-12-31");
+  await expect(page.getByRole("link", { name: "Imprimir" })).toHaveAttribute("href", "/dashboard/comissoes/imprimir?report=atendimentos&from=2026-12-01&to=2026-12-31");
+
+  await page.goto("/dashboard/comissoes/imprimir?report=atendimentos&from=2026-12-01&to=2026-12-31");
+  await expect(page.getByRole("heading", { name: "Atendimentos por profissional" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rafael Costa" })).toBeVisible();
+  await expect(page.locator("tr[data-status]")).toHaveCount(6);
+});
 
 test("closing: totals per professional, statuses, late flag and expanded entries", async ({ page }) => {
-  await page.goto("/dashboard/comissoes");
-  await expect(page.getByRole("heading", { name: "Comissões", level: 2 })).toBeVisible();
+  await openClosing(page);
+  await expect(page.getByRole("heading", { name: "Desempenho", level: 2 })).toBeVisible();
   await expect(page.getByText("01/12/2026 a 31/12/2026")).toBeVisible();
 
   const carla = page.locator('tr[data-professional="Dra. Carla Mendes"]');
@@ -32,7 +76,7 @@ test("closing: totals per professional, statuses, late flag and expanded entries
 test("period presets: week Mon–Sun, fortnight 16–end, arrows, request params", async ({ page }) => {
   const queries: string[] = [];
   await page.route(API("statement"), (r) => { queries.push(new URL(r.request().url()).search); return r.fallback(); });
-  await page.goto("/dashboard/comissoes");
+  await openClosing(page);
   await page.getByRole("button", { name: "Semana", exact: true }).click();
   await expect(page.getByText("14/12/2026 a 20/12/2026")).toBeVisible();
   await page.getByRole("button", { name: "Próximo período" }).click();
@@ -53,7 +97,7 @@ test("mark paid: sends the period, date and method; a 409 refreshes with a notic
     bodies.push(r.request().postDataJSON());
     return r.fulfill({ status, json: status === 409 ? { code: "NOTHING_TO_CLOSE" } : { id: "cl2" } });
   });
-  await page.goto("/dashboard/comissoes");
+  await openClosing(page);
   const rafael = page.locator('tr[data-professional="Rafael Costa"]');
   await rafael.getByRole("button", { name: "Marcar pago" }).click();
   const dialog = page.getByRole("dialog", { name: "Marcar Rafael Costa como pago" });
@@ -73,7 +117,7 @@ test("mark paid: sends the period, date and method; a 409 refreshes with a notic
 test("adjustment: validates amount and reason, then posts a signed amount", async ({ page }) => {
   const bodies: unknown[] = [];
   await page.route(API("adjustments"), (r) => { bodies.push(r.request().postDataJSON()); return r.fulfill({ json: { id: "adj" } }); });
-  await page.goto("/dashboard/comissoes");
+  await openClosing(page);
   await page.locator('tr[data-professional="Rafael Costa"]').getByRole("button", { name: "Ajuste" }).click();
   const dialog = page.getByRole("dialog", { name: "Ajuste para Rafael Costa" });
   await dialog.getByRole("button", { name: "Lançar ajuste" }).click();
@@ -89,8 +133,8 @@ test("adjustment: validates amount and reason, then posts a signed amount", asyn
   expect(bodies).toEqual([{ professionalId: "p2", amountCents: -2550, reason: "Produto retirado" }]);
 });
 
-test("CSV export: one row per entry, totals that match the screen", async ({ page }) => {
-  await page.goto("/dashboard/comissoes");
+test("closing CSV export: one row per entry, totals that match the screen", async ({ page }) => {
+  await openClosing(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exportar CSV" }).click()]);
   expect(download.suggestedFilename()).toBe("comissoes_2026-12-01_2026-12-31.csv");
   const csv = readFileSync((await download.path())!, "utf8").replace(/^\uFEFF/, "").trim().split("\r\n");
@@ -161,16 +205,31 @@ test("print page for a period shows only professionals with entries", async ({ p
   await expect(page.locator("tr[data-kind]")).toHaveCount(6);
 });
 
-test.describe("empty org", () => {
+test.describe("empty org (commission off)", () => {
   test.use({ scenario: "empty" });
 
-  test("closing empty state leads to the rules tab", async ({ page }) => {
+  test("only the report tab; turning the switch on reveals the commission tabs", async ({ page, hits }) => {
+    const puts: unknown[] = [];
+    await page.route(API("settings"), (r) => {
+      if (r.request().method() !== "PUT") return r.fallback();
+      puts.push(r.request().postDataJSON());
+      return r.fulfill({ json: { enabled: true, includeRetainedDeposit: false } });
+    });
     await page.goto("/dashboard/comissoes");
+    await expect(page.getByText("Nenhum profissional cadastrado")).toBeVisible();
+    await expect(page.getByRole("tab")).toHaveText(["Atendimentos"]);
+    const sw = page.getByRole("switch", { name: "Usar comissão" });
+    await expect(sw).toHaveAttribute("aria-checked", "false");
+    expect(Object.keys(hits).filter((k) => k.startsWith("commissions/") && k !== "commissions/settings")).toEqual([]);
+
+    await sw.click();
+    await expect(page.getByText("Comissão ligada.")).toBeVisible();
+    expect(puts).toEqual([{ enabled: true }]);
+    await expect(page.getByRole("tab")).toHaveText(["Atendimentos", "Fechamento", "Regras", "Histórico"]);
+    await page.getByRole("tab", { name: "Fechamento" }).click();
     await expect(page.getByText("Nenhum profissional com comissão ativa")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Exportar CSV" })).toHaveCount(0);
     await page.getByRole("button", { name: "Configurar regras" }).click();
     await expect(page.getByRole("tab", { name: "Regras" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("Nenhum profissional cadastrado")).toBeVisible();
     await page.getByRole("tab", { name: "Histórico" }).click();
     await expect(page.getByText("Nenhum pagamento registrado")).toBeVisible();
   });
@@ -181,7 +240,7 @@ test.describe("API error", () => {
 
   test("shows a retry state", async ({ page }) => {
     await page.goto("/dashboard/comissoes");
-    await expect(page.getByText("Não foi possível carregar as comissões.")).toBeVisible();
+    await expect(page.getByText("Não foi possível carregar os atendimentos.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
   });
 });
@@ -191,8 +250,8 @@ test.describe("staff", () => {
 
   test("has no menu entry, sees the admin-only notice and never calls the API", async ({ page, hits }) => {
     await page.goto("/dashboard/comissoes");
-    await expect(page.getByText("Só administradores da clínica veem e configuram comissões.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Comissões" })).toHaveCount(0);
-    expect(Object.keys(hits).filter((k) => k.startsWith("commissions"))).toEqual([]);
+    await expect(page.getByText("Só administradores da clínica veem o desempenho e configuram comissões.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Desempenho" })).toHaveCount(0);
+    expect(Object.keys(hits).filter((k) => k.startsWith("commissions") || k === "performance")).toEqual([]);
   });
 });

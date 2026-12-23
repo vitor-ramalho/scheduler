@@ -13,7 +13,7 @@ import {
   PanelLeft,
   Tag,
   Users,
-  Wallet,
+  BarChart3,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ const NAV = [
   { href: "/dashboard/lembretes", key: "lembretes", icon: Bell },
   { href: "/dashboard/agendamento-online", key: "agendamentoOnline", icon: Link2 },
   { href: "/dashboard/integracoes", key: "integracoes", icon: Plug },
-  { href: "/dashboard/comissoes", key: "comissoes", icon: Wallet, adminOnly: true },
+  { href: "/dashboard/comissoes", key: "comissoes", icon: BarChart3, adminOnly: true },
 ] as const;
 
 function Brand({ collapsed }: { collapsed: boolean }) {

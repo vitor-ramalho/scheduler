@@ -78,9 +78,37 @@ export const fetchStatement = async (from: string, to: string): Promise<Statemen
 export const fetchRules = async (): Promise<CommissionRule[]> => (await api.get("/commissions/rules")).data;
 export const saveRule = async (professionalId: string, body: Omit<CommissionRule, "professionalId" | "professionalName">): Promise<CommissionRule> =>
   (await api.put(`/commissions/rules/${professionalId}`, body)).data;
-export const fetchSettings = async (): Promise<{ includeRetainedDeposit: boolean }> => (await api.get("/commissions/settings")).data;
-export const saveSettings = async (body: { includeRetainedDeposit: boolean }): Promise<{ includeRetainedDeposit: boolean }> =>
+/** `enabled` = "Usar comissão" (org switch, off by default). */
+export interface CommissionSettings { enabled: boolean; includeRetainedDeposit: boolean }
+export const fetchSettings = async (): Promise<CommissionSettings> => (await api.get("/commissions/settings")).data;
+export const saveSettings = async (body: Partial<CommissionSettings>): Promise<CommissionSettings> =>
   (await api.put("/commissions/settings", body)).data;
+
+/** "Atendimentos por profissional": always available, independent of the commission switch. */
+export interface PerformanceAppointment {
+  appointmentId: string;
+  startDate: string;
+  status: "realizado" | "faltou" | "cancelado";
+  priceCents: number | null;
+  serviceName: string | null;
+  clientName: string | null;
+}
+export interface PerformanceTotals {
+  realizados: number;
+  faltas: number;
+  cancelados: number;
+  revenueCents: number;
+  averageTicketCents: number | null;
+  unpriced: number;
+}
+export interface ProfessionalPerformance extends PerformanceTotals {
+  professionalId: string;
+  professionalName: string;
+  appointments: PerformanceAppointment[];
+}
+export interface PerformanceReport { from: string; to: string; professionals: ProfessionalPerformance[]; total: PerformanceTotals }
+export const fetchPerformance = async (from: string, to: string): Promise<PerformanceReport> =>
+  (await api.get("/performance", { params: { from, to } })).data;
 export const createAdjustment = async (body: { professionalId: string; amountCents: number; reason: string }) =>
   (await api.post("/commissions/adjustments", body)).data;
 export const createClosing = async (body: {

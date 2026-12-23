@@ -11,7 +11,7 @@
       "lembretes": "Reminders",
       "integracoes": "Integrations",
       "agendamentoOnline": "Online booking",
-      "comissoes": "Commissions"
+      "comissoes": "Performance"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -1172,13 +1172,14 @@
     }
   },
   "Comissoes": {
-    "title": "Commissions",
-    "subtitle": "How much each professional generated and how much you owe, from completed appointments.",
-    "adminOnly": "Only clinic admins see and configure commissions. Ask an admin.",
+    "title": "Performance",
+    "subtitle": "Each professional's appointments in the period and, if you use it, the commission to pay.",
+    "adminOnly": "Only clinic admins see performance and configure commissions. Ask an admin.",
     "loadError": "Could not load commissions.",
     "retry": "Try again",
     "tabs": {
-      "label": "Commission sections",
+      "label": "Performance sections",
+      "atendimentos": "Appointments",
       "fechamento": "Closing",
       "regras": "Rules",
       "historico": "History"
@@ -1359,6 +1360,55 @@
         "Reason"
       ],
       "total": "TOTAL"
+    },
+    "switch": {
+      "title": "Commission",
+      "label": "Use commission",
+      "help": "Optional. When on, completed appointments generate commission per professional (rules, closing and history). Turning it off keeps entries; turning it back on does not recalculate the past.",
+      "on": "Commission on.",
+      "off": "Commission off. History was kept.",
+      "failed": "Could not save. Try again."
+    },
+    "performance": {
+      "help": "Completed appointments, no-shows and cancellations per professional. Revenue adds up the service price at the moment the appointment was marked completed.",
+      "loadError": "Could not load the appointments.",
+      "emptyTitle": "No professionals yet",
+      "emptyBody": "Add professionals to follow each one's appointments.",
+      "noAppointments": "No completed, no-show or cancelled appointment in this period.",
+      "realizados": "Completed",
+      "faltas": "No-shows",
+      "cancelados": "Cancelled",
+      "revenue": "Revenue",
+      "averageTicket": "Average ticket",
+      "expand": "Show {name}'s appointments",
+      "collapse": "Hide {name}'s appointments",
+      "unpricedCount": "{count, plural, one {# without price} other {# without price}}",
+      "noPrice": "No price",
+      "noPriceHelp": "Service had no price when completed: counts as an appointment but adds nothing to revenue.",
+      "date": "Date",
+      "service": "Service",
+      "client": "Client",
+      "status": "Status",
+      "price": "Price",
+      "statuses": {
+        "realizado": "Completed",
+        "faltou": "No-show",
+        "cancelado": "Cancelled"
+      },
+      "printTitle": "Appointments per professional",
+      "csv": {
+        "file": "appointments_{from}_{to}.csv",
+        "header": [
+          "Date",
+          "Professional",
+          "Service",
+          "Client",
+          "Status",
+          "Price (R$)"
+        ],
+        "total": "TOTAL",
+        "counts": "{realizados} completed · {faltas} no-shows · {cancelados} cancelled"
+      }
     }
   }
 }

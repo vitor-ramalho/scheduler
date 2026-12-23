@@ -81,6 +81,26 @@ const entry = (o: Record<string, unknown>) => ({
   reason: null, reversalOfId: null, reversed: false, closingId: null, createdAt: at(16), createdByName: null,
   status: "aberto", late: false, noPrice: false, kind: "servico", ...o,
 });
+const perfAppt = (appointmentId: string, startDate: string, status: string, priceCents: number | null, serviceName = "Limpeza") =>
+  ({ appointmentId, startDate, status, priceCents, serviceName, clientName: "Ana Souza" });
+export const performanceReport = {
+  from: "2026-12-01", to: "2026-12-31",
+  professionals: [
+    { professionalId: "p1", professionalName: "Dra. Carla Mendes", realizados: 3, faltas: 1, cancelados: 1, revenueCents: 30100,
+      averageTicketCents: 15050, unpriced: 1,
+      appointments: [
+        perfAppt("pa1", "2026-12-02T13:00:00.000Z", "realizado", 15050),
+        perfAppt("pa2", "2026-12-03T13:00:00.000Z", "realizado", 15050),
+        perfAppt("pa3", "2026-12-04T13:00:00.000Z", "realizado", null, "Avaliação"),
+        perfAppt("pa4", "2026-12-05T13:00:00.000Z", "faltou", null),
+        perfAppt("pa5", "2026-12-06T13:00:00.000Z", "cancelado", null),
+      ] },
+    { professionalId: "p2", professionalName: "Rafael Costa", realizados: 1, faltas: 0, cancelados: 0, revenueCents: 8000,
+      averageTicketCents: 8000, unpriced: 0, appointments: [perfAppt("pb1", "2026-12-09T14:00:00.000Z", "realizado", 8000, "Canal")] },
+  ],
+  total: { realizados: 4, faltas: 1, cancelados: 1, revenueCents: 38100, averageTicketCents: 12700, unpriced: 1 },
+};
+
 export const commissionStatement = {
   from: "2026-12-01", to: "2026-12-31",
   professionals: [
@@ -145,8 +165,9 @@ const filled: Record<string, unknown> = {
   "whatsapp/conversations": handoffRows,
   "commissions/statement": commissionStatement,
   "commissions/rules": commissionRules,
-  "commissions/settings": { includeRetainedDeposit: false },
+  "commissions/settings": { enabled: true, includeRetainedDeposit: false },
   "commissions/closings": commissionClosings,
+  performance: performanceReport,
 };
 
 const empty: Record<string, unknown> = {
@@ -169,8 +190,9 @@ const empty: Record<string, unknown> = {
   "whatsapp/conversations": [],
   "commissions/statement": { from: "2026-12-01", to: "2026-12-31", professionals: [] },
   "commissions/rules": [],
-  "commissions/settings": { includeRetainedDeposit: false },
+  "commissions/settings": { enabled: false, includeRetainedDeposit: false },
   "commissions/closings": [],
+  performance: { from: "2026-12-01", to: "2026-12-31", professionals: [], total: { realizados: 0, faltas: 0, cancelados: 0, revenueCents: 0, averageTicketCents: null, unpriced: 0 } },
 };
 
 /** Intercepts every backend call (NEXT_PUBLIC_API_URL host) so no real API is needed. Returns the per-path request counter. */
