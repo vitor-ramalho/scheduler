@@ -50,3 +50,17 @@ export function clinicMonthRange(now: Date, offset = 0): [Date, Date] {
     zonedMidnight(year, month + offset + 1, 1),
   ];
 }
+
+const YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** [start of `from`, end of `to`) for inclusive clinic calendar dates YYYY-MM-DD. */
+export function clinicDateRange(from: string, to: string): [Date, Date] {
+  const parse = (s: string) => {
+    const m = YMD.exec(s);
+    if (!m) throw new RangeError(`invalid date: ${s}`);
+    return [Number(m[1]), Number(m[2]), Number(m[3])] as const;
+  };
+  const [fy, fm, fd] = parse(from);
+  const [ty, tm, td] = parse(to);
+  return [zonedMidnight(fy, fm, fd), zonedMidnight(ty, tm, td + 1)];
+}
