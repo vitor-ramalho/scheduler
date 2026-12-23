@@ -101,6 +101,8 @@ export class DepositService {
         brCode,
         refundMinNoticeH: cfg.refundMinNoticeH,
         policyText: cfg.policyText,
+        // app clock, like confirmedAt: "time to pay" must not mix it with the DB clock (timestamp w/o tz)
+        createdAt: now,
       }),
     );
   }
