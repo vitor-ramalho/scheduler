@@ -534,8 +534,6 @@ describe('Commissions (real Postgres)', () => {
     const input = {
       organizationId: w.org.id,
       appointmentId: ap.id,
-      professionalId: w.P.id,
-      serviceId: w.S2.id,
       amountCents: 2000,
     };
     expect(await w.commissions.getSettings(w.org.id)).toEqual({
@@ -553,7 +551,18 @@ describe('Commissions (real Postgres)', () => {
     await w.ledger.onDepositRetained(input);
     const list = await w.entries({ kind: 'sinal_retido' });
     expect(list).toHaveLength(1);
+    const other = await world();
+    await other.commissions.updateSettings(other.org.id, {
+      includeRetainedDeposit: true,
+    });
+    await other.ledger.onDepositRetained({
+      ...input,
+      organizationId: other.org.id,
+    });
+    expect(await other.entries()).toHaveLength(0);
     expect(list[0]).toMatchObject({
+      professionalId: w.P.id,
+      serviceName: 'Barba',
       baseCents: 2000,
       bps: 5000,
       amountCents: 1000,

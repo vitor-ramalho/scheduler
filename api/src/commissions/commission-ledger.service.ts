@@ -9,11 +9,10 @@ import { CommissionRule } from './entities/commission-rule.entity';
 import { CommissionServiceRate } from './entities/commission-service-rate.entity';
 import { CommissionSettings } from './entities/commission-settings.entity';
 
+// Professional and service come from the appointment itself (org-scoped), never from the caller.
 export interface DepositRetainedInput {
   organizationId: string;
   appointmentId: string;
-  professionalId: string;
-  serviceId: string | null;
   amountCents: number;
   actorUserId?: string | null;
 }
@@ -94,12 +93,19 @@ export class CommissionLedgerService {
       where: { organizationId: input.organizationId },
     });
     if (!settings?.includeRetainedDeposit) return;
+    const [a] = await manager.query<AppointmentRow[]>(
+      `SELECT a."professionalId", a."serviceId", s."name" AS "serviceName"
+       FROM "appointments" a LEFT JOIN "services" s ON s."id" = a."serviceId"
+       WHERE a."id" = $1 AND a."organizationId" = $2`,
+      [input.appointmentId, input.organizationId],
+    );
+    if (!a) return;
     await this.insertEntry(manager, {
       organizationId: input.organizationId,
-      professionalId: input.professionalId,
+      professionalId: a.professionalId,
       appointmentId: input.appointmentId,
-      serviceId: input.serviceId,
-      serviceName: null,
+      serviceId: a.serviceId,
+      serviceName: a.serviceName,
       kind: 'sinal_retido',
       baseCents: input.amountCents,
       occurredAt: new Date(),

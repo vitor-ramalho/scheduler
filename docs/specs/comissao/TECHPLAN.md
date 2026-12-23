@@ -1,5 +1,5 @@
 # Tech plan — Comissão por profissional   (← PRD: ./PRD.md)
-Status: draft 2026-12-23 · branch `feat/comissao` (from main `858783d`) · worktree `scheduler-comissao`
+Status: approved 2026-12-23 (built; see "As built" at the end and STATUS.md) · branch `feat/comissao` (from main `858783d`) · worktree `scheduler-comissao`
 
 ## Approach
 **Novo módulo `api/src/commissions/`, isolado em tabelas próprias.** O único ponto de contato com código
@@ -156,3 +156,22 @@ Dinheiro sempre em centavos no JSON; % como string `"40.00"`. DTOs com `class-va
 - **Atrasados:** um atendimento antigo concluído depois de o período ser pago entra no próximo fechamento
   (sinalizado), nunca reabre o pago.
 - Sem push/deploy. Merge após sign-off; ordem sugerida: link/sinal primeiro, depois comissão (rebase simples).
+
+## As built — deviations from the plan above (2026-12-23)
+- **Percent stored as integer basis points** (`defaultBps`, `bps` int, CHECK 0..10000) instead of `numeric(5,2)`:
+  exact integer math end to end; the API still speaks percent numbers (`40`, `33.33`).
+- **Ledger sync is a state-based `reconcile(org, appointmentId, actor)`**, one localized call after the save in
+  `updateStatus` (and in `updateDetails` when the professional changes), not a transaction around the save. It
+  locks the appointment row, re-reads the committed status and makes the ledger match it, so repeats and racing
+  requests converge on the last committed status (e2e "converges on the last committed status"). Trade-off: if
+  the ledger write fails, the status is already saved and the request returns 500; re-sending the same status
+  heals it (idempotent). Chosen to keep the merge with the PIX branch trivial (Stakeholder ask).
+- **Deposit hook takes only** `{ organizationId, appointmentId, amountCents, actorUserId? }` (+ optional
+  `EntityManager`); professional and service are read from the org-scoped appointment, so a caller cannot attach
+  a deposit to another org's professional.
+- **Period presets are computed in the client** (`client/src/app/dashboard/comissoes/lib.ts`); the API takes
+  inclusive `from`/`to` calendar dates and converts them with `clinicDateRange` (new, in `clinic-time.ts`).
+- **No `GET /closings/:id` CSV/PDF on the server**: CSV is built in the browser (`;`-separated, BOM, decimal
+  comma); print = `/dashboard/comissoes/imprimir` (`?from&to` or `?closing=id`) + `window.print()`.
+- FKs to `professionals` from entries/closings use the default NO ACTION (not RESTRICT) so deleting an org still
+  cascades; `paidByUserId`/`createdByUserId` have no FK on purpose (audit outlives a removed user).

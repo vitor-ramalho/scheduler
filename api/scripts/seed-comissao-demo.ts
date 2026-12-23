@@ -94,15 +94,13 @@ async function main() {
       start: '09:00',
       end: '19:00',
     }));
-    const [carlos, diego, rafael] = await ds
-      .getRepository(Professional)
-      .save(
-        ['Carlos', 'Diego', 'Rafael'].map((name) => ({
-          name,
-          workingHours: hours,
-          organization: org,
-        })),
-      );
+    const [carlos, diego, rafael] = await ds.getRepository(Professional).save(
+      ['Carlos', 'Diego', 'Rafael'].map((name) => ({
+        name,
+        workingHours: hours,
+        organization: org,
+      })),
+    );
     const svc = await ds.getRepository(Service).save([
       {
         name: 'Corte',
@@ -141,24 +139,22 @@ async function main() {
       },
     ]);
     const [corte, barba, combo, degrade, hidratacao] = svc;
-    const clients = await ds
-      .getRepository(Client)
-      .save(
-        [
-          'Ana Souza',
-          'Bruno Lima',
-          'Caio Rocha',
-          'Davi Melo',
-          'Enzo Prado',
-          'Felipe Dias',
-          'Gustavo Reis',
-          'Heitor Alves',
-        ].map((name, i) => ({
-          name,
-          phone: `1197000000${i}`,
-          organization: org,
-        })),
-      );
+    const clients = await ds.getRepository(Client).save(
+      [
+        'Ana Souza',
+        'Bruno Lima',
+        'Caio Rocha',
+        'Davi Melo',
+        'Enzo Prado',
+        'Felipe Dias',
+        'Gustavo Reis',
+        'Heitor Alves',
+      ].map((name, i) => ({
+        name,
+        phone: `1197000000${i}`,
+        organization: org,
+      })),
+    );
 
     const commissions = new CommissionsService(ds);
     await commissions.updateRule(org.id, carlos.id, {
@@ -184,7 +180,7 @@ async function main() {
       ds.getRepository(Service),
       {} as unknown as EmailService,
       {
-        enqueueOnRealizado: async () => undefined,
+        enqueueOnRealizado: () => Promise.resolve(),
       } as unknown as OsOutboxService,
       new CommissionLedgerService(ds),
     );
