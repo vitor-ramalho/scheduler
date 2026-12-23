@@ -81,6 +81,10 @@ export class Appointment {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  // Service price (cents) snapshot taken when the appointment becomes `realizado`; null otherwise or unpriced.
+  @Column({ type: 'int', nullable: true })
+  priceCents: number | null;
+
   // Bearer secret of the customer's booking page (link bookings only). Never sent to the panel.
   @Exclude()
   @Column({ type: 'varchar', length: 64, nullable: true })

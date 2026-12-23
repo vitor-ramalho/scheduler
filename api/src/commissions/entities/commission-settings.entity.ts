@@ -6,6 +6,10 @@ export class CommissionSettings {
   @PrimaryColumn('uuid')
   organizationId: string;
 
+  // "Usar comissão": OFF = no ledger writes and the commission routes refuse; history is kept.
+  @Column({ default: false })
+  enabled: boolean;
+
   @Column({ default: false })
   includeRetainedDeposit: boolean;
 

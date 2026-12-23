@@ -125,7 +125,10 @@ async function main() {
       actor: { type: 'user' as const, userId: owner.id },
     };
     // the retained-deposit commission is on for the demo (it is off by default)
-    await commissions.updateSettings(org.id, { includeRetainedDeposit: true });
+    await commissions.updateSettings(org.id, {
+      enabled: true, // demo turns "Usar comissão" on (default is off)
+      includeRetainedDeposit: true,
+    });
 
     // 30 appointments: 14 last month, 16 this month; past ones mostly realizado, future ones booked.
     const now = new Date();

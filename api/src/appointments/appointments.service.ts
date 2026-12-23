@@ -257,6 +257,15 @@ export class AppointmentsService {
     const becameRealizado =
       status === 'realizado' && appointment.status !== 'realizado';
     appointment.status = status;
+    // Price snapshot for the performance report: taken on entering realizado, dropped on leaving it.
+    if (becameRealizado) {
+      appointment.priceCents =
+        appointment.service?.price == null
+          ? null
+          : Math.round(Number(appointment.service.price) * 100);
+    } else if (status !== 'realizado') {
+      appointment.priceCents = null;
+    }
     // Status, deposit policy and audit trail commit together.
     const saved = await this.appointmentRepository.manager.transaction(
       async (em) => {
@@ -284,7 +293,11 @@ export class AppointmentsService {
       },
     );
     // State-based and idempotent: re-sending the same status heals a ledger write that failed.
-    await this.commissions.reconcile(organizationId, id, change.actor.userId ?? undefined);
+    await this.commissions.reconcile(
+      organizationId,
+      id,
+      change.actor.userId ?? undefined,
+    );
     if (becameRealizado) await this.osOutbox.enqueueOnRealizado(saved);
     return this.toListItem(saved);
   }

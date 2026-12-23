@@ -670,6 +670,11 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
   it('integration: retained deposit feeds the commission only when the setting is on; devolvido reverses it', async () => {
     if (!ds) return;
     const w = await world({ deposit: true, pros: 2 });
+    await http()
+      .put('/api/commissions/settings')
+      .set(w.admin.auth)
+      .send({ enabled: true })
+      .expect(200);
     for (const p of w.pros) {
       await http()
         .put(`/api/commissions/rules/${p.id}`)
@@ -754,6 +759,11 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
   it('integration: a no-show corrected to realizado puts the deposit back to pago and keeps only the service commission', async () => {
     if (!ds) return;
     const w = await world({ deposit: true });
+    await http()
+      .put('/api/commissions/settings')
+      .set(w.admin.auth)
+      .send({ enabled: true })
+      .expect(200);
     await http()
       .put(`/api/commissions/rules/${w.pros[0].id}`)
       .set(w.admin.auth)
@@ -977,7 +987,8 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
       waId: null,
       whatsappConsentAt: null,
     });
-    expect(c.phone).not.toMatch(/\d{8}/);
+    // exact value: a uuid can contain 8 digits in a row, so a "no phone-like digits" regex was flaky (~5%)
+    expect(c.phone).toBe(`removido-${appt.client.id}`);
     expect(
       await ds.getRepository(Appointment).count({ where: { id: appt.id } }),
     ).toBe(1);

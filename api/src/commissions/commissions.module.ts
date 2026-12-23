@@ -13,6 +13,8 @@ import { CommissionSettings } from './entities/commission-settings.entity';
 import { CommissionLedgerService } from './commission-ledger.service';
 import { CommissionsController } from './commissions.controller';
 import { CommissionsService } from './commissions.service';
+import { PerformanceController } from './performance.controller';
+import { PerformanceService } from './performance.service';
 
 @Module({
   imports: [
@@ -28,10 +30,11 @@ import { CommissionsService } from './commissions.service';
       CommissionClosing,
     ]),
   ],
-  controllers: [CommissionsController],
+  controllers: [CommissionsController, PerformanceController],
   providers: [
     CommissionsService,
     CommissionLedgerService,
+    PerformanceService,
     OrganizationEnabledGuard,
     RolesGuard,
   ],

@@ -85,24 +85,47 @@ export class CommissionsService {
     const s = await this.m.findOne(CommissionSettings, {
       where: { organizationId },
     });
-    return { includeRetainedDeposit: s?.includeRetainedDeposit ?? false };
+    return {
+      enabled: s?.enabled ?? false,
+      includeRetainedDeposit: s?.includeRetainedDeposit ?? false,
+    };
   }
 
+  /** Partial update; turning the switch off never deletes entries, turning it on never backfills. */
   async updateSettings(
     organizationId: string,
     dto: UpdateCommissionSettingsDto,
   ) {
+    const current = await this.getSettings(organizationId);
     await this.m.upsert(
       CommissionSettings,
-      { organizationId, includeRetainedDeposit: dto.includeRetainedDeposit },
+      {
+        organizationId,
+        enabled: dto.enabled ?? current.enabled,
+        includeRetainedDeposit:
+          dto.includeRetainedDeposit ?? current.includeRetainedDeposit,
+      },
       ['organizationId'],
     );
     return this.getSettings(organizationId);
   }
 
+  /** Commission routes refuse while the org's "Usar comissão" switch is off. */
+  async assertEnabled(organizationId: string) {
+    if (!(await this.getSettings(organizationId)).enabled) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'COMMISSION_DISABLED',
+        message:
+          'A comissão está desligada nesta empresa. Ligue "Usar comissão" em Desempenho para usar regras, fechamento e histórico.',
+      });
+    }
+  }
+
   // ---- rules ----------------------------------------------------------------------------------------------
 
   async listRules(organizationId: string) {
+    await this.assertEnabled(organizationId);
     const [professionals, rules, rates] = await Promise.all([
       this.m.find(Professional, {
         where: { organization: { id: organizationId } },
@@ -134,6 +157,7 @@ export class CommissionsService {
     professionalId: string,
     dto: UpdateCommissionRuleDto,
   ) {
+    await this.assertEnabled(organizationId);
     await this.dataSource.transaction(async (m) => {
       await this.assertProfessional(m, organizationId, professionalId);
       const serviceIds = dto.overrides.map((o) => o.serviceId);
@@ -178,6 +202,7 @@ export class CommissionsService {
    * entries of the period already locked by a paid closing.
    */
   async statement(organizationId: string, from: string, to: string) {
+    await this.assertEnabled(organizationId);
     const [start, end] = clinicDateRange(from, to);
     const [professionals, rules, rows] = await Promise.all([
       this.m.find(Professional, {
@@ -270,6 +295,7 @@ export class CommissionsService {
     actorUserId: string,
     dto: CreateAdjustmentDto,
   ) {
+    await this.assertEnabled(organizationId);
     await this.assertProfessional(this.m, organizationId, dto.professionalId);
     const saved = await this.m.save(
       this.m.create(CommissionEntry, {
@@ -300,6 +326,7 @@ export class CommissionsService {
     actorUserId: string,
     dto: CreateClosingDto,
   ) {
+    await this.assertEnabled(organizationId);
     if (dto.from > dto.to)
       throw new BadRequestException('from must not be after to');
     const [, end] = clinicDateRange(dto.from, dto.to);
@@ -342,6 +369,7 @@ export class CommissionsService {
   }
 
   async listClosings(organizationId: string, professionalId?: string) {
+    await this.assertEnabled(organizationId);
     return this.m.query<ClosingRow[]>(
       `${CLOSING_SELECT}
        WHERE cl."organizationId" = $1 AND ($2::uuid IS NULL OR cl."professionalId" = $2)
@@ -352,6 +380,7 @@ export class CommissionsService {
   }
 
   async getClosing(organizationId: string, id: string) {
+    await this.assertEnabled(organizationId);
     const [closing] = await this.m.query<ClosingRow[]>(
       `${CLOSING_SELECT}
        WHERE cl."organizationId" = $1 AND cl."id" = $2`,

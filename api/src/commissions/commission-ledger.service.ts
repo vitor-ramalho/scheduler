@@ -40,6 +40,7 @@ export class CommissionLedgerService {
     appointmentId: string,
     actorUserId?: string | null,
   ): Promise<void> {
+    if (!(await this.isEnabled(organizationId))) return;
     await this.dataSource.transaction(async (m) => {
       const [a] = await m.query<AppointmentRow[]>(
         `SELECT a."status", a."professionalId", a."serviceId", a."startDate", s."name" AS "serviceName", s."price"
@@ -92,7 +93,7 @@ export class CommissionLedgerService {
     const settings = await manager.findOne(CommissionSettings, {
       where: { organizationId: input.organizationId },
     });
-    if (!settings?.includeRetainedDeposit) return;
+    if (!settings?.enabled || !settings.includeRetainedDeposit) return;
     const [a] = await manager.query<AppointmentRow[]>(
       `SELECT a."professionalId", a."serviceId", s."name" AS "serviceName"
        FROM "appointments" a LEFT JOIN "services" s ON s."id" = a."serviceId"
@@ -121,6 +122,7 @@ export class CommissionLedgerService {
     >,
     manager: EntityManager = this.dataSource.manager,
   ): Promise<void> {
+    if (!(await this.isEnabled(input.organizationId, manager))) return;
     const live = await manager.findOne(CommissionEntry, {
       where: {
         organizationId: input.organizationId,
@@ -131,6 +133,17 @@ export class CommissionLedgerService {
       lock: { mode: 'pessimistic_write' },
     });
     if (live) await this.reverse(manager, live, input.actorUserId ?? null);
+  }
+
+  // "Usar comissão" off: the ledger is frozen (no new entries, no reversals); history stays as it was.
+  private async isEnabled(
+    organizationId: string,
+    m: EntityManager = this.dataSource.manager,
+  ) {
+    const s = await m.findOne(CommissionSettings, {
+      where: { organizationId },
+    });
+    return s?.enabled ?? false;
   }
 
   // Snapshot of rule + price at this moment; no entry when the professional's commission is off.

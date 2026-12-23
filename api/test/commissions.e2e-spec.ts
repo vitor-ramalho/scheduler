@@ -1,4 +1,5 @@
 // Real Postgres (DATABASE_URL). Skips when Postgres is unreachable.
+import { CommissionSettings } from '../src/commissions/entities/commission-settings.entity';
 import { DepositService } from '../src/deposits/deposit.service';
 import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 import { ConflictException, NotFoundException } from '@nestjs/common';
@@ -64,6 +65,10 @@ describe('Commissions (real Postgres)', () => {
       .getRepository(Organization)
       .save({ name: tag, slug: tag, enabled: true });
     orgIds.push(org.id);
+    // "Usar comissão" is OFF by default; these tests exercise the ledger, so it is turned on.
+    await d
+      .getRepository(CommissionSettings)
+      .save({ organizationId: org.id, enabled: true });
     const admin = await d.getRepository(User).save({
       email: `${tag}@test.local`,
       firstName: 'Dona',
@@ -526,6 +531,7 @@ describe('Commissions (real Postgres)', () => {
       }),
     ).rejects.toThrow(NotFoundException);
     expect(await b.commissions.getSettings(b.org.id)).toEqual({
+      enabled: true,
       includeRetainedDeposit: false,
     });
     // A status change addressed with B's org never touches A's ledger.
@@ -547,6 +553,7 @@ describe('Commissions (real Postgres)', () => {
       amountCents: 2000,
     };
     expect(await w.commissions.getSettings(w.org.id)).toEqual({
+      enabled: true,
       includeRetainedDeposit: false,
     });
     await w.ledger.onDepositRetained(input);

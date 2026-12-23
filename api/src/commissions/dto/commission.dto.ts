@@ -45,9 +45,15 @@ const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
 export class UpdateCommissionSettingsDto {
-  @ApiProperty()
+  @ApiProperty({ required: false, description: '"Usar comissão" (org switch)' })
+  @IsOptional()
   @IsBoolean()
-  includeRetainedDeposit: boolean;
+  enabled?: boolean;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  includeRetainedDeposit?: boolean;
 }
 
 const Percent = () =>
