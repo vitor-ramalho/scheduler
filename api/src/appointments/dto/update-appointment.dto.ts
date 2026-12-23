@@ -9,7 +9,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import {
-  APPOINTMENT_STATUSES,
+  PANEL_STATUSES,
   AppointmentStatus,
 } from '../entities/appointment.entity';
 
@@ -37,8 +37,8 @@ export class UpdateAppointmentDto {
 }
 
 export class UpdateStatusDto {
-  @ApiPropertyOptional({ enum: APPOINTMENT_STATUSES })
+  @ApiPropertyOptional({ enum: PANEL_STATUSES })
   @IsNotEmpty()
-  @IsEnum(APPOINTMENT_STATUSES)
+  @IsEnum(PANEL_STATUSES)
   status: AppointmentStatus;
 }

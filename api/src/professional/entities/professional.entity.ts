@@ -35,6 +35,13 @@ export class Professional {
   @Column({ type: 'jsonb', default: () => "'[]'" })
   workingHours: WorkingHours[];
 
+  @Column({ default: true })
+  onlineVisible: boolean;
+
+  // 'off' = never charge a deposit for this professional.
+  @Column({ type: 'varchar', length: 10, default: 'inherit' })
+  depositMode: 'inherit' | 'off';
+
   @ManyToOne(() => Organization, (organization) => organization.professionals)
   organization: Organization;
 

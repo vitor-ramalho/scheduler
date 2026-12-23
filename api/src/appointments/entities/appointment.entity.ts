@@ -5,11 +5,14 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  OneToOne,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { Client } from '../../clients/entities/client.entity';
 import { Professional } from '../../professional/entities/professional.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { Service } from '../../services/entities/service.entity';
+import { AppointmentDeposit } from '../../booking/entities/appointment-deposit.entity';
 
 export const APPOINTMENT_STATUSES = [
   'agendado',
@@ -17,10 +20,16 @@ export const APPOINTMENT_STATUSES = [
   'realizado',
   'faltou',
   'cancelado',
+  'aguardando_sinal',
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+// The panel never sets aguardando_sinal by hand: only the deposit flow does.
+export const PANEL_STATUSES = APPOINTMENT_STATUSES.filter(
+  (s) => s !== 'aguardando_sinal',
+);
 
-export const APPOINTMENT_SOURCES = ['agenda', 'whatsapp'] as const;
+// 'agenda' is shown as "Painel" in the UI.
+export const APPOINTMENT_SOURCES = ['agenda', 'whatsapp', 'link_publico'] as const;
 export type AppointmentSource = (typeof APPOINTMENT_SOURCES)[number];
 
 @Entity({ name: 'appointments' })
@@ -67,6 +76,14 @@ export class Appointment {
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;
+
+  // Bearer secret of the customer's booking page (link bookings only). Never sent to the panel.
+  @Exclude()
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  publicToken: string | null;
+
+  @OneToOne(() => AppointmentDeposit, (d) => d.appointment)
+  deposit?: AppointmentDeposit | null;
 
   @CreateDateColumn()
   createdAt: Date;

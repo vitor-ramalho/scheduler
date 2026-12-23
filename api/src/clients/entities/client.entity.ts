@@ -12,7 +12,7 @@ import { Organization } from '../../organizations/entities/organization.entity';
 import { User } from '../../users/entities/user.entity';
 import { Appointment } from '../../appointments/entities/appointment.entity';
 
-export const WHATSAPP_CONSENT_SOURCES = ['recepcao', 'whatsapp'] as const;
+export const WHATSAPP_CONSENT_SOURCES = ['recepcao', 'whatsapp', 'link_publico'] as const;
 export type WhatsappConsentSource = (typeof WHATSAPP_CONSENT_SOURCES)[number];
 
 @Entity({ name: 'clients' })

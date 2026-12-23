@@ -11,6 +11,12 @@ import {
 import { Organization } from '../../organizations/entities/organization.entity';
 import { Professional } from '../../professional/entities/professional.entity';
 
+export interface ServiceDepositOverride {
+  enabled: boolean;
+  kind?: 'fixed' | 'percent';
+  value?: number; // cents when fixed, 1-100 when percent
+}
+
 @Entity({ name: 'services' })
 export class Service {
   @PrimaryGeneratedColumn('uuid')
@@ -37,6 +43,17 @@ export class Service {
 
   @Column({ default: true })
   active: boolean;
+
+  // Shown on self-service channels (public link and WhatsApp bot).
+  @Column({ default: true })
+  onlineVisible: boolean;
+
+  @Column({ default: false })
+  hidePrice: boolean;
+
+  // null = follow the organization's deposit rule.
+  @Column({ type: 'jsonb', nullable: true })
+  deposit: ServiceDepositOverride | null;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   organization: Organization;

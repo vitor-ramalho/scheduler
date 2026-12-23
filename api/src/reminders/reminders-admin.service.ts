@@ -59,7 +59,8 @@ export class RemindersAdminService {
     };
     const { whatsappBooking, ...reminders } = next;
     await this.orgs.update(organizationId, {
-      settings: { reminders, whatsappBooking },
+      // keep the other keys (booking, deposit) of the same jsonb
+      settings: { ...org.settings, reminders, whatsappBooking },
     });
     return next;
   }
