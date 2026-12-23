@@ -1,6 +1,28 @@
 # STATUS — Comissão por profissional   (← [PRD](./PRD.md) · [TECHPLAN](./TECHPLAN.md))
 Branch `feat/comissao` (worktree `scheduler-comissao`, from main `858783d`) · 2026-12-23 · not pushed, not deployed.
 
+## Amendment A1 (2026-12-23, branch `feat/agendador-paridade`) — comissão opcional + relatório de atendimentos
+See [PRD § Amendment A1](./PRD.md#amendment-a1--comissão-opcional--atendimentos-por-profissional-2026-12-23).
+- Migration `1768400000000-PerformanceReport`: `commission_settings.enabled` (default false) + `appointments.priceCents`
+  + backfill of existing `realizado` rows from the **current** service price (approximation, see A1.5).
+- API: `CommissionsService.assertEnabled` (409 `COMMISSION_DISABLED`) on every commission route except settings;
+  ledger hooks no-op while off; `GET /api/performance` (`performance.ts` pure aggregation + `PerformanceService` SQL
+  over appointments only). Price snapshot in `AppointmentsService.updateStatus`.
+- Client: "Desempenho" page — default tab "Atendimentos" (`PerformanceTab`, `PerformanceTable`, CSV
+  `buildPerformanceCsv`, print `imprimir?report=atendimentos`), switch card on top, commission tabs only when on.
+- Demo seed turns the switch on (before setting rules) and the base seed's `realizado` row carries its price.
+- Executed 2026-12-23: API unit **50 suites, 380/380**; API e2e **55/56** (only the known `AppController GET /`);
+  new `performance.e2e-spec.ts` 3/3 (OFF: no entry + 409s + report counts with price; OFF→ON no backfill, ON creates
+  entries, OFF again freezes the ledger; tenant isolation); client lint clean; Playwright **614 passed, 6 failed (the
+  known clients.spec ×2 + professional-hours ×1, each ×2 viewports), 50 skipped**; `comissoes.spec` 13×2 green.
+- Flaky hunt: public-booking + commissions looped 10× → 4 failing runs. Root causes: (1) the anonymize test asserted
+  `phone` had no 8 consecutive digits, but the anonymized phone is `removido-<uuid>` and a uuid has 8 digits in a row
+  ~5% of the time → now asserts the exact value; (2) the last 3 runs had 22 failures in `commissions.e2e` — they ran
+  while I had already added the `enabled` entity column but not yet run its migration (ts-jest reads live sources), so
+  every settings query failed; self-inflicted, not reproduced afterwards. After the fix: 37 runs of the suites (plus the
+  new one) → 36 green, 1 isolated `404` on the first status PATCH in `performance.e2e` that did not reproduce in 27
+  more runs; the helper now prints the response body if it happens again.
+
 ## Resume point
 Built: API, migration, seed, client UI. Waiting for the Stakeholder to sign off. Next step: merge after the link/sinal
 branch. Expect conflicts only in `appointments.service.ts` (one `reconcile` call in `updateStatus`, one in

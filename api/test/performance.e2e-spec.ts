@@ -144,7 +144,10 @@ describe('commission switch + performance report (real Postgres)', () => {
       .patch(`/api/appointments/${id}/status`)
       .set(w.admin)
       .send({ status })
-      .expect(200);
+      .expect((r) => {
+        if (r.status !== 200)
+          throw new Error(`${r.status} ${JSON.stringify(r.body)}`);
+      });
   const report = async (w: World) =>
     (
       await http()

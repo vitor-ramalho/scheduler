@@ -119,3 +119,30 @@ atendimentos `realizado`.
 
 ## Open questions
 Ver resposta do squad (não cobertas pelas decisões 1–8).
+
+## Amendment A1 — comissão opcional + "Atendimentos por profissional" (2026-12-23)
+Stakeholder: *"A estrutura de comissão deve ser opcional. O que ela deve medir sempre é apenas dados dos atendimentos
+de cada profissional."*
+
+- **A1.1 Switch "Usar comissão"** (`commission_settings.enabled`, por empresa, **desligado por padrão** para todas as
+  empresas, inclusive as existentes; sem linha = desligado). Desligado: nenhum lançamento é criado nem estornado
+  (`reconcile`, sinal retido e sinal devolvido são no-ops; o razão fica congelado), e as rotas
+  rules/statement/adjustments/closings respondem **409 `COMMISSION_DISABLED`** com mensagem em pt-BR. `GET/PUT
+  /commissions/settings` continuam abertos ao admin. A agenda e os fluxos de agendamento não mudam.
+- **A1.2 Histórico:** desligar não apaga nada; religar **não** recalcula o passado. Um atendimento que mudou de status
+  enquanto estava desligado só é reconciliado se mudar de status de novo com o switch ligado (o reconcile é por estado).
+- **A1.3 Relatório "Atendimentos por profissional"** (`GET /api/performance?from&to`, só admin, sempre disponível,
+  independe do switch e do liga/desliga por profissional; **não lê o razão de comissão**). Por profissional:
+  realizados, faltas, cancelados, faturamento (soma do preço snapshot dos realizados), ticket médio (faturamento ÷
+  realizados com preço), contagem "sem preço", lista de atendimentos; linha de total; períodos semana/quinzena/mês/
+  intervalo no calendário America/Sao_Paulo (pelo início do atendimento); CSV e impressão.
+- **A1.4 Snapshot de preço:** `appointments.priceCents` (centavos, nullable) é gravado ao **entrar** em `realizado`
+  (a partir do preço atual do serviço) e zerado (null) ao sair. Serviço sem preço → conta como atendimento, faturamento
+  0, marcado "sem preço".
+- **A1.5 Backfill (aproximação documentada):** a migração `1768400000000-PerformanceReport` preenche os `realizado`
+  existentes com o preço **atual** do serviço — não havia histórico de preço antes; se o preço mudou desde o
+  atendimento, o faturamento antigo reflete o preço de hoje.
+- **A1.6 UI:** o item do menu "Comissões" passa a se chamar **"Desempenho"** (mesma rota `/dashboard/comissoes`, só
+  admin; staff continua sem acesso e sem chamada à API). A aba "Atendimentos" é sempre exibida e é a inicial;
+  Fechamento/Regras/Histórico só aparecem com o switch ligado. O switch fica no topo da página com uma linha de
+  explicação (fica visível mesmo desligado, já que a aba Regras some).

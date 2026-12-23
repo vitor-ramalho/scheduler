@@ -244,7 +244,10 @@ async function seed() {
         source: 'link_publico',
         publicToken: newPublicToken(),
       }),
-      appt(maria, bruno, corte, -1, '16:00', { status: 'realizado' }),
+      appt(maria, bruno, corte, -1, '16:00', {
+        status: 'realizado',
+        priceCents: Math.round(Number(corte.price) * 100), // the app snapshots it on realizado
+      }),
     ]);
 
     const deposit = (a: Appointment, extra: Partial<AppointmentDeposit>) => {

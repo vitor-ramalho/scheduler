@@ -88,6 +88,11 @@ async function main() {
     );
 
     const commissions = new CommissionsService(ds);
+    // "Usar comissão" and the retained-deposit option are off by default; the demo turns both on first.
+    await commissions.updateSettings(org.id, {
+      enabled: true,
+      includeRetainedDeposit: true,
+    });
     await commissions.updateRule(org.id, carlos.id, {
       enabled: true,
       defaultPercent: 40,
@@ -124,11 +129,6 @@ async function main() {
       by: 'staff' as const,
       actor: { type: 'user' as const, userId: owner.id },
     };
-    // the retained-deposit commission is on for the demo (it is off by default)
-    await commissions.updateSettings(org.id, {
-      enabled: true, // demo turns "Usar comissão" on (default is off)
-      includeRetainedDeposit: true,
-    });
 
     // 30 appointments: 14 last month, 16 this month; past ones mostly realizado, future ones booked.
     const now = new Date();
