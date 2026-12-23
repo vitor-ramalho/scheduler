@@ -44,7 +44,7 @@ function setup() {
   const email: any = {
     sendReceptionNotice: jest.fn().mockResolvedValue(undefined),
   };
-  const deposits: any = { expireDue: jest.fn().mockResolvedValue([]) };
+  const deposits: any = { run: jest.fn().mockResolvedValue([]) };
   const service = new BookingService(
     services,
     appointments,
@@ -379,10 +379,7 @@ describe('BookingService', () => {
       const s = setup();
       withService(s, [pro('p1', 'Ana')]);
       await s.service.listSlots('org', 'svc', 'p1', MONDAY);
-      expect(s.deposits.expireDue).toHaveBeenCalledWith(
-        expect.any(Date),
-        'org',
-      );
+      expect(s.deposits.run).toHaveBeenCalledWith('org');
     });
 
     it('link client: no waId, consent only when ticked, existing name kept', async () => {

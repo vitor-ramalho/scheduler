@@ -1,4 +1,5 @@
 import { DepositService } from '../src/deposits/deposit.service';
+import { DepositExpiry } from '../src/booking/deposit-expiry';
 import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Real Postgres (DATABASE_URL). Skips when unreachable; cleans up its own org.
 import { config } from 'dotenv';
@@ -91,7 +92,13 @@ describe('booking (real Postgres)', () => {
       ds.getRepository(Organization),
       appointmentsService,
       email,
-      new DepositService(ds.getRepository(AppointmentDeposit), ds),
+      {
+        run: (org: string) =>
+          new DepositService(
+            ds!.getRepository(AppointmentDeposit),
+            ds!,
+          ).expireDue(new Date(), org),
+      } as unknown as DepositExpiry,
     );
     const day = new Date(Date.now() + 3 * 86_400_000)
       .toISOString()

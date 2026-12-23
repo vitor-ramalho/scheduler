@@ -1,7 +1,10 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsIn,
+  ValidateNested,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -11,6 +14,22 @@ import {
   Max,
   Min,
 } from 'class-validator';
+
+export class ServiceDepositDto {
+  @IsBoolean()
+  enabled: boolean;
+
+  @IsOptional()
+  @IsIn(['fixed', 'percent'])
+  kind?: 'fixed' | 'percent';
+
+  // cents when fixed, 1-100 when percent (a larger percent is capped at 100 by the rule)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100_000_000)
+  value?: number;
+}
 
 export class ServiceDto {
   @ApiProperty({ example: 'Consulta' })
@@ -35,6 +54,32 @@ export class ServiceDto {
   @IsOptional()
   @IsBoolean()
   active?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Offered on the public link / bot',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  onlineVisible?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Hide the price on the public link',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  hidePrice?: boolean;
+
+  @ApiPropertyOptional({
+    type: ServiceDepositDto,
+    nullable: true,
+    description: 'null = follow the organization rule',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ServiceDepositDto)
+  deposit?: ServiceDepositDto | null;
 
   @ApiPropertyOptional({
     type: [String],

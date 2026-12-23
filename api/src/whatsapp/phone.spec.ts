@@ -1,4 +1,4 @@
-import { normalizePhoneBR, toWaId } from './phone';
+import { mobileBR, normalizePhoneBR, toWaId } from './phone';
 
 describe('normalizePhoneBR', () => {
   const stored = ['(11) 98765-4321', '11987654321', '1187654321'];
@@ -42,5 +42,22 @@ describe('toWaId', () => {
     ['+55 11 98765-4321', '5511987654321'],
   ])('%s -> %s', (phone, expected) => {
     expect(toWaId({ waId: null, phone })).toBe(expected);
+  });
+});
+
+describe('mobileBR', () => {
+  it('accepts a BR mobile with or without +55 and formatting', () => {
+    expect(mobileBR('(11) 98765-4321')).toBe('11987654321');
+    expect(mobileBR('+55 11 98765-4321')).toBe('11987654321');
+  });
+  it('rejects landlines, bad DDD and wrong length', () => {
+    for (const p of [
+      '(11) 3765-4321',
+      '(20) 98765-4321',
+      '1198765432',
+      '119876543210',
+      '',
+    ])
+      expect(mobileBR(p)).toBeNull();
   });
 });

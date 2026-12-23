@@ -60,7 +60,7 @@ describe('WhatsappConnectionService', () => {
     expect(get().accessTokenEnc).not.toContain(dto.accessToken);
     expect(decryptToken(get().accessTokenEnc, tokenKey)).toBe(dto.accessToken);
     expect(api.subscribeApp).toHaveBeenCalledWith('W1', expect.any(String));
-    expect(api.createTemplate).toHaveBeenCalledTimes(2);
+    expect(api.createTemplate).toHaveBeenCalledTimes(TEMPLATE_DEFS.length);
     expect(api.createTemplate).toHaveBeenCalledWith(
       'W1',
       dto.accessToken,
@@ -124,10 +124,18 @@ describe('WhatsappConnectionService', () => {
       },
     ]);
     await svc.refreshTemplates('org1');
-    expect(api.getTemplates).toHaveBeenCalledWith('W1', dto.accessToken, [
-      'lembrete_consulta',
-      'confirmacao_agendamento',
-    ]);
+    expect(api.getTemplates).toHaveBeenCalledWith(
+      'W1',
+      dto.accessToken,
+      TEMPLATE_DEFS.map((d) => d.name),
+    );
+    // templates added after the connect (deposit ones) are created on refresh
+    const created = api.createTemplate.mock.calls.map(
+      (c: [string, string, { name: string }]) => c[2].name,
+    );
+    expect(created).toEqual(
+      expect.arrayContaining(['agendamento_link', 'sinal_cobranca']),
+    );
     expect(get().templates.confirmacao_agendamento).toEqual({
       status: 'REJECTED',
       reason: 'INVALID_FORMAT',

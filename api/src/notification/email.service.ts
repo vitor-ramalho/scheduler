@@ -178,6 +178,53 @@ export class EmailService {
     }
   }
 
+  /**
+   * Message to the end customer of the public link (confirmation, deposit request,
+   * deposit confirmed, deposit expired). Never throws: e-mail must not break the booking.
+   */
+  async sendCustomerNotice(data: {
+    to: string;
+    subject: string;
+    heading: string;
+    greetingName: string;
+    lines: string[];
+    link?: { url: string; label: string };
+    organizationName: string;
+  }): Promise<void> {
+    try {
+      const body = data.lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('\n');
+      const link = data.link
+        ? `<p style="margin:24px 0"><a href="${escapeHtml(data.link.url)}" style="background:#4F46E5;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none">${escapeHtml(data.link.label)}</a></p><p style="font-size:12px;color:#666">${escapeHtml(data.link.url)}</p>`
+        : '';
+      await this.transporter.sendMail({
+        from: this.configService.get('email.from'),
+        to: data.to,
+        subject: data.subject,
+        html: `
+      <!DOCTYPE html>
+      <html>
+      <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+          <div style="background-color: #4F46E5; color: white; padding: 20px; text-align: center;">
+            <h1>${escapeHtml(data.heading)}</h1>
+          </div>
+          <div style="background-color: #f9fafb; padding: 20px;">
+            <h2>Olá ${escapeHtml(data.greetingName)},</h2>
+            ${body}
+            ${link}
+            <p>Atenciosamente,<br>Equipe ${escapeHtml(data.organizationName)}</p>
+          </div>
+        </div>
+      </body>
+      </html>`,
+      });
+      this.logger.log(`Customer notice sent: ${data.subject}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Failed to send customer notice: ${message}`);
+    }
+  }
+
   // Simple HTML email template for client confirmation
   private createAppointmentConfirmationTemplate(data: {
     heading?: string;
@@ -193,12 +240,12 @@ export class EmailService {
     const contactInfo: string[] = [];
     if (data.organizationPhone) {
       contactInfo.push(
-        `<p><strong>Telefone:</strong> ${data.organizationPhone}</p>`,
+        `<p><strong>Telefone:</strong> ${escapeHtml(data.organizationPhone)}</p>`,
       );
     }
     if (data.organizationEmail) {
       contactInfo.push(
-        `<p><strong>E-mail:</strong> ${data.organizationEmail}</p>`,
+        `<p><strong>E-mail:</strong> ${escapeHtml(data.organizationEmail)}</p>`,
       );
     }
 
@@ -222,13 +269,13 @@ export class EmailService {
             <h1>${data.heading ?? 'Agendamento Confirmado'}</h1>
           </div>
           <div class="content">
-            <h2>Olá ${data.clientName},</h2>
+            <h2>Olá ${escapeHtml(data.clientName)},</h2>
             <p>${data.intro ?? 'Seu agendamento foi confirmado com sucesso!'}</p>
             <div class="details">
-              <p><strong>Profissional:</strong> ${data.professionalName}</p>
-              <p><strong>Data:</strong> ${data.date}</p>
-              <p><strong>Horário:</strong> ${data.time}</p>
-              <p><strong>Local:</strong> ${data.organizationName}</p>
+              <p><strong>Profissional:</strong> ${escapeHtml(data.professionalName)}</p>
+              <p><strong>Data:</strong> ${escapeHtml(data.date)}</p>
+              <p><strong>Horário:</strong> ${escapeHtml(data.time)}</p>
+              <p><strong>Local:</strong> ${escapeHtml(data.organizationName)}</p>
             </div>
             <p>Por favor, chegue 10 minutos antes do horário agendado.</p>
             ${
@@ -242,10 +289,10 @@ export class EmailService {
             `
                 : '<p>Se precisar remarcar ou cancelar, por favor entre em contato conosco.</p>'
             }
-            <p>Atenciosamente,<br>Equipe ${data.organizationName}</p>
+            <p>Atenciosamente,<br>Equipe ${escapeHtml(data.organizationName)}</p>
           </div>
           <div class="footer">
-            <p>&copy; ${new Date().getFullYear()} ${data.organizationName}</p>
+            <p>&copy; ${new Date().getFullYear()} ${escapeHtml(data.organizationName)}</p>
           </div>
         </div>
       </body>
@@ -281,15 +328,15 @@ export class EmailService {
             <h1>Novo Agendamento</h1>
           </div>
           <div class="content">
-            <h2>Olá ${data.professionalName},</h2>
+            <h2>Olá ${escapeHtml(data.professionalName)},</h2>
             <p>Você tem um novo agendamento!</p>
             <div class="details">
-              <p><strong>Cliente:</strong> ${data.clientName}</p>
-              <p><strong>Data:</strong> ${data.date}</p>
-              <p><strong>Horário:</strong> ${data.time}</p>
+              <p><strong>Cliente:</strong> ${escapeHtml(data.clientName)}</p>
+              <p><strong>Data:</strong> ${escapeHtml(data.date)}</p>
+              <p><strong>Horário:</strong> ${escapeHtml(data.time)}</p>
             </div>
             <p>Por favor, revise sua agenda.</p>
-            <p>Atenciosamente,<br>Sistema ${data.organizationName}</p>
+            <p>Atenciosamente,<br>Sistema ${escapeHtml(data.organizationName)}</p>
           </div>
         </div>
       </body>

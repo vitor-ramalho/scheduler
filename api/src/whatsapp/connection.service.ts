@@ -243,6 +243,18 @@ export class WhatsappConnectionService {
           ...(t.reason && { reason: t.reason }),
         };
       }
+      // Templates added after this number connected (e.g. the deposit ones) get created now.
+      const token = decryptToken(conn.accessTokenEnc, this.key());
+      for (const def of TEMPLATE_DEFS) {
+        if (found.some((t) => t.name === def.name)) continue;
+        try {
+          const r = await this.api.createTemplate(conn.wabaId, token, def);
+          templates[def.name] = { status: r.status, id: r.id };
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'unknown error';
+          templates[def.name] = { status: 'ERROR', reason };
+        }
+      }
       conn.templates = templates;
     } catch (err) {
       this.logger.warn(

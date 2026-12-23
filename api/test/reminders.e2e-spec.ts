@@ -1,4 +1,5 @@
 import { DepositService } from '../src/deposits/deposit.service';
+import { DepositExpiry } from '../src/booking/deposit-expiry';
 import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Real Postgres (DATABASE_URL). Skips when unreachable; every test uses its own org and cleans up.
 import { config } from 'dotenv';
@@ -300,7 +301,13 @@ describe('reminders (real Postgres)', () => {
       d.getRepository(Organization),
       appointmentsService,
       email,
-      new DepositService(d.getRepository(AppointmentDeposit), d),
+      {
+        run: (org: string) =>
+          new DepositService(d.getRepository(AppointmentDeposit), d).expireDue(
+            new Date(),
+            org,
+          ),
+      } as unknown as DepositExpiry,
     );
     const inbound = new WhatsappInbound();
     const handler = new ReminderReplyHandler(

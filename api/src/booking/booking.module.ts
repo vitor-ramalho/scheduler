@@ -8,6 +8,14 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { Professional } from '../professional/entities/professional.entity';
 import { Service } from '../services/entities/service.entity';
 import { BookingService } from './booking.service';
+import { PublicBookingController } from './public-booking.controller';
+import { BookingPanelController } from './booking-panel.controller';
+import { BookingSettingsService } from './booking-settings.service';
+import { OrganizationEnabledGuard } from '../common/guards/organization-enabled.guard';
+import { PublicBookingService } from './public-booking.service';
+import { BookingNotifier } from './booking-notifier';
+import { DepositExpiry, DepositExpiryJob } from './deposit-expiry';
+import { WhatsappModule } from '../whatsapp/whatsapp.module';
 import { DepositsModule } from '../deposits/deposits.module';
 
 @Module({
@@ -22,8 +30,18 @@ import { DepositsModule } from '../deposits/deposits.module';
     AppointmentsModule,
     EmailModule,
     DepositsModule,
+    WhatsappModule,
   ],
-  providers: [BookingService],
-  exports: [BookingService],
+  controllers: [PublicBookingController, BookingPanelController],
+  providers: [
+    BookingService,
+    BookingNotifier,
+    DepositExpiry,
+    DepositExpiryJob,
+    PublicBookingService,
+    BookingSettingsService,
+    OrganizationEnabledGuard,
+  ],
+  exports: [BookingService, BookingNotifier],
 })
 export class BookingModule {}

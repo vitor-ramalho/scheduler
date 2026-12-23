@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Client } from './entities/client.entity';
 import { normalizePhoneBR } from '../whatsapp/phone';
 import { ClientDto, UpdateClientDto } from './dto/client.dto';
+import { audit, user } from '../common/audit/audit';
 
 /** An empty CPF field means "no CPF": store null, never '' (the column is unique). */
 const withNullableIdentifier = <T extends { identifier?: string | null }>(
@@ -160,5 +161,36 @@ export class ClientsService {
       throw new NotFoundException('Client not found');
     }
     return this.clientRepository.remove(client);
+  }
+
+  /**
+   * LGPD erase on request: personal data is replaced, appointments stay (no PII) for metrics.
+   * Audited in the same transaction.
+   */
+  async anonymize(id: string, organizationId: string, userId: string) {
+    return this.clientRepository.manager.transaction(async (em) => {
+      const client = await em.findOne(Client, {
+        where: { id, organization: { id: organizationId } },
+      });
+      if (!client) throw new NotFoundException('Client not found');
+      Object.assign(client, {
+        name: 'Cliente removido',
+        // phone is NOT NULL and unique per org: a per-client placeholder
+        phone: `removido-${client.id}`,
+        email: null,
+        identifier: null,
+        waId: null,
+        whatsappConsentAt: null,
+        whatsappConsentByUserId: null,
+        whatsappConsentSource: null,
+        whatsappOptOutAt: null,
+      });
+      await em.save(client);
+      await audit(em, organizationId, user(userId), 'client.anonymized', {
+        type: 'client',
+        id,
+      });
+      return { id, anonymized: true };
+    });
   }
 }

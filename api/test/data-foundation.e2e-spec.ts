@@ -1,4 +1,5 @@
 import { DepositService } from '../src/deposits/deposit.service';
+import { DepositExpiry } from '../src/booking/deposit-expiry';
 import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
 // Integration test against the real dev Postgres (DATABASE_URL, migrations applied).
 // Skips itself when the database is unreachable. Creates its own throwaway

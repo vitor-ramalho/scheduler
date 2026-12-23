@@ -6,6 +6,8 @@ import {
   IsOptional,
   IsNotEmpty,
   IsArray,
+  IsBoolean,
+  IsIn,
   ValidateNested,
 } from 'class-validator';
 import { IsValidWorkingHours, WorkingHoursDto } from './working-hours.dto';
@@ -36,6 +38,19 @@ export class ProfessionalDto {
   @Type(() => WorkingHoursDto)
   @IsValidWorkingHours()
   workingHours?: WorkingHoursDto[];
+
+  @ApiPropertyOptional({
+    description: 'Offered on the public link / bot',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  onlineVisible?: boolean;
+
+  @ApiPropertyOptional({ enum: ['inherit', 'off'], default: 'inherit' })
+  @IsOptional()
+  @IsIn(['inherit', 'off'])
+  depositMode?: 'inherit' | 'off';
 }
 
 export class UpdateProfessionalDto extends PartialType(ProfessionalDto) {}

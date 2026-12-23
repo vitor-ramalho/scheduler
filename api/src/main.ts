@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import {
   ClassSerializerInterceptor,
   ValidationPipe,
@@ -43,7 +44,11 @@ async function bootstrap() {
     await dataSource.destroy();
     logger.log('✅ Migration process completed successfully!');
 
-    const app = await NestFactory.create(AppModule, { rawBody: true });
+    const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+      rawBody: true,
+    });
+    // Exactly one reverse proxy (Caddy) in front: req.ip is the real client (rate limits).
+    app.set('trust proxy', 1);
 
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));

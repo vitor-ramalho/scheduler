@@ -12,7 +12,7 @@ import {
   AppointmentSource,
   AppointmentStatus,
 } from '../appointments/entities/appointment.entity';
-import { DepositService } from '../deposits/deposit.service';
+import { DepositExpiry } from './deposit-expiry';
 import { CUSTOMER } from '../common/audit/audit';
 import { Client } from '../clients/entities/client.entity';
 import { EmailService } from '../notification/email.service';
@@ -70,7 +70,7 @@ export class BookingService {
     private readonly organizations: Repository<Organization>,
     private readonly appointmentsService: AppointmentsService,
     private readonly emailService: EmailService,
-    private readonly deposits: DepositService,
+    private readonly expiry: DepositExpiry,
   ) {}
 
   async listServices(organizationId: string) {
@@ -95,6 +95,7 @@ export class BookingService {
     serviceId: string,
     professional: ProfessionalChoice,
     days?: number,
+    ignoreAppointmentId?: string,
   ) {
     const { service, timeZone, rules } = await this.context(
       organizationId,
@@ -110,6 +111,7 @@ export class BookingService {
       zonedToUtc(addDays(dates[dates.length - 1], 1), '00:00', timeZone),
       timeZone,
       rules,
+      ignoreAppointmentId,
     );
     const withSlots = new Set(slots.map((s) => localDate(s.start, timeZone)));
     return dates.filter((d) => withSlots.has(d));
@@ -120,6 +122,8 @@ export class BookingService {
     serviceId: string,
     professional: ProfessionalChoice,
     date: string,
+    // rescheduling: the appointment being moved does not block its own new slot
+    ignoreAppointmentId?: string,
   ) {
     const { service, timeZone, rules } = await this.context(
       organizationId,
@@ -133,6 +137,7 @@ export class BookingService {
       zonedToUtc(addDays(date, 1), '00:00', timeZone),
       timeZone,
       rules,
+      ignoreAppointmentId,
     );
   }
 
@@ -399,7 +404,7 @@ export class BookingService {
     });
     if (!org) throw new NotFoundException('Organization not found');
     // Lazy release: an unpaid deposit past its deadline must not hold the slot (job is backup).
-    await this.deposits.expireDue(new Date(), organizationId);
+    await this.expiry.run(organizationId);
     return { service, timeZone: org.timezone, rules: bookingSettings(org) };
   }
 
@@ -411,6 +416,7 @@ export class BookingService {
     toRequested: Date,
     timeZone: string,
     rules: BookingSettings,
+    ignoreAppointmentId?: string,
   ): Promise<Slot[]> {
     const now = new Date();
     // Booking window: today + maxDays local days, the same days listDays offers.
@@ -438,6 +444,7 @@ export class BookingService {
           status: Not('cancelado'),
           startDate: LessThan(busyUntil),
           endDate: MoreThan(new Date(from.getTime() - bufferMs)),
+          ...(ignoreAppointmentId && { id: Not(ignoreAppointmentId) }),
         },
       });
       const starts = availableSlots({

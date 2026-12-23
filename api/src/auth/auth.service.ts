@@ -1,3 +1,4 @@
+import { slugify } from '../common/slug';
 import {
   BadRequestException,
   ForbiddenException,
@@ -98,15 +99,8 @@ export class AuthService {
       });
     }
 
-    // Create slug from organization name
-    const slug = registerDto.organizationName
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-
     const existingOrg = await this.organizationsRepository.findOne({
-      where: [{ name: registerDto.organizationName }, { slug }],
+      where: { name: registerDto.organizationName },
     });
 
     if (existingOrg) {
@@ -115,6 +109,17 @@ export class AuthService {
         code: 'ORGANIZATION_NAME_IN_USE',
         message: 'Organization name already in use',
       });
+    }
+
+    // A valid public-link slug (accents stripped, reserved words avoided), suffixed until free.
+    const base = slugify(registerDto.organizationName);
+    let slug = base;
+    for (
+      let n = 2;
+      await this.organizationsRepository.findOne({ where: { slug } });
+      n++
+    ) {
+      slug = `${base.slice(0, 40 - String(n).length - 1)}-${n}`;
     }
 
     // Create organization

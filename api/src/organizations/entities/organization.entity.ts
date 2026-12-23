@@ -71,7 +71,13 @@ export const depositSettings = (o: Pick<Organization, 'settings'>) => ({
   ...o.settings?.deposit,
 });
 
-export const PIX_KEY_TYPES = ['cpf', 'cnpj', 'email', 'telefone', 'evp'] as const;
+export const PIX_KEY_TYPES = [
+  'cpf',
+  'cnpj',
+  'email',
+  'telefone',
+  'evp',
+] as const;
 export type PixKeyType = (typeof PIX_KEY_TYPES)[number];
 
 @Entity({ name: 'organizations' })

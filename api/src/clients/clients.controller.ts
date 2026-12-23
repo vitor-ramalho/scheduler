@@ -8,6 +8,9 @@ import {
   Param,
   UseGuards,
   Query,
+  HttpCode,
+  ParseUUIDPipe,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ClientsService } from './clients.service';
 import { Client } from './entities/client.entity';
@@ -98,5 +101,20 @@ export class ClientsController {
     @GetUser('organizationId') organizationId: string,
   ) {
     return this.clientsService.remove(id, organizationId);
+  }
+
+  @ApiOperation({ summary: 'Erase a client personal data (LGPD, admin only)' })
+  @Post(':id/anonymize')
+  @HttpCode(200)
+  anonymize(
+    @Param('id', ParseUUIDPipe) id: string,
+    @GetUser('organizationId') organizationId: string,
+    @GetUser('orgRole') orgRole: string,
+    @GetUser('sub') userId: string,
+  ) {
+    if (orgRole !== 'admin') {
+      throw new ForbiddenException('Only clinic admins can erase client data');
+    }
+    return this.clientsService.anonymize(id, organizationId, userId);
   }
 }
