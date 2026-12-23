@@ -5,6 +5,7 @@ import { CommissionsService } from './commissions.service';
 
 // "Usar comissão" off: routes refuse with a clear code, the ledger writes nothing.
 const dsWith = (settings: object | null) => {
+  const transaction = jest.fn();
   const manager = {
     findOne: jest.fn().mockResolvedValue(settings),
     find: jest.fn(),
@@ -13,10 +14,11 @@ const dsWith = (settings: object | null) => {
   return {
     ds: {
       manager,
-      transaction: jest.fn(),
+      transaction,
       query: jest.fn(),
     } as unknown as DataSource,
     manager,
+    transaction,
   };
 };
 
@@ -57,7 +59,7 @@ describe('commission switch', () => {
   });
 
   it('ledger hooks are no-ops while off, even with the retained-deposit option on', async () => {
-    const { ds, manager } = dsWith({
+    const { ds, manager, transaction } = dsWith({
       enabled: false,
       includeRetainedDeposit: true,
     });
@@ -69,7 +71,7 @@ describe('commission switch', () => {
       amountCents: 2000,
     });
     await ledger.onDepositRefunded({ organizationId: 'o', appointmentId: 'a' });
-    expect(ds.transaction as jest.Mock).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
     expect(manager.query).not.toHaveBeenCalled();
     expect(manager.findOne).toHaveBeenCalledTimes(3); // only the settings reads
   });

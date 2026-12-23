@@ -186,7 +186,7 @@ describe('commission switch + performance report (real Postgres)', () => {
         .get(`/api/commissions/${path}`)
         .set(w.admin)
         .expect(409);
-      expect(res.body.code).toBe('COMMISSION_DISABLED');
+      expect((res.body as { code: string }).code).toBe('COMMISSION_DISABLED');
     }
     const a1 = await w.book(w.bruno, w.corte);
     const a2 = await w.book(w.bruno, w.corte);
