@@ -63,8 +63,14 @@ export class AppointmentsController {
     @Param('id') id: string,
     @Body() data: UpdateAppointmentDto,
     @GetUser('organizationId') organizationId: string,
+    @GetUser('sub') userId: string,
   ) {
-    return this.appointmentsService.updateDetails(id, organizationId, data);
+    return this.appointmentsService.updateDetails(
+      id,
+      organizationId,
+      data,
+      userId,
+    );
   }
 
   @ApiOperation({ summary: 'Change status, incl. cancel (clinic admin only)' })
@@ -74,11 +80,17 @@ export class AppointmentsController {
     @Body() { status }: UpdateStatusDto,
     @GetUser('organizationId') organizationId: string,
     @GetUser('orgRole') orgRole: string,
+    @GetUser('sub') userId: string,
   ) {
     if (orgRole !== 'admin') {
       throw new ForbiddenException('Only clinic admins can change status');
     }
-    return this.appointmentsService.updateStatus(id, organizationId, status);
+    return this.appointmentsService.updateStatus(
+      id,
+      organizationId,
+      status,
+      userId,
+    );
   }
 
   @ApiOperation({ summary: 'Get all appointments' })

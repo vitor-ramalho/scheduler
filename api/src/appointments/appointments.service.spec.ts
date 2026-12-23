@@ -14,6 +14,7 @@ import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
+import { CommissionLedgerService } from '../commissions/commission-ledger.service';
 
 describe('AppointmentsService', () => {
   let service: AppointmentsService;
@@ -22,6 +23,7 @@ describe('AppointmentsService', () => {
   let professionalRepository: Repository<Professional>;
   let emailService: EmailService;
   let osOutbox: { enqueueOnRealizado: jest.Mock };
+  let commissions: { reconcile: jest.Mock };
   let serviceRepository: { findOne: jest.Mock };
 
   const mockAppointment = {
@@ -76,6 +78,10 @@ describe('AppointmentsService', () => {
           useValue: { enqueueOnRealizado: jest.fn() },
         },
         {
+          provide: CommissionLedgerService,
+          useValue: { reconcile: jest.fn() },
+        },
+        {
           provide: EmailService,
           useValue: {
             sendAppointmentConfirmation: jest.fn(),
@@ -95,6 +101,7 @@ describe('AppointmentsService', () => {
     professionalRepository = module.get(getRepositoryToken(Professional));
     emailService = module.get(EmailService);
     osOutbox = module.get(OsOutboxService);
+    commissions = module.get(CommissionLedgerService);
     serviceRepository = module.get(getRepositoryToken(Service));
   });
 
@@ -395,6 +402,24 @@ describe('AppointmentsService', () => {
 
       expect(emailService.sendAppointmentRescheduled).toHaveBeenCalledTimes(1);
     });
+
+    it('reconciles commissions only when the professional changes (AC12)', async () => {
+      mockLoad(existing());
+      await service.updateDetails('a1', 'org-1', { notes: 'x' });
+      expect(commissions.reconcile).not.toHaveBeenCalled();
+
+      mockLoad(existing());
+      jest
+        .spyOn(professionalRepository, 'findOne')
+        .mockResolvedValue({ id: 'p2', name: 'Dra Q' } as Professional);
+      await service.updateDetails(
+        'a1',
+        'org-1',
+        { professionalId: 'p2' },
+        'u1',
+      );
+      expect(commissions.reconcile).toHaveBeenCalledWith('org-1', 'a1', 'u1');
+    });
   });
 
   describe('service, endDate and timezone', () => {
@@ -532,6 +557,43 @@ describe('AppointmentsService', () => {
         service.updateStatus('a1', 'other-org', 'faltou'),
       ).rejects.toThrow(NotFoundException);
       expect(appointmentRepository.save).not.toHaveBeenCalled();
+      expect(commissions.reconcile).not.toHaveBeenCalled();
+    });
+
+    it('reconciles the commission ledger after every status save, with the actor', async () => {
+      jest
+        .spyOn(appointmentRepository, 'findOne')
+        .mockResolvedValue({ id: 'a1', status: 'agendado' } as Appointment);
+      (appointmentRepository.save as jest.Mock).mockImplementation(
+        async (a) => a,
+      );
+      await service.updateStatus('a1', 'org-1', 'realizado', 'u1');
+      await service.updateStatus('a1', 'org-1', 'cancelado');
+      expect(commissions.reconcile).toHaveBeenNthCalledWith(
+        1,
+        'org-1',
+        'a1',
+        'u1',
+      );
+      expect(commissions.reconcile).toHaveBeenNthCalledWith(
+        2,
+        'org-1',
+        'a1',
+        undefined,
+      );
+    });
+
+    it('fails the request when the ledger write fails', async () => {
+      jest
+        .spyOn(appointmentRepository, 'findOne')
+        .mockResolvedValue({ id: 'a1', status: 'agendado' } as Appointment);
+      (appointmentRepository.save as jest.Mock).mockImplementation(
+        async (a) => a,
+      );
+      commissions.reconcile.mockRejectedValueOnce(new Error('db down'));
+      await expect(
+        service.updateStatus('a1', 'org-1', 'realizado'),
+      ).rejects.toThrow('db down');
     });
   });
 });

@@ -18,6 +18,7 @@ import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
+import { CommissionLedgerService } from '../commissions/commission-ledger.service';
 import { formatWhen } from '../common/format-when';
 
 @Injectable()
@@ -33,6 +34,7 @@ export class AppointmentsService {
     private readonly serviceRepository: Repository<Service>,
     private readonly emailService: EmailService,
     private readonly osOutbox: OsOutboxService,
+    private readonly commissions: CommissionLedgerService,
   ) {}
 
   async createAppointment(
@@ -165,6 +167,7 @@ export class AppointmentsService {
     id: string,
     organizationId: string,
     data: UpdateAppointmentDto,
+    actorUserId?: string,
   ) {
     const appointment = await this.findOwned(id, organizationId);
 
@@ -205,6 +208,9 @@ export class AppointmentsService {
     appointment.endDate = end;
     if (data.notes !== undefined) appointment.notes = data.notes;
     const saved = await this.appointmentRepository.save(appointment);
+    if (saved.professional?.id !== oldProfessionalId) {
+      await this.commissions.reconcile(organizationId, id, actorUserId);
+    }
 
     const moved =
       new Date(start).getTime() !== oldStart ||
@@ -223,12 +229,15 @@ export class AppointmentsService {
     id: string,
     organizationId: string,
     status: AppointmentStatus,
+    actorUserId?: string,
   ) {
     const appointment = await this.findOwned(id, organizationId);
     const becameRealizado =
       status === 'realizado' && appointment.status !== 'realizado';
     appointment.status = status;
     const saved = await this.appointmentRepository.save(appointment);
+    // State-based and idempotent: re-sending the same status heals a ledger write that failed.
+    await this.commissions.reconcile(organizationId, id, actorUserId);
     if (becameRealizado) await this.osOutbox.enqueueOnRealizado(saved);
     return this.toListItem(saved);
   }

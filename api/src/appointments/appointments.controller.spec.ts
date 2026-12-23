@@ -143,7 +143,13 @@ describe('AppointmentsController', () => {
   describe('updateStatus', () => {
     it('forbids staff and does not call the service', () => {
       expect(() =>
-        controller.updateStatus('1', { status: 'cancelado' }, 'org-1', 'staff'),
+        controller.updateStatus(
+          '1',
+          { status: 'cancelado' },
+          'org-1',
+          'staff',
+          'u1',
+        ),
       ).toThrow(ForbiddenException);
       expect(service.updateStatus).not.toHaveBeenCalled();
     });
@@ -158,12 +164,14 @@ describe('AppointmentsController', () => {
         { status: 'realizado' },
         'org-1',
         'admin',
+        'u1',
       );
 
       expect(service.updateStatus).toHaveBeenCalledWith(
         '1',
         'org-1',
         'realizado',
+        'u1',
       );
     });
   });
@@ -174,11 +182,14 @@ describe('AppointmentsController', () => {
         .spyOn(service, 'updateDetails')
         .mockResolvedValue(mockAppointment as any);
 
-      await controller.updateDetails('1', { notes: 'x' }, 'org-1');
+      await controller.updateDetails('1', { notes: 'x' }, 'org-1', 'u1');
 
-      expect(service.updateDetails).toHaveBeenCalledWith('1', 'org-1', {
-        notes: 'x',
-      });
+      expect(service.updateDetails).toHaveBeenCalledWith(
+        '1',
+        'org-1',
+        { notes: 'x' },
+        'u1',
+      );
     });
   });
 });
