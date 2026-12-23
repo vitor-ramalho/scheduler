@@ -64,8 +64,14 @@ export class AppointmentsController {
     @Param('id') id: string,
     @Body() data: UpdateAppointmentDto,
     @GetUser('organizationId') organizationId: string,
+    @GetUser('sub') userId: string,
   ) {
-    return this.appointmentsService.updateDetails(id, organizationId, data);
+    return this.appointmentsService.updateDetails(
+      id,
+      organizationId,
+      data,
+      userId,
+    );
   }
 
   @ApiOperation({ summary: 'Change status, incl. cancel (clinic admin only)' })

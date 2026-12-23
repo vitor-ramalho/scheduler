@@ -12,6 +12,7 @@ import { Service } from '../services/entities/service.entity';
 import { IntegrationsModule } from '../integrations/integrations.module';
 import { EmailModule } from '../notification/email.module';
 import { DepositsModule } from '../deposits/deposits.module';
+import { CommissionsModule } from '../commissions/commissions.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { DepositsModule } from '../deposits/deposits.module';
     EmailModule,
     IntegrationsModule,
     DepositsModule,
+    CommissionsModule,
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService, OrganizationEnabledGuard],

@@ -10,7 +10,8 @@
       "services": "Services",
       "lembretes": "Reminders",
       "integracoes": "Integrations",
-      "agendamentoOnline": "Online booking"
+      "agendamentoOnline": "Online booking",
+      "comissoes": "Commissions"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -1168,6 +1169,196 @@
       "pago": "paid",
       "retido": "retained",
       "devolvido": "to refund"
+    }
+  },
+  "Comissoes": {
+    "title": "Commissions",
+    "subtitle": "How much each professional generated and how much you owe, from completed appointments.",
+    "adminOnly": "Only clinic admins see and configure commissions. Ask an admin.",
+    "loadError": "Could not load commissions.",
+    "retry": "Try again",
+    "tabs": {
+      "label": "Commission sections",
+      "fechamento": "Closing",
+      "regras": "Rules",
+      "historico": "History"
+    },
+    "period": {
+      "label": "Period",
+      "week": "Week",
+      "fortnight": "Fortnight",
+      "month": "Month",
+      "custom": "Range",
+      "prev": "Previous period",
+      "next": "Next period",
+      "from": "From",
+      "to": "To",
+      "range": "{from} to {to}"
+    },
+    "statement": {
+      "export": "Export CSV",
+      "print": "Print",
+      "emptyTitle": "No professional with commission enabled",
+      "emptyBody": "Enable commission and set each professional's percentage so completed appointments become entries.",
+      "configure": "Configure rules",
+      "noEntries": "No entries in this period.",
+      "professional": "Professional",
+      "appointments": "Appointments",
+      "base": "Base",
+      "commission": "Commission",
+      "adjustments": "Adjustments",
+      "toPay": "To pay",
+      "status": "Status",
+      "actions": "Actions",
+      "expand": "Show entries of {name}",
+      "collapse": "Hide entries of {name}",
+      "adjust": "Adjust",
+      "markPaid": "Mark paid",
+      "lateCount": "{count, plural, one {# late} other {# late}}",
+      "lateHelp": "Late: an earlier period's appointment not yet paid; it goes into the next payment.",
+      "totalRow": "Total",
+      "rowStatus": {
+        "aberto": "Open",
+        "pago": "Paid",
+        "parcial": "Partial"
+      }
+    },
+    "entry": {
+      "date": "Date",
+      "service": "Service",
+      "client": "Client",
+      "kind": "Type",
+      "base": "Base",
+      "percent": "%",
+      "amount": "Commission",
+      "status": "Status",
+      "reason": "Reason",
+      "kinds": {
+        "servico": "Appointment",
+        "estorno": "Reversal",
+        "ajuste": "Adjustment",
+        "sinal_retido": "Retained deposit"
+      },
+      "statuses": {
+        "aberto": "Open",
+        "pago": "Paid"
+      },
+      "late": "Late",
+      "noPrice": "No price",
+      "reversed": "Reversed",
+      "noPriceHelp": "Service without a price: zero commission. Fix it with an adjustment if needed.",
+      "by": "by {name}"
+    },
+    "adjust": {
+      "title": "Adjustment for {name}",
+      "type": "Type",
+      "bonus": "Bonus (adds)",
+      "discount": "Discount (subtracts)",
+      "amount": "Amount (R$)",
+      "amountHelp": "E.g. 25,00",
+      "reason": "Reason",
+      "reasonHelp": "Required. Recorded with your name.",
+      "errors": {
+        "amount": "Enter an amount above zero, up to 2 decimals.",
+        "reason": "Describe the reason (at least 3 letters)."
+      },
+      "cancel": "Cancel",
+      "save": "Add adjustment",
+      "saving": "Adding…",
+      "saved": "Adjustment added",
+      "failed": "Could not add the adjustment."
+    },
+    "pay": {
+      "title": "Mark {name} as paid",
+      "summary": "{count, plural, one {# open entry} other {# open entries}} up to {to}. Total: {total}.",
+      "lockNote": "Once paid, these entries are locked. Corrections go in as adjustments in the next closing.",
+      "paidAt": "Payment date",
+      "method": "Payment method",
+      "note": "Note (optional)",
+      "methods": {
+        "pix": "Pix",
+        "dinheiro": "Cash",
+        "transferencia": "Bank transfer",
+        "outro": "Other"
+      },
+      "errors": {
+        "paidAt": "Enter the payment date."
+      },
+      "cancel": "Cancel",
+      "confirm": "Confirm payment",
+      "saving": "Saving…",
+      "saved": "Payment recorded",
+      "conflict": "No open entries left (maybe already paid). The screen was refreshed.",
+      "failed": "Could not record the payment."
+    },
+    "rules": {
+      "depositTitle": "Deposit retained on no-show",
+      "depositLabel": "Retained deposit counts toward commission",
+      "depositHelp": "Applies once the Pix deposit is on: a no-show's retained deposit earns commission at the service's percentage.",
+      "depositSaved": "Setting saved",
+      "depositFailed": "Could not save the setting.",
+      "emptyTitle": "No professionals yet",
+      "emptyBody": "Add professionals to set each one's commission.",
+      "enabled": "Commission enabled",
+      "defaultPercent": "Default percentage (%)",
+      "defaultHelp": "0 to 100, up to 2 decimals. E.g. 40 or 33,33.",
+      "overrides": "Per-service exceptions",
+      "overridesHelp": "A different percentage for a specific service.",
+      "noOverrides": "No exceptions: every service uses the default percentage.",
+      "noServices": "Add services to create exceptions.",
+      "service": "Service",
+      "servicePlaceholder": "Choose the service",
+      "percent": "Percentage (%)",
+      "add": "Add exception",
+      "remove": "Remove exception for {service}",
+      "errors": {
+        "percent": "Use a number from 0 to 100, up to 2 decimals.",
+        "service": "Choose the service.",
+        "duplicate": "Repeated service."
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "{name}'s rules saved",
+      "failed": "Could not save the rules.",
+      "pastNote": "Changes apply to future appointments only; existing entries do not change."
+    },
+    "history": {
+      "emptyTitle": "No payments recorded",
+      "emptyBody": "Closings marked as paid show up here.",
+      "paidAt": "Paid on",
+      "professional": "Professional",
+      "period": "Period",
+      "total": "Total",
+      "method": "Method",
+      "paidBy": "Recorded by",
+      "print": "Print",
+      "printOf": "Print {name}'s closing"
+    },
+    "print": {
+      "title": "Commission closing",
+      "closingTitle": "Commission paid — {name}",
+      "period": "Period: {from} to {to}",
+      "paidInfo": "Paid on {date} via {method} · recorded by {by}",
+      "print": "Print",
+      "back": "Back",
+      "generatedAt": "Generated on {date}",
+      "loadError": "Could not load the closing."
+    },
+    "csv": {
+      "file": "commissions_{from}_{to}.csv",
+      "header": [
+        "Date",
+        "Professional",
+        "Type",
+        "Service",
+        "Client",
+        "Base (R$)",
+        "%",
+        "Commission (R$)",
+        "Status",
+        "Reason"
+      ],
+      "total": "TOTAL"
     }
   }
 }

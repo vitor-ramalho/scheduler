@@ -182,11 +182,14 @@ describe('AppointmentsController', () => {
         .spyOn(service, 'updateDetails')
         .mockResolvedValue(mockAppointment as any);
 
-      await controller.updateDetails('1', { notes: 'x' }, 'org-1');
+      await controller.updateDetails('1', { notes: 'x' }, 'org-1', 'u1');
 
-      expect(service.updateDetails).toHaveBeenCalledWith('1', 'org-1', {
-        notes: 'x',
-      });
+      expect(service.updateDetails).toHaveBeenCalledWith(
+        '1',
+        'org-1',
+        { notes: 'x' },
+        'u1',
+      );
     });
   });
 });

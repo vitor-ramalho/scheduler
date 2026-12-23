@@ -31,7 +31,7 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:show": "npm run typeorm -- migration:show",
-    "seed:demo": "TZ=UTC ts-node -r tsconfig-paths/register scripts/seed-demo.ts"
+    "seed:demo": "TZ=UTC ts-node -r tsconfig-paths/register scripts/seed-demo.ts --reset && TZ=UTC ts-node -r tsconfig-paths/register scripts/seed-comissao-demo.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.0.2",

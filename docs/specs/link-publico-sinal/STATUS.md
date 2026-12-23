@@ -23,7 +23,7 @@ para o banco `scheduler_agendar`.
 # API: migrations + seed + servidor
 cd api
 npm run migration:run
-npm run seed:demo            # idempotente; use "-- --reset" para recriar a Barbearia Exemplo
+npm run seed:demo            # recria a Barbearia Exemplo: link + sinal e depois comissões (2 scripts)
 npm run build
 TZ=UTC PORT=4010 PUBLIC_APP_URL=http://localhost:4011 node dist/main.js
 
@@ -134,3 +134,39 @@ NEXT_PUBLIC_API_URL=http://localhost:4010 npx next start -p 4011
 - **`timestamp` sem fuso:** a correção exige `TZ=UTC` no processo. Em produção já está assim; em dev local
   sem `TZ=UTC`, os horários do seed aparecem com 3 h de diferença.
 - **Lint:** existem erros antigos no `auth.service.ts` e em specs. Não foram mexidos (fora de escopo).
+
+## Integração com a comissão (branch `feat/agendador-paridade`, merge de `feat/comissao`)
+
+- **Merge:** conflitos resolvidos mantendo os dois lados.
+  - `AppointmentsService.updateStatus` mantém a transação status + sinal + auditoria. Depois dela, chama
+    `commissions.reconcile(org, id, actor.userId)` (state-based e idempotente).
+  - Todas as mudanças de status deste branch passam por esse ponto: painel, `faltou`, cancelamento pelo link
+    público e cancelamento pelo WhatsApp.
+  - A expiração e a liberação do sinal cancelam por SQL direto, mas só atingem agendamentos em
+    `aguardando_sinal`. Esses nunca foram `realizado`, então não têm lançamento de serviço a acertar.
+  - A remarcação pelo link usa `updateDetails`, que já reconcilia quando o profissional muda.
+  - Migrations aplicadas em ordem no `scheduler_agendar`: `1766400000000..02`, depois `1768300000000-Commissions`.
+- **Gancho do sinal retido:** `DepositService` chama o ledger na mesma transação do sinal.
+  - O sinal vira `retido` (falta, cancelamento tardio do cliente ou troca pelo admin) →
+    `onDepositRetained({organizationId, appointmentId, amountCents, actorUserId}, em)`. É no-op quando a
+    configuração "sinal retido entra na comissão" está desligada.
+  - O admin troca `retido`→`devolvido` → `onDepositRefunded` (novo, mínimo, no `CommissionLedgerService`)
+    estorna o lançamento `sinal_retido` vivo. O `reconcile` do outro branch só cuida de `servico`, então não
+    cobria esse caso.
+  - Os dois são idempotentes (índice único dos lançamentos vivos e o `orIgnore`).
+- **Teste e2e novo** em `test/public-booking.e2e-spec.ts` ("integration: retained deposit…"):
+  - configuração desligada → `retido` sem lançamento;
+  - configuração ligada → 1 lançamento de 50% de R$ 20, e repetir `faltou` não duplica;
+  - `devolvido` → estorno de −R$ 10;
+  - `retido` de novo → um novo lançamento vivo, com soma líquida de R$ 10.
+- **Seed único:** `npm run seed:demo` roda `scripts/seed-demo.ts --reset` e depois
+  `scripts/seed-comissao-demo.ts`.
+  - O segundo script agora **enriquece** a mesma org, com os mesmos usuários, profissionais e serviços: regras de
+    comissão (Bruno 40% + Barba 50%; Diego 35% + Sobrancelha 45,5%; Carla 30%), "sinal retido entra na comissão"
+    **ligado** para a demo, 30 agendamentos no mês atual e no anterior, um fechamento pago e ajustes.
+  - Logins unificados em `@barbearia-exemplo.test` (as senhas ficam só em `scripts/seed-demo.ts`).
+  - O script `seed:comissao` foi removido. Os dois scripts recusam um `DATABASE_URL` que não seja localhost.
+- **Lacuna sinalizada:** se um agendamento com sinal `retido` (falta) for corrigido depois para `realizado`,
+  o sinal continua `retido`. O profissional então recebe a comissão do serviço **e** a do sinal retido. Nenhuma
+  regra do PRD decide esse caso, então não foi tratado.
+

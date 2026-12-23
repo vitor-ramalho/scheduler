@@ -1,3 +1,4 @@
+import { CommissionLedgerService } from '../commissions/commission-ledger.service';
 import {
   ConflictException,
   Injectable,
@@ -64,7 +65,26 @@ export class DepositService {
     @InjectRepository(AppointmentDeposit)
     private readonly deposits: Repository<AppointmentDeposit>,
     @InjectDataSource() private readonly ds: DataSource,
+    private readonly commissions: CommissionLedgerService,
   ) {}
+
+  // Commission follows the deposit in the same transaction: retido adds the entry, back to devolvido reverses it.
+  private syncCommission(
+    em: EntityManager,
+    d: AppointmentDeposit,
+    actor: Actor,
+  ) {
+    const input = {
+      organizationId: d.organizationId,
+      appointmentId: d.appointmentId,
+      amountCents: d.amountCents,
+      actorUserId: actor.userId ?? null,
+    };
+    if (d.status === 'retido')
+      return this.commissions.onDepositRetained(input, em);
+    if (d.status === 'devolvido')
+      return this.commissions.onDepositRefunded(input, em);
+  }
 
   forAppointment(organizationId: string, appointmentId: string) {
     return this.deposits.findOne({ where: { organizationId, appointmentId } });
@@ -251,6 +271,7 @@ export class DepositService {
         { type: 'appointment', id: appointmentId },
         { from, to, reason },
       );
+      await this.syncCommission(em, d, actor);
       return d;
     });
   }
@@ -303,6 +324,7 @@ export class DepositService {
       { type: 'appointment', id: appointment.id },
       { from, by },
     );
+    await this.syncCommission(em, d, actor);
     return d;
   }
 

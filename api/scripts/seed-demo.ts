@@ -1,8 +1,8 @@
 /**
  * Local demo data for the public booking link + Pix deposit (docs/specs/link-publico-sinal/STATUS.md).
  *
- *   npm run seed:demo            # creates "Barbearia Exemplo" if it is not there yet
- *   npm run seed:demo -- --reset # deletes it (and everything under it) and creates it again
+ *   npm run seed:demo   # recreates "Barbearia Exemplo": this file (link + deposit), then
+ *                       # scripts/seed-comissao-demo.ts (commission rules + ~30 appointments)
  *
  * LOCAL ONLY: the passwords below are public test passwords. Never run this against production.
  */
@@ -50,18 +50,12 @@ async function reset() {
   await dataSource.transaction(async (em) => {
     const org = await em.findOne(Organization, { where: { slug: SLUG } });
     if (!org) return;
-    const id = org.id;
-    await em.query(`DELETE FROM "audit_log" WHERE "organizationId" = $1`, [id]);
-    await em.query(`DELETE FROM "appointments" WHERE "organizationId" = $1`, [
-      id,
+    // audit_log and users have no cascade; everything else (incl. commissions) cascades from the org
+    await em.query(`DELETE FROM "audit_log" WHERE "organizationId" = $1`, [
+      org.id,
     ]);
-    await em.query(`DELETE FROM "clients" WHERE "organizationId" = $1`, [id]);
-    await em.query(`DELETE FROM "services" WHERE "organizationId" = $1`, [id]);
-    await em.query(`DELETE FROM "professionals" WHERE "organizationId" = $1`, [
-      id,
-    ]);
-    await em.query(`DELETE FROM "users" WHERE "organizationId" = $1`, [id]);
-    await em.query(`DELETE FROM "organizations" WHERE "id" = $1`, [id]);
+    await em.query(`DELETE FROM "users" WHERE "organizationId" = $1`, [org.id]);
+    await em.delete(Organization, org.id);
   });
 }
 
@@ -303,6 +297,10 @@ async function seed() {
 }
 
 async function main() {
+  const url = process.env.DATABASE_URL;
+  if (!url || !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
+    throw new Error('Refusing to seed: DATABASE_URL must point to localhost');
+  }
   await dataSource.initialize();
   try {
     if (process.argv.includes('--reset')) await reset();

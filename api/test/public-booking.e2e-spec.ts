@@ -12,6 +12,7 @@ import { DataSource, In } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { Appointment } from '../src/appointments/entities/appointment.entity';
 import { Client } from '../src/clients/entities/client.entity';
+import { CommissionEntry } from '../src/commissions/entities/commission-entry.entity';
 import { AuditLog } from '../src/common/audit/audit-log.entity';
 import { DatabaseExceptionFilter } from '../src/common/filters/database-exception.filter';
 import { AppointmentDeposit } from '../src/deposits/entities/appointment-deposit.entity';
@@ -664,6 +665,90 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
       'customer',
       'user',
     ]);
+  });
+
+  it('integration: retained deposit feeds the commission only when the setting is on; devolvido reverses it', async () => {
+    if (!ds) return;
+    const w = await world({ deposit: true, pros: 2 });
+    for (const p of w.pros) {
+      await http()
+        .put(`/api/commissions/rules/${p.id}`)
+        .set(w.admin.auth)
+        .send({ enabled: true, defaultPercent: 50, overrides: [] })
+        .expect(200);
+    }
+    const { slots } = await freeStart(w.org.slug, w.service.id, 'any', 3);
+    const ids: string[] = [];
+    for (const s of slots.slice(0, 2)) {
+      const { token } = (
+        await book(w.org.slug, {
+          serviceId: w.service.id,
+          start: s.start,
+        }).expect(201)
+      ).body as { token: string };
+      const a = await ds
+        .getRepository(Appointment)
+        .findOneByOrFail({ publicToken: token });
+      await http()
+        .post(`/api/appointments/${a.id}/deposit/confirm`)
+        .set(w.staff.auth)
+        .expect(200);
+      ids.push(a.id);
+    }
+    const entries = (appointmentId: string) =>
+      ds!.getRepository(CommissionEntry).find({
+        where: { organizationId: w.org.id, appointmentId },
+        order: { createdAt: 'ASC' },
+      });
+    const noShow = (id: string) =>
+      http()
+        .patch(`/api/appointments/${id}/status`)
+        .set(w.admin.auth)
+        .send({ status: 'faltou' })
+        .expect(200);
+
+    // setting OFF (default): retido, but no commission entry
+    await noShow(ids[0]);
+    expect(await entries(ids[0])).toEqual([]);
+
+    // setting ON: one sinal_retido entry, 50% of the R$ 20 deposit, idempotent on repeat
+    await http()
+      .put('/api/commissions/settings')
+      .set(w.admin.auth)
+      .send({ includeRetainedDeposit: true })
+      .expect(200);
+    await noShow(ids[1]);
+    await noShow(ids[1]);
+    let e = await entries(ids[1]);
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatchObject({
+      kind: 'sinal_retido',
+      baseCents: 2000,
+      amountCents: 1000,
+      reversedAt: null,
+    });
+
+    // admin switches to devolvido: entry reversed; back to retido: a fresh live entry
+    const resolve = (to: string) =>
+      http()
+        .post(`/api/appointments/${ids[1]}/deposit/resolve`)
+        .set(w.admin.auth)
+        .send({ to, reason: 'revisão' })
+        .expect(200);
+    await resolve('devolvido');
+    e = await entries(ids[1]);
+    expect(
+      e.map((x) => [x.kind, x.amountCents, x.reversedAt === null]),
+    ).toEqual([
+      ['sinal_retido', 1000, false],
+      ['estorno', -1000, true],
+    ]);
+    await resolve('retido');
+    e = await entries(ids[1]);
+    expect(
+      e.filter((x) => x.kind === 'sinal_retido' && x.reversedAt === null),
+    ).toHaveLength(1);
+    expect(e.reduce((sum, x) => sum + x.amountCents, 0)).toBe(1000);
   });
 
   it('AC13: reschedule through the token; too late = 409 TOO_LATE', async () => {
