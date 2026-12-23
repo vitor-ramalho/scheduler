@@ -482,15 +482,13 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
     expect(page.status).toBe('cancelado');
     expect(page.deposit).toMatchObject({ status: 'expirado', brCode: null });
     expect(
-      await ds
-        .getRepository(AuditLog)
-        .count({
-          where: {
-            organizationId: w.org.id,
-            action: 'appointment.cancelled',
-            actorType: 'system',
-          },
-        }),
+      await ds.getRepository(AuditLog).count({
+        where: {
+          organizationId: w.org.id,
+          action: 'appointment.cancelled',
+          actorType: 'system',
+        },
+      }),
     ).toBe(1);
   });
 
@@ -519,6 +517,17 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
     // min(12 h after the report, 1 h before start): start is >= 3 days away, so ~12 h
     expect(deadline).toBeGreaterThan(before + 11 * 3_600_000);
     expect(deadline).toBeLessThan(before + 13 * 3_600_000);
+    const pending = (
+      await http()
+        .get('/api/booking-settings/pending-deposits')
+        .set(w.staff.auth)
+        .expect(200)
+    ).body;
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      amountCents: 2000,
+      clientName: 'Ana Cliente',
+    });
     const second = await http()
       .post(pub(`r/${r2.body.token}/paid`))
       .expect(409);
@@ -648,11 +657,9 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
       refundedCount: 1,
     });
 
-    const cancelAudit = await ds
-      .getRepository(AuditLog)
-      .find({
-        where: { organizationId: w.org.id, action: 'appointment.cancelled' },
-      });
+    const cancelAudit = await ds.getRepository(AuditLog).find({
+      where: { organizationId: w.org.id, action: 'appointment.cancelled' },
+    });
     expect(cancelAudit.map((x) => x.actorType).sort()).toEqual([
       'customer',
       'user',
@@ -690,14 +697,12 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
     ).body;
     expect(moved.start).toBe(slots[1].start);
     expect(
-      await ds
-        .getRepository(AuditLog)
-        .count({
-          where: {
-            organizationId: w.org.id,
-            action: 'appointment.rescheduled',
-          },
-        }),
+      await ds.getRepository(AuditLog).count({
+        where: {
+          organizationId: w.org.id,
+          action: 'appointment.rescheduled',
+        },
+      }),
     ).toBe(1);
 
     await ds.getRepository(Organization).update(w.org.id, {
@@ -799,12 +804,10 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
       start: slots[0].start,
       email: 'del@example.com',
     }).expect(201);
-    const appt = await ds
-      .getRepository(Appointment)
-      .findOneOrFail({
-        where: { publicToken: res.body.token },
-        relations: ['client'],
-      });
+    const appt = await ds.getRepository(Appointment).findOneOrFail({
+      where: { publicToken: res.body.token },
+      relations: ['client'],
+    });
     await http()
       .post(`/api/clients/${appt.client.id}/anonymize`)
       .set(w.staff.auth)

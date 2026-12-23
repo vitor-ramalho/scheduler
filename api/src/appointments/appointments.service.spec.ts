@@ -216,7 +216,7 @@ describe('AppointmentsService', () => {
           organization: { id: 'org-1' },
           professional: { id: 'professional-1' },
         },
-        relations: ['client', 'professional', 'service'],
+        relations: ['client', 'professional', 'service', 'deposit'],
       });
       expect(result).toEqual(appointments);
     });

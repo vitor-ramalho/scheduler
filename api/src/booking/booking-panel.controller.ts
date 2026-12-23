@@ -81,6 +81,14 @@ export class BookingPanelController {
     return this.settings.metrics(organizationId, q.from, q.to);
   }
 
+  @ApiOperation({
+    summary: 'Deposits the customer reported as paid, waiting for the panel',
+  })
+  @Get('booking-settings/pending-deposits')
+  pending(@GetUser('organizationId') organizationId: string) {
+    return this.settings.pendingDeposits(organizationId);
+  }
+
   @ApiOperation({ summary: 'Confirm the deposit arrived (any panel user)' })
   @Post('appointments/:id/deposit/confirm')
   @HttpCode(200)

@@ -359,7 +359,7 @@ export class AppointmentsService {
           id: professionalId,
         },
       },
-      relations: ['client', 'professional', 'service'],
+      relations: ['client', 'professional', 'service', 'deposit'],
     });
 
     // Retorna lista vazia se não houver agendamentos, não um erro

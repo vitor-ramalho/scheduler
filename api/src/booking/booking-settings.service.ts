@@ -224,4 +224,31 @@ export class BookingSettingsService {
         pay.medianMinutes === null ? null : Math.round(pay.medianMinutes),
     };
   }
+
+  /** "Já paguei" not yet checked by the panel: shown prominently so a real payer is not left waiting. */
+  async pendingDeposits(organizationId: string) {
+    return this.ds.query<
+      {
+        appointmentId: string;
+        startDate: Date;
+        clientName: string;
+        professionalName: string;
+        serviceName: string | null;
+        amountCents: number;
+        customerReportedAt: Date;
+        deadlineAt: Date;
+      }[]
+    >(
+      `SELECT a."id" AS "appointmentId", a."startDate", c."name" AS "clientName", p."name" AS "professionalName",
+              s."name" AS "serviceName", d."amountCents", d."customerReportedAt", d."deadlineAt"
+         FROM "appointment_deposits" d
+         JOIN "appointments" a ON a."id" = d."appointmentId"
+         JOIN "clients" c ON c."id" = a."clientId"
+         JOIN "professionals" p ON p."id" = a."professionalId"
+         LEFT JOIN "services" s ON s."id" = a."serviceId"
+        WHERE d."organizationId" = $1 AND d."status" = 'aguardando' AND d."customerReportedAt" IS NOT NULL
+        ORDER BY d."customerReportedAt" ASC`,
+      [organizationId],
+    );
+  }
 }
