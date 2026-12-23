@@ -28,11 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await profileForMeta(slug);
   if (!p) return { title: t("fallbackTitle"), robots: { index: false } };
   const description = p.description || t("description", { name: p.name });
+  const image = p.logoUrl || `/agendar/${encodeURIComponent(slug)}/og`;
   return {
     title: { absolute: t("title", { name: p.name }) },
     description,
-    openGraph: { title: p.name, description, type: "website", ...(p.logoUrl && { images: [{ url: p.logoUrl }] }) },
-    twitter: { card: "summary", title: p.name, description, ...(p.logoUrl && { images: [p.logoUrl] }) },
+    openGraph: { title: p.name, description, type: "website", url: `/agendar/${encodeURIComponent(slug)}`, images: [{ url: image }] },
+    twitter: { card: p.logoUrl ? "summary" : "summary_large_image", title: p.name, description, images: [image] },
   };
 }
 

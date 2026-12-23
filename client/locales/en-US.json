@@ -519,10 +519,12 @@
       "description": "Organize each professional's appointments, register your clients and find everything with one search."
     },
     "signIn": {
-      "title": "Sign in"
+      "title": "Sign in",
+      "description": "Access your clinic schedule with the email and password you signed up with."
     },
     "signUp": {
-      "title": "Create account"
+      "title": "Create account",
+      "description": "Sign your clinic up for Agendador and organize each professional's schedule."
     }
   },
   "Landing": {
@@ -1067,7 +1069,8 @@
       "title": "Book at {name}",
       "description": "Pick the service, the professional and the time. Book online in under a minute.",
       "fallbackTitle": "Online booking",
-      "bookingTitle": "Your booking"
+      "bookingTitle": "Your booking",
+      "bookingDescription": "Check, reschedule or cancel your booking."
     },
     "logoAlt": "{name} logo",
     "talkWhatsapp": "Chat on WhatsApp",
@@ -1410,5 +1413,12 @@
         "counts": "{realizados} completed · {faltas} no-shows · {cancelados} cancelled"
       }
     }
+  },
+  "NotFound": {
+    "brand": "Agendador",
+    "title": "Page not found",
+    "body": "The address you opened does not exist or has changed. Check the link or go back home.",
+    "home": "Back to home",
+    "signIn": "Sign in to my account"
   }
 }

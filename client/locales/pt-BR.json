@@ -519,10 +519,12 @@
       "description": "Organize os atendimentos de cada profissional, cadastre seus clientes e encontre tudo com uma busca."
     },
     "signIn": {
-      "title": "Entrar"
+      "title": "Entrar",
+      "description": "Acesse a agenda da sua clínica com o e-mail e a senha do cadastro."
     },
     "signUp": {
-      "title": "Criar conta"
+      "title": "Criar conta",
+      "description": "Cadastre sua clínica no Agendador e organize a agenda de cada profissional."
     }
   },
   "Landing": {
@@ -1067,7 +1069,8 @@
       "title": "Agende na {name}",
       "description": "Escolha o serviço, o profissional e o horário. Agende online em menos de 1 minuto.",
       "fallbackTitle": "Agendamento online",
-      "bookingTitle": "Seu agendamento"
+      "bookingTitle": "Seu agendamento",
+      "bookingDescription": "Consulte, remarque ou cancele o seu agendamento."
     },
     "logoAlt": "Logo da {name}",
     "talkWhatsapp": "Falar no WhatsApp",
@@ -1410,5 +1413,12 @@
         "counts": "{realizados} realizados · {faltas} faltas · {cancelados} cancelados"
       }
     }
+  },
+  "NotFound": {
+    "brand": "Agendador",
+    "title": "Página não encontrada",
+    "body": "O endereço que você abriu não existe ou mudou. Confira o link ou volte para o início.",
+    "home": "Voltar para o início",
+    "signIn": "Entrar na minha conta"
   }
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Toaster } from "react-hot-toast";
+import { SITE_URL } from "@/config/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -12,7 +13,13 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Meta.default");
-  return { title: { default: t("title"), template: "%s · Agendador" }, description: t("description") };
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("title"), template: "%s · Agendador" },
+    description: t("description"),
+    openGraph: { title: t("title"), description: t("description"), siteName: "Agendador", locale: "pt_BR", type: "website" },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default function RootLayout({
