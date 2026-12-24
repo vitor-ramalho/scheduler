@@ -1,4 +1,6 @@
 import {
+  BeforeInsert,
+  BeforeUpdate,
   Column,
   CreateDateColumn,
   Entity,
@@ -102,6 +104,17 @@ export class Organization {
 
   @Column({ default: false })
   enabled: boolean;
+
+  // First time the org was enabled: tells pending (never approved) from suspended (disabled later).
+  @Column({ type: 'timestamp', nullable: true })
+  approvedAt: Date | null;
+
+  // Every save() path (old backoffice, organizations, seeds, internal admin) records the first approval.
+  @BeforeInsert()
+  @BeforeUpdate()
+  stampApproval() {
+    if (this.enabled && !this.approvedAt) this.approvedAt = new Date();
+  }
 
   // IANA name; the working hours and every date shown to people use it.
   @Column({ default: 'America/Sao_Paulo' })

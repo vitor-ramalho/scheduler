@@ -5,7 +5,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export type AuditActorType = 'user' | 'customer' | 'system';
+// 'admin' = a softV admin acting through the internal admin API; the email goes in data.actor.
+export type AuditActorType = 'user' | 'customer' | 'system' | 'admin';
 
 // Append-only trail: who confirmed a deposit, who cancelled, who erased data. No PII in `data`.
 @Entity({ name: 'audit_log' })

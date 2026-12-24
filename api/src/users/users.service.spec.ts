@@ -13,7 +13,7 @@ describe('UsersService', () => {
   let service: UsersService;
   let repository: Repository<User>;
 
-  const mockOrganization: Organization = {
+  const mockOrganization: Organization = Object.assign(new Organization(), {
     id: 'org-1',
     name: 'Test Organization',
     slug: 'test-org',
@@ -21,6 +21,7 @@ describe('UsersService', () => {
     phone: '+1234567890',
     email: 'test@org.com',
     enabled: true,
+    approvedAt: null,
     timezone: 'America/Sao_Paulo',
     settings: {
       reminders: { email: true, whatsapp: false, leadHours: [24] },
@@ -32,7 +33,7 @@ describe('UsersService', () => {
     appointments: [],
     createdAt: new Date(),
     updatedAt: new Date(),
-  };
+  });
 
   const mockUser: User = {
     id: '1',

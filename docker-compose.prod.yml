@@ -71,12 +71,18 @@ services:
       - META_WEBHOOK_VERIFY_TOKEN=${META_WEBHOOK_VERIFY_TOKEN:-}
       - WHATSAPP_TOKEN_KEY=${WHATSAPP_TOKEN_KEY:-}
       - META_GRAPH_VERSION=${META_GRAPH_VERSION:-v21.0}
+
+      # Internal admin API (/api/internal/admin/v1) for softv-admin; empty = every internal route answers 503
+      - ADMIN_INTERNAL_TOKEN=${ADMIN_INTERNAL_TOKEN:-}
     depends_on:
       postgres:
         condition: service_healthy
     networks:
-      - app_network
-      - edge
+      app_network:
+      edge:
+        # softv-admin calls http://agendador-api:3000/api/internal/admin/v1; Caddy 404s /api/internal/* publicly
+        aliases:
+          - agendador-api
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s

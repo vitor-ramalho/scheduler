@@ -13,6 +13,7 @@ import { ProfessionalModule } from './professional/professional.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { BackofficeModule } from './backoffice/backoffice.module';
 import { AdminManagementModule } from './admin-management/admin-management.module';
+import { InternalAdminModule } from './internal-admin/internal-admin.module';
 import { ServicesModule } from './services/services.module';
 import { EmailModule } from './notification/email.module';
 import { WhatsappModule } from './whatsapp/whatsapp.module';
@@ -48,6 +49,7 @@ import { ConversationModule } from './conversation/conversation.module';
     DashboardModule,
     BackofficeModule,
     AdminManagementModule,
+    InternalAdminModule,
     ServicesModule,
     EmailModule,
     WhatsappModule,
