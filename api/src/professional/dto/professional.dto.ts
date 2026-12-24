@@ -8,6 +8,7 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { IsValidWorkingHours, WorkingHoursDto } from './working-hours.dto';
@@ -18,15 +19,16 @@ export class ProfessionalDto {
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ example: 'email@mail.com' })
+  // Optional: absent, null or '' (an empty form field) skip validation; the service stores them as null.
+  @ApiPropertyOptional({ example: 'email@mail.com' })
+  @ValidateIf((o: ProfessionalDto) => o.email != null && o.email !== '')
   @IsEmail()
-  @IsOptional()
-  email?: string;
+  email?: string | null;
 
-  @ApiProperty({ example: '1234567890' })
+  @ApiPropertyOptional({ example: '1234567890' })
+  @ValidateIf((o: ProfessionalDto) => o.phone != null && o.phone !== '')
   @IsString()
-  @IsNotEmpty()
-  phone: string;
+  phone?: string | null;
 
   @ApiPropertyOptional({
     type: [WorkingHoursDto],

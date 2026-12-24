@@ -65,6 +65,20 @@ describe('ProfessionalService', () => {
       expect(repository.save).toHaveBeenCalledWith(mockProfessional);
       expect(result).toEqual(mockProfessional);
     });
+
+    it("stores '' phone and email as null (per-clinic unique indexes)", async () => {
+      jest.spyOn(repository, 'create').mockReturnValue(mockProfessional as any);
+      jest.spyOn(repository, 'save').mockResolvedValue(mockProfessional as any);
+
+      await service.create({ name: 'Rafael', phone: '', email: '' }, 'org-1');
+
+      expect(repository.create).toHaveBeenCalledWith({
+        name: 'Rafael',
+        phone: null,
+        email: null,
+        organization: { id: 'org-1' },
+      });
+    });
   });
 
   describe('findAll', () => {

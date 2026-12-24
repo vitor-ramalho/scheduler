@@ -139,6 +139,9 @@ describe('AppointmentsService', () => {
         .spyOn(clientRepository, 'findOne')
         .mockResolvedValue(mockClient as Client);
       jest
+        .spyOn(professionalRepository, 'findOne')
+        .mockResolvedValue({ id: 'professional-1' } as Professional);
+      jest
         .spyOn(appointmentRepository, 'create')
         .mockReturnValue(mockAppointment as Appointment);
       jest
@@ -164,7 +167,26 @@ describe('AppointmentsService', () => {
         organization: { id: 'org-1' },
         professional: { id: 'professional-1' },
       });
+      expect(professionalRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'professional-1', organization: { id: 'org-1' } },
+      });
       expect(result).toEqual(mockAppointment);
+    });
+
+    it('rejects a professional from another clinic (IDOR) and saves nothing', async () => {
+      jest
+        .spyOn(clientRepository, 'findOne')
+        .mockResolvedValue(mockClient as Client);
+      jest.spyOn(professionalRepository, 'findOne').mockResolvedValue(null);
+
+      await expect(
+        service.createAppointment(
+          { clientId: 'client-1', startDate: new Date(), endDate: new Date() },
+          'org-1',
+          'professional-of-org-2',
+        ),
+      ).rejects.toThrow(NotFoundException);
+      expect(appointmentRepository.save).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException when client is not found', async () => {
@@ -245,6 +267,9 @@ describe('AppointmentsService', () => {
     };
 
     beforeEach(() => {
+      jest
+        .spyOn(professionalRepository, 'findOne')
+        .mockResolvedValue({ id: 'professional-1' } as Professional);
       jest
         .spyOn(clientRepository, 'findOne')
         .mockResolvedValue(mockClient as Client);
@@ -444,6 +469,9 @@ describe('AppointmentsService', () => {
     const start = new Date('2030-01-01T13:00:00Z');
 
     beforeEach(() => {
+      jest
+        .spyOn(professionalRepository, 'findOne')
+        .mockResolvedValue({ id: 'professional-1' } as Professional);
       jest
         .spyOn(clientRepository, 'findOne')
         .mockResolvedValue(mockClient as Client);

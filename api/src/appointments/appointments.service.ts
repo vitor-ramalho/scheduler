@@ -91,6 +91,14 @@ export class AppointmentsService {
       throw new BadRequestException('endDate must not be before startDate');
     }
 
+    // The professional comes from the URL: it must belong to this clinic (cross-tenant IDOR).
+    const professional = await this.professionalRepository.findOne({
+      where: { id: professionalId, organization: { id: organizationId } },
+    });
+    if (!professional) {
+      throw new NotFoundException('Professional not found');
+    }
+
     await this.assertNoConflict(organizationId, professionalId, start, end);
 
     const appointment = this.appointmentRepository.create({
@@ -105,9 +113,7 @@ export class AppointmentsService {
       organization: {
         id: organizationId,
       },
-      professional: {
-        id: professionalId,
-      },
+      professional,
     });
 
     const savedAppointment = await this.appointmentRepository.save(appointment);

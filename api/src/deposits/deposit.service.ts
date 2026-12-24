@@ -307,8 +307,13 @@ export class DepositService {
     }
     // Cancelled before paying: the charge simply lapses.
     if (d.status === 'aguardando' && status === 'cancelado') next = 'expirado';
-    // No-show corrected: the customer came, so the deposit is paid again and abates the total.
-    const corrected = d.status === 'retido' && status === 'realizado';
+    // No-show corrected (back to realizado, confirmado or agendado): the deposit is paid again
+    // and abates the total; a later cancel then follows the normal refund rule.
+    const corrected =
+      d.status === 'retido' &&
+      (status === 'realizado' ||
+        status === 'confirmado' ||
+        status === 'agendado');
     if (corrected) next = 'pago';
     if (!next) return d;
     const from = d.status;

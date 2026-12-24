@@ -617,6 +617,19 @@ describe('public booking link + Pix deposit (real Postgres)', () => {
       ).status;
     expect(await dep(ids[1])).toBe('devolvido');
     expect(await dep(ids[2])).toBe('retido');
+    // no-show undone by going back to confirmado: paid again, not stuck as retido
+    await http()
+      .patch(`/api/appointments/${ids[2]}/status`)
+      .set(w.admin.auth)
+      .send({ status: 'confirmado' })
+      .expect(200);
+    expect(await dep(ids[2])).toBe('pago');
+    await http()
+      .patch(`/api/appointments/${ids[2]}/status`)
+      .set(w.admin.auth)
+      .send({ status: 'faltou' })
+      .expect(200);
+    expect(await dep(ids[2])).toBe('retido');
     // aguardando_sinal can not be set by hand
     await http()
       .patch(`/api/appointments/${ids[1]}/status`)

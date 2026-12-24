@@ -54,3 +54,20 @@ describe('workingHours validation', () => {
     ).resolves.toBeDefined();
   });
 });
+
+describe('optional contacts', () => {
+  const validateBody = (body: object) =>
+    pipe.transform(body, { type: 'body', metatype: UpdateProfessionalDto });
+
+  it("accepts '' phone and email from an empty optional form field", async () => {
+    await expect(
+      validateBody({ name: 'Rafael', phone: '', email: '' }),
+    ).resolves.toMatchObject({ phone: '', email: '' });
+  });
+
+  it('still rejects an invalid e-mail', async () => {
+    await expect(validateBody({ email: 'not-an-email' })).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+});

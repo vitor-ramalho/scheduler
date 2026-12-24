@@ -26,11 +26,11 @@ export class Professional {
 
   // email / phone are unique per organization (partial unique indexes in the
   // ClientsProfessionalsUniquePerOrg migration), not declared here.
-  @Column({ nullable: true })
-  email?: string;
+  @Column({ type: 'varchar', nullable: true })
+  email?: string | null;
 
-  @Column({ nullable: true })
-  phone?: string;
+  @Column({ type: 'varchar', nullable: true })
+  phone?: string | null;
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
   workingHours: WorkingHours[];

@@ -13,7 +13,7 @@ export class ProfessionalService {
 
   create(data: ProfessionalDto, organizationId: string) {
     const professional = this.professionalRepository.create({
-      ...data,
+      ...blankContactsToNull(data),
       organization: { id: organizationId },
     });
     return this.professionalRepository.save(professional);
@@ -34,7 +34,7 @@ export class ProfessionalService {
       where: { id, organization: { id: organizationId } },
     });
     if (!professional) throw new NotFoundException('Professional not found');
-    Object.assign(professional, data);
+    Object.assign(professional, blankContactsToNull(data));
     return this.professionalRepository.save(professional);
   }
 
@@ -45,4 +45,13 @@ export class ProfessionalService {
     if (!professional) throw new NotFoundException('Professional not found');
     return this.professionalRepository.remove(professional);
   }
+}
+
+// An empty optional field arrives as ''; store null so the per-clinic unique indexes ignore it.
+function blankContactsToNull<T extends Partial<ProfessionalDto>>(data: T): T {
+  return {
+    ...data,
+    ...(data.email === '' && { email: null }),
+    ...(data.phone === '' && { phone: null }),
+  };
 }
