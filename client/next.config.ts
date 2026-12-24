@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: security },
-      // No clickjacking of the app; /agendar stays frameable so a business can embed its booking page.
-      { source: "/((?!agendar).*)", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+      // No cross-site clickjacking (same-origin frames allowed); /agendar stays frameable so a business can embed it.
+      { source: "/((?!agendar).*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
     ];
   },
 };
