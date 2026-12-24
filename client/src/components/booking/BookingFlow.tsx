@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Notice, Spinner } from "@/components/public/form-bits";
+import { Notice, Spinner, focusField } from "@/components/public/form-bits";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -92,7 +93,7 @@ export function TimePicker({
 
 export function RetryLink({ onClick }: { onClick: () => void }) {
   const t = useTranslations("PublicBooking");
-  return <button type="button" onClick={onClick} className="font-semibold underline">{t("retry")}</button>;
+  return <button type="button" onClick={onClick} className="inline-flex min-h-12 items-center font-semibold underline">{t("retry")}</button>;
 }
 
 export function NotFound() {
@@ -102,6 +103,10 @@ export function NotFound() {
       <div className="max-w-sm">
         <h1 className="text-xl font-bold">{t("notFound.title")}</h1>
         <p className="mt-2 text-muted">{t("notFound.body")}</p>
+        <p className="mt-2 text-muted">{t("notFound.hint")}</p>
+        <Link href="/" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-white px-5 font-semibold focus-visible:outline-2 focus-visible:outline-primary">
+          {t("notFound.home")}
+        </Link>
       </div>
     </div>
   );
@@ -207,7 +212,7 @@ export default function BookingFlow({ slug }: { slug: string }) {
     };
     setErrors(next);
     setFailure(null);
-    if (next.name || next.phone || next.email) return;
+    if (next.name || next.phone || next.email) return focusField(next.name ? "pb-name" : next.phone ? "pb-phone" : "pb-email");
     setSending(true);
     try {
       const res = await createBooking(slug, {
@@ -231,6 +236,7 @@ export default function BookingFlow({ slug }: { slug: string }) {
         if (date) void loadSlots(date);
       } else if (code === "INVALID_PHONE") {
         setErrors((x) => ({ ...x, phone: t("errors.phone") }));
+        focusField("pb-phone");
       } else {
         setFailure(
           code === "DUPLICATE_BOOKING" ? t("errors.duplicate")
@@ -261,7 +267,7 @@ export default function BookingFlow({ slug }: { slug: string }) {
       {profile.description && step === "service" && <p className="mb-4 text-muted">{profile.description}</p>}
       <div className="mb-4 flex items-center gap-3">
         {step !== "service" && (
-          <button type="button" onClick={back} className="flex size-11 items-center justify-center rounded-full border border-border bg-white focus-visible:outline-2 focus-visible:outline-primary" aria-label={t("back")}>
+          <button type="button" onClick={back} className="flex size-12 items-center justify-center rounded-full border border-border bg-white focus-visible:outline-2 focus-visible:outline-primary" aria-label={t("back")}>
             <ArrowLeft className="size-5" aria-hidden />
           </button>
         )}

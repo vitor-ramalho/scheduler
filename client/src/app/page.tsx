@@ -3,9 +3,9 @@ import Image from "next/image";
 import { CalendarDays, Mail, Search, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/public/auth-shell";
+import { LegalLinks, Logo } from "@/components/public/auth-shell";
 import LandingPageGuard from "@/components/LandingPageGuard";
-import { SUPPORT_EMAIL } from "@/config/support";
+import { SALES_WHATSAPP_URL, SUPPORT_EMAIL } from "@/config/support";
 
 const FEATURES: [string, LucideIcon][] = [
   ["agenda", CalendarDays],
@@ -14,6 +14,8 @@ const FEATURES: [string, LucideIcon][] = [
   ["email", Mail],
 ];
 const STEPS = ["one", "two", "three"] as const;
+// inline-flex + min-h-12: >= 48 px touch target for text links.
+const footLink = "inline-flex min-h-12 items-center hover:text-foreground md:min-h-0";
 const cta = "h-12 px-6 text-[15px] font-semibold max-sm:w-full";
 
 export default function Home() {
@@ -40,8 +42,8 @@ export default function Home() {
           <Logo brand={t("brand")} />
           <span className="flex-1" />
           <Link href="/sign-in" className="hidden font-medium text-muted hover:text-foreground md:inline">{t("nav.signIn")}</Link>
-          <Button asChild size="sm" className="md:h-10 md:px-4 md:text-sm"><Link href="/sign-up">{t("nav.start")}</Link></Button>
-          <Button asChild size="sm" variant="outline" className="md:hidden"><Link href="/sign-in">{t("nav.signIn")}</Link></Button>
+          <Button asChild size="sm" className="h-12 md:h-10 md:px-4 md:text-sm"><Link href="/sign-up">{t("nav.start")}</Link></Button>
+          <Button asChild size="sm" variant="outline" className="h-12 md:hidden"><Link href="/sign-in">{t("nav.signIn")}</Link></Button>
         </header>
 
         <main>
@@ -98,10 +100,12 @@ export default function Home() {
 
         <footer className="flex flex-col items-start gap-4 bg-surface px-4 py-6 text-[13px] text-muted md:flex-row md:items-center md:justify-between md:px-12 md:py-8">
           <Logo brand={t("brand")} small />
-          <nav className="flex flex-col gap-2.5 md:flex-row md:gap-5">
-            <Link href="/sign-in" className="hover:text-foreground">{t("signIn")}</Link>
-            <Link href="/sign-up" className="hover:text-foreground">{t("signUp")}</Link>
-            {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground">{t("footer.support", { email: SUPPORT_EMAIL })}</a>}
+          <nav className="flex flex-col md:flex-row md:flex-wrap md:gap-5">
+            <Link href="/sign-in" className={footLink}>{t("signIn")}</Link>
+            <Link href="/sign-up" className={footLink}>{t("signUp")}</Link>
+            <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={footLink}>{t("footer.whatsapp")}</a>
+            {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`} className={footLink}>{t("footer.support", { email: SUPPORT_EMAIL })}</a>}
+            <LegalLinks className={footLink} />
           </nav>
           <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
         </footer>

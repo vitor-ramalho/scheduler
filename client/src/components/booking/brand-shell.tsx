@@ -1,6 +1,7 @@
 import { MapPin, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { brandColors } from "@/lib/booking-format";
+import { LegalLinks } from "@/components/public/auth-shell";
 
 export interface Brand {
   name: string;
@@ -36,8 +37,8 @@ export function BrandShell({ brand, children }: { brand: Brand; children: React.
         </div>
       </header>
       <main className="mx-auto max-w-md px-4 pb-16 pt-5">{children}</main>
-      {brand.phone && (
-        <footer className="mx-auto max-w-md px-4 pb-8">
+      <footer className="mx-auto max-w-md space-y-2 px-4 pb-8">
+        {brand.phone && (
           <a
             href={waLink(brand.phone)}
             target="_blank"
@@ -46,8 +47,11 @@ export function BrandShell({ brand, children }: { brand: Brand; children: React.
           >
             <MessageCircle className="size-5" aria-hidden />{t("talkWhatsapp")}
           </a>
-        </footer>
-      )}
+        )}
+        <div className="flex justify-center gap-4 text-sm text-muted">
+          <LegalLinks className="inline-flex min-h-12 items-center underline-offset-4 hover:underline" />
+        </div>
+      </footer>
     </div>
   );
 }

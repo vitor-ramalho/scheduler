@@ -108,7 +108,8 @@
       "organizationNameInUse": "A clinic with this name already exists. Use another name.",
       "fixField": "Could not create the account. Fix the highlighted field.",
       "network": "Could not connect. Check your connection and try again. Your data was kept.",
-      "generic": "Could not create the account right now. Try again. Your data was kept."
+      "generic": "Could not create the account right now. Try again. Your data was kept.",
+      "organizationIdentifierInvalid": "Invalid CNPJ or CPF. Check the numbers."
     }
   },
   "CalendarPage": {
@@ -584,15 +585,17 @@
     },
     "footer": {
       "support": "Support: {email}",
-      "copyright": "© {year} Agendador"
+      "copyright": "© {year} Agendador",
+      "whatsapp": "Talk to softV on WhatsApp"
     },
     "redirecting": "Redirecting…"
   },
   "SignUpDone": {
     "title": "Registration received",
-    "description": "We received the registration for {organization}. Our team will release access. Once it is released, you will be able to sign in with the e-mail and password you registered.",
+    "description": "We received the registration of {organization}. Our team enables access as soon as we check your details. After that, you can sign in with the email and password you registered.",
     "signIn": "Go to sign in",
-    "home": "Back to home"
+    "home": "Back to home",
+    "whatsapp": "Talk to softV on WhatsApp"
   },
   "Backoffice": {
     "brand": "Agendador",
@@ -1086,7 +1089,9 @@
     },
     "notFound": {
       "title": "Page not found",
-      "body": "This booking link does not exist or was turned off by the business."
+      "body": "This booking link does not exist or was turned off by the business.",
+      "hint": "Ask the business for the new link.",
+      "home": "Go to the home page"
     },
     "service": {
       "empty": "No service available for online booking right now."
@@ -1420,5 +1425,9 @@
     "body": "The address you opened does not exist or has changed. Check the link or go back home.",
     "home": "Back to home",
     "signIn": "Sign in to my account"
+  },
+  "Legal": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
   }
 }

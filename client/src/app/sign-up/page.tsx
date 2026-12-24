@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { apiErrorCode, isNetworkError, register } from "@/services/authService";
 import { Button } from "@/components/ui/button";
-import { AuthShell, linkClass } from "@/components/public/auth-shell";
-import { Field, Notice, Spinner } from "@/components/public/form-bits";
+import { AuthShell, LegalLinks, linkClass } from "@/components/public/auth-shell";
+import { Field, Notice, Spinner, focusField } from "@/components/public/form-bits";
+import { SALES_WHATSAPP_URL } from "@/config/support";
+import { isValidTaxId } from "@/lib/tax-id";
 
 const FIELDS = ["firstName", "lastName", "email", "password", "organizationName", "organizationIdentifier", "organizationPhone", "organizationEmail"] as const;
 type FieldName = (typeof FIELDS)[number];
@@ -33,6 +35,7 @@ export default function SignUp() {
     if (values.email.trim() && !EMAIL.test(values.email)) e.email = t("errors.email");
     if (values.organizationEmail.trim() && !EMAIL.test(values.organizationEmail)) e.organizationEmail = t("errors.organizationEmail");
     if (values.password.length < 8) e.password = t("errors.password");
+    if (values.organizationIdentifier.trim() && !isValidTaxId(values.organizationIdentifier)) e.organizationIdentifier = t("errors.organizationIdentifierInvalid");
     return e;
   };
 
@@ -41,7 +44,7 @@ export default function SignUp() {
     const found = validate();
     setErrors(found);
     setNotice(null);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) return focusField(FIELDS.find((f) => found[f]));
 
     setLoading(true);
     try {
@@ -52,9 +55,11 @@ export default function SignUp() {
       if (code === "EMAIL_IN_USE") {
         setErrors({ email: t("errors.emailInUse") });
         setNotice("fixField");
+        focusField("email");
       } else if (code === "ORGANIZATION_NAME_IN_USE") {
         setErrors({ organizationName: t("errors.organizationNameInUse") });
         setNotice("fixField");
+        focusField("organizationName");
       } else {
         setNotice(isNetworkError(error) ? "network" : "generic");
       }
@@ -72,8 +77,11 @@ export default function SignUp() {
           </div>
           <h1 className="mb-2 text-[22px] font-bold text-foreground">{done("title")}</h1>
           <p className="mb-6 text-muted">{done("description", { organization: registeredOrg })}</p>
-          <Button asChild className="h-11 w-full"><Link href="/sign-in">{done("signIn")}</Link></Button>
-          <Button asChild variant="outline" className="mt-2.5 h-11 w-full"><Link href="/">{done("home")}</Link></Button>
+          <Button asChild className="h-12 w-full"><Link href="/sign-in">{done("signIn")}</Link></Button>
+          <Button asChild variant="outline" className="mt-2.5 h-12 w-full">
+            <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-2 size-4" aria-hidden />{done("whatsapp")}</a>
+          </Button>
+          <Button asChild variant="ghost" className="mt-2.5 h-12 w-full"><Link href="/">{done("home")}</Link></Button>
         </div>
       </AuthShell>
     );
@@ -90,7 +98,10 @@ export default function SignUp() {
   return (
     <AuthShell
       brand={t("brand")}
-      footer={<>{t("alreadyHaveAccount")} <Link href="/sign-in" className={linkClass}>{t("signInLink")}</Link></>}
+      footer={<>
+        {t("alreadyHaveAccount")} <Link href="/sign-in" className={linkClass}>{t("signInLink")}</Link>
+        <div className="flex justify-center gap-4"><LegalLinks className="inline-flex min-h-12 items-center hover:text-foreground" /></div>
+      </>}
     >
       <h1 className="mb-1 text-[22px] font-bold text-foreground">{t("title")}</h1>
       <p className="mb-5 text-muted">{t("lead")}</p>
@@ -108,7 +119,7 @@ export default function SignUp() {
         {field("organizationIdentifier", { inputMode: "numeric" })}
         {field("organizationPhone", { type: "tel", autoComplete: "tel" })}
         {field("organizationEmail", { type: "email" })}
-        <Button type="submit" className="h-11 w-full" disabled={loading}>
+        <Button type="submit" className="h-12 w-full" disabled={loading}>
           {loading ? <><Spinner />{t("loading")}</> : t("submit")}
         </Button>
       </form>

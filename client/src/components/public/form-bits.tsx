@@ -29,7 +29,7 @@ export function Field({
       <Label htmlFor={id} className="mb-1.5 block leading-normal">{label}</Label>
       <Input
         id={id}
-        className={cn("h-11", error && "border-danger ring-1 ring-danger")}
+        className={cn("h-12", error && "border-danger ring-1 ring-danger")}
         aria-invalid={!!error}
         aria-describedby={described}
         {...input}
@@ -43,6 +43,11 @@ export function Field({
       ) : null}
     </div>
   );
+}
+
+/** Focus a field after the error render commits (so screen readers read its error too). */
+export function focusField(id: string | undefined) {
+  if (id) setTimeout(() => document.getElementById(id)?.focus());
 }
 
 export function Spinner() {

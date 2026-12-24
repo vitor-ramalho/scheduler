@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { DatabaseExceptionFilter } from './common/filters/database-exception.filter';
 import { DataSource } from 'typeorm';
+import { SecurityMiddleware } from './common/middleware/security.middleware';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -49,6 +50,10 @@ async function bootstrap() {
     });
     // Exactly one reverse proxy (Caddy) in front: req.ip is the real client (rate limits).
     app.set('trust proxy', 1);
+    // Security headers + no X-Powered-By (the middleware existed but was never applied).
+    app.disable('x-powered-by');
+    const security = new SecurityMiddleware();
+    app.use(security.use.bind(security));
 
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));

@@ -21,11 +21,11 @@ export default function OrganizationDisabled() {
         <h1 className="mb-1 text-[22px] font-bold text-foreground">{t("title")}</h1>
         <p className="mb-5 text-muted">{SUPPORT_EMAIL ? t("description") : t("descriptionNoContact")}</p>
         {SUPPORT_EMAIL && (
-          <Button asChild className="mb-2.5 h-11 w-full">
+          <Button asChild className="mb-2.5 h-12 w-full">
             <a href={`mailto:${SUPPORT_EMAIL}`}><Mail className="mr-2 size-4" aria-hidden />{t("contactSupport")}</a>
           </Button>
         )}
-        <Button variant="outline" className="h-11 w-full" onClick={() => setLogout()}>{t("logout")}</Button>
+        <Button variant="outline" className="h-12 w-full" onClick={() => setLogout()}>{t("logout")}</Button>
         {SUPPORT_EMAIL && <p className="mt-4 text-[13px] text-muted">{t("supportLine", { email: SUPPORT_EMAIL })}</p>}
       </div>
     </AuthShell>

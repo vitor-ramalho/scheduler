@@ -6,6 +6,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsTaxId } from '../../common/tax-id';
 
 export class RegisterDto {
   @ApiProperty({
@@ -51,12 +52,14 @@ export class RegisterDto {
   organizationName: string;
 
   @ApiProperty({
-    description: 'Organization identifier (CNPJ, tax ID, etc.)',
-    example: '12345678000100',
+    description:
+      'Organization CNPJ or CPF (check digits validated; mask optional)',
+    example: '11222333000181',
     required: false,
   })
   @IsOptional()
   @IsString()
+  @IsTaxId()
   organizationIdentifier?: string;
 
   @ApiProperty({

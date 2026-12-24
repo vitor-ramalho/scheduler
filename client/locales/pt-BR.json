@@ -108,7 +108,8 @@
       "organizationNameInUse": "Já existe uma clínica com este nome. Use outro nome.",
       "fixField": "Não foi possível criar a conta. Corrija o campo destacado.",
       "network": "Não foi possível conectar. Verifique sua conexão e tente novamente. Seus dados foram mantidos.",
-      "generic": "Não foi possível criar a conta agora. Tente novamente. Seus dados foram mantidos."
+      "generic": "Não foi possível criar a conta agora. Tente novamente. Seus dados foram mantidos.",
+      "organizationIdentifierInvalid": "CNPJ ou CPF inválido. Confira os números."
     }
   },
   "CalendarPage": {
@@ -584,15 +585,17 @@
     },
     "footer": {
       "support": "Suporte: {email}",
-      "copyright": "© {year} Agendador"
+      "copyright": "© {year} Agendador",
+      "whatsapp": "Fale com a softV no WhatsApp"
     },
     "redirecting": "Redirecionando…"
   },
   "SignUpDone": {
     "title": "Cadastro recebido",
-    "description": "Recebemos o cadastro de {organization}. O acesso será liberado pela nossa equipe. Assim que for liberado, você poderá entrar com o e-mail e a senha que cadastrou.",
+    "description": "Recebemos o cadastro de {organization}. Nossa equipe libera o acesso assim que conferirmos seus dados. Depois disso, você poderá entrar com o e-mail e a senha que cadastrou.",
     "signIn": "Ir para Entrar",
-    "home": "Voltar para o início"
+    "home": "Voltar para o início",
+    "whatsapp": "Falar com a softV no WhatsApp"
   },
   "Backoffice": {
     "brand": "Agendador",
@@ -1086,7 +1089,9 @@
     },
     "notFound": {
       "title": "Página não encontrada",
-      "body": "Este link de agendamento não existe ou foi desligado pela empresa."
+      "body": "Este link de agendamento não existe ou foi desligado pela empresa.",
+      "hint": "Peça o link novo à empresa.",
+      "home": "Ir para o início"
     },
     "service": {
       "empty": "Nenhum serviço disponível para agendamento online no momento."
@@ -1420,5 +1425,9 @@
     "body": "O endereço que você abriu não existe ou mudou. Confira o link ou volte para o início.",
     "home": "Voltar para o início",
     "signIn": "Entrar na minha conta"
+  },
+  "Legal": {
+    "privacy": "Política de privacidade",
+    "terms": "Termos de uso"
   }
 }

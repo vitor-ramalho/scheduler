@@ -9,6 +9,8 @@ export class SecurityMiddleware implements NestMiddleware {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('X-XSS-Protection', '1; mode=block');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    // Served only over HTTPS (Caddy); browsers ignore HSTS on plain http (local dev).
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
 
     // Remove powered by header
     res.removeHeader('X-Powered-By');

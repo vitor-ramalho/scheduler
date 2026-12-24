@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiErrorCode, isNetworkError, login } from "@/services/authService";
 import { Button } from "@/components/ui/button";
 import { AuthShell, linkClass } from "@/components/public/auth-shell";
-import { Field, Notice, Spinner } from "@/components/public/form-bits";
+import { Field, Notice, Spinner, focusField } from "@/components/public/form-bits";
 
 type Failure = "credentials" | "inactive" | "network" | "generic";
 
@@ -28,7 +28,7 @@ export default function SignIn() {
     };
     setErrors(next);
     setFailure(null);
-    if (next.email || next.password) return;
+    if (next.email || next.password) return focusField(next.email ? "email" : "password");
 
     setLoading(true);
     try {
@@ -67,7 +67,7 @@ export default function SignIn() {
           id="password" type="password" autoComplete="current-password" label={t("password")} placeholder={t("passwordPlaceholder")}
           value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} error={errors.password}
         />
-        <Button type="submit" className="h-11 w-full" disabled={loading}>
+        <Button type="submit" className="h-12 w-full" disabled={loading}>
           {loading ? <><Spinner />{t("loading")}</> : t("submit")}
         </Button>
       </form>

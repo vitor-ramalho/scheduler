@@ -15,7 +15,7 @@ export default async function NotFound() {
     <AuthShell brand={t("brand")} footer={<Link href="/sign-in" className={linkClass}>{t("signIn")}</Link>}>
       <h1 className="mb-2 text-2xl font-bold text-foreground">{t("title")}</h1>
       <p className="mb-6 text-muted">{t("body")}</p>
-      <Button asChild className="h-11 w-full"><Link href="/">{t("home")}</Link></Button>
+      <Button asChild className="h-12 w-full"><Link href="/">{t("home")}</Link></Button>
     </AuthShell>
   );
 }
