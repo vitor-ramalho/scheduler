@@ -63,7 +63,8 @@
       "credentials": "Incorrect e-mail or password.",
       "inactive": "Your clinic's access has not been released yet. Once it is, you will be able to sign in.",
       "network": "Could not connect. Check your connection and try again.",
-      "generic": "Could not sign in right now. Try again."
+      "generic": "Could not sign in right now. Try again.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again."
     }
   },
   "SignUp": {
@@ -109,7 +110,8 @@
       "fixField": "Could not create the account. Fix the highlighted field.",
       "network": "Could not connect. Check your connection and try again. Your data was kept.",
       "generic": "Could not create the account right now. Try again. Your data was kept.",
-      "organizationIdentifierInvalid": "Invalid CNPJ or CPF. Check the numbers."
+      "organizationIdentifierInvalid": "Invalid CNPJ or CPF. Check the numbers.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again."
     }
   },
   "CalendarPage": {

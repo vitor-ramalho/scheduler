@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -5,6 +6,8 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { HttpStatus } from '@nestjs/common';
 import { RequestWithUser } from '../common/types/request-with-user.type';
+
+const req = (ip: string) => ({ ip }) as Request;
 
 describe('AuthController', () => {
   let controller: AuthController;
@@ -68,7 +71,7 @@ describe('AuthController', () => {
 
       mockAuthService.register.mockResolvedValue(mockAuthResponse);
 
-      const result = await controller.register(registerDto);
+      const result = await controller.register(registerDto, req('10.0.0.1'));
 
       expect(authService.register).toHaveBeenCalledWith(registerDto);
       expect(result).toEqual(mockAuthResponse);
@@ -84,10 +87,41 @@ describe('AuthController', () => {
 
       mockAuthService.login.mockResolvedValue(mockAuthResponse);
 
-      const result = await controller.login(loginDto);
+      const result = await controller.login(loginDto, req('10.0.0.2'));
 
       expect(authService.login).toHaveBeenCalledWith(loginDto);
       expect(result).toEqual(mockAuthResponse);
+    });
+  });
+
+  describe('rate limits', () => {
+    it('login: 11th attempt for the same e-mail within 15 min is 429, other e-mails still pass', async () => {
+      mockAuthService.login.mockResolvedValue(mockAuthResponse);
+      const dto = { email: 'Brute@Example.com', password: 'x' } as LoginDto;
+      for (let i = 0; i < 10; i++)
+        await controller.login(dto, req(`10.1.0.${i}`));
+      expect(() =>
+        controller.login(
+          { ...dto, email: 'brute@example.com ' },
+          req('10.1.1.1'),
+        ),
+      ).toThrow(expect.objectContaining({ status: 429 }) as Error);
+      await expect(
+        controller.login(
+          { email: 'other@example.com', password: 'x' },
+          req('10.1.1.1'),
+        ),
+      ).resolves.toEqual(mockAuthResponse);
+    });
+
+    it('register: 11th sign-up from one IP within an hour is 429', async () => {
+      mockAuthService.register.mockResolvedValue(mockAuthResponse);
+      const dto = { email: 'a@b.test' } as RegisterDto;
+      for (let i = 0; i < 10; i++)
+        await controller.register(dto, req('10.2.0.1'));
+      expect(() => controller.register(dto, req('10.2.0.1'))).toThrow(
+        expect.objectContaining({ status: 429 }) as Error,
+      );
     });
   });
 

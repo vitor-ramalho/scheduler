@@ -8,3 +8,7 @@ com erro (cadastro, login, agendamento); nenhum alvo < 48 px em `/`, `/sign-in`,
 Extra (achado do teste em produção): headers de segurança na API (o `SecurityMiddleware` existia sem uso) e no
 client (`nosniff`, `Referrer-Policy`, HSTS, `X-Frame-Options: DENY` fora de `/agendar`), sem `X-Powered-By`.
 Testes: api jest 51 suítes / 384 ok; client `tsc`, `next lint`, `next build`, Playwright `public` + `no-hardcoded-text` 40 ok.
+
+Reteste em produção (achados novos, corrigidos): `X-Frame-Options` passou a `SAMEORIGIN`; `/api/auth/login`
+(10 tentativas/15 min por e-mail, 30 por IP) e `/api/auth/register` (10/h por IP) com 429 `RATE_LIMITED` e mensagem
+no client; título do 404 do `/agendar` não é mais trocado pelo da página no streaming.

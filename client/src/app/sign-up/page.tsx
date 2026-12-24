@@ -24,7 +24,7 @@ export default function SignUp() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<"fixField" | "network" | "generic" | null>(null);
+  const [notice, setNotice] = useState<"fixField" | "network" | "rateLimited" | "generic" | null>(null);
   const [registeredOrg, setRegisteredOrg] = useState<string | null>(null);
 
   const set = (name: FieldName) => (e: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [name]: e.target.value }));
@@ -61,7 +61,8 @@ export default function SignUp() {
         setNotice("fixField");
         focusField("organizationName");
       } else {
-        setNotice(isNetworkError(error) ? "network" : "generic");
+        const status = (error as { response?: { status?: number } }).response?.status;
+        setNotice(isNetworkError(error) ? "network" : status === 429 ? "rateLimited" : "generic");
       }
     } finally {
       setLoading(false);

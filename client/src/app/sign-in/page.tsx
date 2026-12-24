@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { AuthShell, linkClass } from "@/components/public/auth-shell";
 import { Field, Notice, Spinner, focusField } from "@/components/public/form-bits";
 
-type Failure = "credentials" | "inactive" | "network" | "generic";
+type Failure = "credentials" | "inactive" | "rateLimited" | "network" | "generic";
 
 export default function SignIn() {
   const t = useTranslations("SignIn");
@@ -40,6 +40,7 @@ export default function SignIn() {
         isNetworkError(error) ? "network"
           : status === 403 && apiErrorCode(error) === "ORGANIZATION_INACTIVE" ? "inactive"
           : status === 401 ? "credentials"
+          : status === 429 ? "rateLimited"
           : "generic",
       );
       setLoading(false);

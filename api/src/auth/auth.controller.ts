@@ -6,7 +6,10 @@ import {
   HttpStatus,
   UseGuards,
   Req,
+  HttpException,
 } from '@nestjs/common';
+import type { Request } from 'express';
+import { createRateLimiter } from '../common/rate-limit';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -30,6 +33,18 @@ import {
 } from './interfaces/auth-response.interface';
 import { RequestWithUser } from '../common/types/request-with-user.type';
 
+const MIN = 60_000;
+// Brute force / signup spam guard. shortcut: in-memory, per process (see common/rate-limit.ts).
+const loginsByIp = createRateLimiter(30, 15 * MIN);
+const loginsByEmail = createRateLimiter(10, 15 * MIN);
+const registersByIp = createRateLimiter(10, 60 * MIN);
+
+const tooMany = () =>
+  new HttpException(
+    { statusCode: 429, code: 'RATE_LIMITED', message: 'Too many requests' },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -50,7 +65,8 @@ export class AuthController {
   })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  register(@Body() registerDto: RegisterDto) {
+  register(@Body() registerDto: RegisterDto, @Req() req: Request) {
+    if (registersByIp(`ip:${req.ip}`)) throw tooMany();
     return this.authService.register(registerDto);
   }
 
@@ -62,7 +78,11 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body() loginDto: LoginDto) {
+  login(@Body() loginDto: LoginDto, @Req() req: Request) {
+    const email = String(loginDto.email).trim().toLowerCase();
+    // Both counters always tick (no short-circuit), so neither can be bypassed.
+    const ipLimited = loginsByIp(`ip:${req.ip}`);
+    if (loginsByEmail(`email:${email}`) || ipLimited) throw tooMany();
     return this.authService.login(loginDto);
   }
 

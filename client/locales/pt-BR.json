@@ -63,7 +63,8 @@
       "credentials": "E-mail ou senha incorretos.",
       "inactive": "O acesso da sua clínica ainda não foi liberado. Assim que for liberado, você poderá entrar.",
       "network": "Não foi possível conectar. Verifique sua conexão e tente novamente.",
-      "generic": "Não foi possível entrar agora. Tente novamente."
+      "generic": "Não foi possível entrar agora. Tente novamente.",
+      "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente de novo."
     }
   },
   "SignUp": {
@@ -109,7 +110,8 @@
       "fixField": "Não foi possível criar a conta. Corrija o campo destacado.",
       "network": "Não foi possível conectar. Verifique sua conexão e tente novamente. Seus dados foram mantidos.",
       "generic": "Não foi possível criar a conta agora. Tente novamente. Seus dados foram mantidos.",
-      "organizationIdentifierInvalid": "CNPJ ou CPF inválido. Confira os números."
+      "organizationIdentifierInvalid": "CNPJ ou CPF inválido. Confira os números.",
+      "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente de novo."
     }
   },
   "CalendarPage": {

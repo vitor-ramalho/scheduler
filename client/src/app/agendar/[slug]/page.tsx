@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const t = await getTranslations("PublicBooking.meta");
   const p = await profileForMeta(slug);
-  if (!p || p === "notfound") return { title: t("fallbackTitle"), robots: { index: false } };
+  if (p === "notfound") notFound(); // else the streamed page title replaces the not-found one
+  if (!p) return { title: t("fallbackTitle"), robots: { index: false } };
   const description = p.description || t("description", { name: p.name });
   const image = p.logoUrl || `/agendar/${encodeURIComponent(slug)}/og`;
   return {
