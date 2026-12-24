@@ -78,7 +78,7 @@ export class ClientsService {
         statusCode: 409,
         code: 'CLIENT_DUPLICATE',
         field,
-        message: `J� existe um cliente com este ${field === 'phone' ? 'telefone' : 'e-mail'}`,
+        message: `Já existe um cliente com este ${field === 'phone' ? 'telefone' : 'e-mail'}`,
         existing: { id: hit.id, name: hit.name },
       });
     }
