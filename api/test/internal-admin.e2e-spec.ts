@@ -369,4 +369,25 @@ describe('internal admin API (real Postgres)', () => {
     ).toBe('TENANT_NOT_FOUND');
     expect((await repo.findOneByOrFail({ id: o.id })).enabled).toBe(true);
   });
+
+  it('the old backoffice and admin-management routes are gone (404)', async () => {
+    if (skip()) return;
+    const oid = ids.active;
+    const gone: ['get' | 'post' | 'patch' | 'delete', string][] = [
+      ['get', '/api/backoffice/organizations'],
+      ['get', `/api/backoffice/organizations/${oid}`],
+      ['get', '/api/backoffice/stats'],
+      ['patch', `/api/backoffice/organizations/${oid}/enable`],
+      ['patch', `/api/backoffice/organizations/${oid}/disable`],
+      ['post', `/api/backoffice/organizations/${oid}/whatsapp`],
+      ['delete', `/api/backoffice/organizations/${oid}/whatsapp`],
+      ['get', '/api/admin-management/admins'],
+      ['post', '/api/admin-management/create-admin'],
+      ['delete', `/api/admin-management/admin/${oid}`],
+    ];
+    for (const [method, path] of gone)
+      expect((await request(app.getHttpServer())[method](path)).status).toBe(
+        404,
+      );
+  });
 });

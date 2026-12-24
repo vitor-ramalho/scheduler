@@ -460,8 +460,7 @@
   },
   "Common": {
     "retry": "Tentar novamente",
-    "close": "Fechar",
-    "accessDenied": "Acesso negado: apenas administradores"
+    "close": "Fechar"
   },
   "AppointmentStatus": {
     "agendado": "Agendado",
@@ -599,76 +598,11 @@
     "home": "Voltar para o início",
     "whatsapp": "Falar com a softV no WhatsApp"
   },
-  "Backoffice": {
-    "brand": "Agendador",
-    "subtitle": "Backoffice",
-    "nav": {
-      "main": "Navegação do backoffice",
-      "organizations": "Organizações"
-    },
-    "title": "Organizações",
-    "openMenu": "Abrir menu",
-    "account": "Menu da conta",
-    "logout": "Sair",
-    "stats": {
-      "total": "Organizações",
-      "enabled": "Habilitadas",
-      "disabled": "Desabilitadas",
-      "users": "Usuários",
-      "appointments": "Agendamentos"
-    },
-    "search": {
-      "label": "Buscar organizações",
-      "placeholder": "Buscar por nome, slug ou e-mail…"
-    },
-    "table": {
-      "organization": "Organização",
-      "contact": "Contato",
-      "users": "Usuários",
-      "clients": "Clientes",
-      "appointments": "Agend.",
-      "createdAt": "Cadastro",
-      "status": "Status",
-      "actions": "Ações"
-    },
-    "counts": {
-      "users": "{count, plural, one {# usuário} other {# usuários}}",
-      "clients": "{count, plural, one {# cliente} other {# clientes}}",
-      "appointments": "{count, plural, one {# agend.} other {# agend.}}"
-    },
-    "createdOn": "Cadastro em {date}",
-    "status": {
-      "enabled": "Habilitada",
-      "disabled": "Desabilitada"
-    },
-    "actions": {
-      "disable": "Desabilitar",
-      "release": "Liberar acesso",
-      "disableAria": "Desabilitar {name}",
-      "releaseAria": "Liberar acesso de {name}"
-    },
-    "empty": {
-      "title": "Ainda não há organizações",
-      "description": "Quando alguém criar uma conta, a organização aparece aqui."
-    },
-    "noResults": {
-      "title": "Nenhuma organização encontrada",
-      "description": "Nada corresponde a “{q}”. Revise a busca."
-    },
-    "error": {
-      "title": "Não foi possível carregar as organizações",
-      "description": "Verifique sua conexão e tente de novo."
-    },
-    "confirm": {
-      "title": "Desabilitar {name}?",
-      "description": "Os usuários desta organização perdem o acesso ao sistema até você habilitar de novo. Os dados são mantidos.",
-      "cancel": "Cancelar",
-      "confirm": "Desabilitar organização"
-    },
-    "toggleError": {
-      "disable": "Não foi possível desabilitar a organização. Tente novamente.",
-      "enable": "Não foi possível liberar o acesso da organização. Tente novamente."
-    }
+  "BackofficeMoved": {
+    "title": "O backoffice agora fica em admin.softv.cloud",
+    "description": "A gestão das clínicas saiu deste app e foi para o backoffice unificado da softV.",
+    "open": "Abrir admin.softv.cloud",
+    "logout": "Sair da conta"
   },
   "ServicesPage": {
     "title": "Serviços",

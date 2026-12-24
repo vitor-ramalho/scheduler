@@ -26,7 +26,7 @@ export function useAuth() {
   const setLogin = () => {
     // Redirecionar baseado no role do usuário
     if (user?.role === 'admin') {
-      router.push('/backoffice');
+      router.push('/backoffice-moved');
     } else if (user?.organization && !user.organization.enabled) {
       router.push('/organization-disabled');
     } else {

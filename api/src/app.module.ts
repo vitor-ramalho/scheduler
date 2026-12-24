@@ -11,8 +11,6 @@ import { ClientsModule } from './clients/clients.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { ProfessionalModule } from './professional/professional.module';
 import { DashboardModule } from './dashboard/dashboard.module';
-import { BackofficeModule } from './backoffice/backoffice.module';
-import { AdminManagementModule } from './admin-management/admin-management.module';
 import { InternalAdminModule } from './internal-admin/internal-admin.module';
 import { ServicesModule } from './services/services.module';
 import { EmailModule } from './notification/email.module';
@@ -47,8 +45,6 @@ import { ConversationModule } from './conversation/conversation.module';
     OrganizationsModule,
     ProfessionalModule,
     DashboardModule,
-    BackofficeModule,
-    AdminManagementModule,
     InternalAdminModule,
     ServicesModule,
     EmailModule,

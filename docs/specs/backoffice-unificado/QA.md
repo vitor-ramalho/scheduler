@@ -42,3 +42,16 @@ ganhou `approvedAt` pelo hook da entidade; o e2e confirma que `disableOrganizati
 ## Propostas de mudança de contrato
 - Nenhuma obrigatória. Sugestões: (a) o contrato não fixa o status de `X-Admin-Actor` ausente — usamos 400
   `ADMIN_ACTOR_REQUIRED`; (b) erro de validação usa o código `VALIDATION_ERROR`; erro inesperado, 500 `INTERNAL_ERROR`.
+
+## Fase 3 · C — desligar o backoffice antigo (2026-12-24)
+| Critério | Resultado | Evidência |
+|---|---|---|
+| `/api/backoffice/*` e `/api/admin-management/*` respondem 404 | PASS | e2e `the old backoffice and admin-management routes are gone (404)` (10 rotas) + curl local na 4210 |
+| `internal-admin` segue funcionando (suspend/reactivate via `BackofficeService`, WhatsApp) | PASS | `internal-admin.e2e-spec.ts` 26/26 |
+| Admin da plataforma vê "O backoffice agora fica em admin.softv.cloud" com link | PASS | Playwright `backoffice moved` (login, /dashboard redireciona, sair) + GIF |
+| Dono de clínica entra normalmente no painel | PASS | Playwright `sign-in › success … /dashboard` + GIF |
+| `/backoffice` no client dá 404 | PASS | Playwright `the old /backoffice route is gone` |
+| jest / e2e / tsc / lint / next build | PASS | jest 408/408; e2e 80/82 (as 2 falhas, `app.e2e` e `reminders` task 14, também falham em `c635667`); tsc api+client ok; lint api 571 erros/87 avisos = antes, client 0; `next build` ok |
+
+Client Playwright (não-gallery): 417 passaram, 6 falharam — `clients.spec` :128/:143 e `professional-hours.spec` :58
+(desktop+mobile), que falham igual em `c635667` (pré-existentes, fora do escopo).

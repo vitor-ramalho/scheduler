@@ -17,9 +17,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Se for admin, redirecionar para backoffice
+    // Admin da plataforma: o backoffice agora é o admin.softv.cloud
     if (user?.role === 'admin') {
-      router.push("/backoffice");
+      router.push("/backoffice-moved");
       return;
     }
 

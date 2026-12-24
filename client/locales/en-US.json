@@ -460,8 +460,7 @@
   },
   "Common": {
     "retry": "Try again",
-    "close": "Close",
-    "accessDenied": "Access denied: administrators only"
+    "close": "Close"
   },
   "AppointmentStatus": {
     "agendado": "Scheduled",
@@ -599,76 +598,11 @@
     "home": "Back to home",
     "whatsapp": "Talk to softV on WhatsApp"
   },
-  "Backoffice": {
-    "brand": "Agendador",
-    "subtitle": "Backoffice",
-    "nav": {
-      "main": "Backoffice navigation",
-      "organizations": "Organizations"
-    },
-    "title": "Organizations",
-    "openMenu": "Open menu",
-    "account": "Account menu",
-    "logout": "Sign out",
-    "stats": {
-      "total": "Organizations",
-      "enabled": "Enabled",
-      "disabled": "Disabled",
-      "users": "Users",
-      "appointments": "Appointments"
-    },
-    "search": {
-      "label": "Search organizations",
-      "placeholder": "Search by name, slug or e-mail…"
-    },
-    "table": {
-      "organization": "Organization",
-      "contact": "Contact",
-      "users": "Users",
-      "clients": "Clients",
-      "appointments": "Appts.",
-      "createdAt": "Registered",
-      "status": "Status",
-      "actions": "Actions"
-    },
-    "counts": {
-      "users": "{count, plural, one {# user} other {# users}}",
-      "clients": "{count, plural, one {# client} other {# clients}}",
-      "appointments": "{count, plural, one {# appt.} other {# appts.}}"
-    },
-    "createdOn": "Registered on {date}",
-    "status": {
-      "enabled": "Enabled",
-      "disabled": "Disabled"
-    },
-    "actions": {
-      "disable": "Disable",
-      "release": "Release access",
-      "disableAria": "Disable {name}",
-      "releaseAria": "Release access for {name}"
-    },
-    "empty": {
-      "title": "No organizations yet",
-      "description": "When someone creates an account, the organization shows up here."
-    },
-    "noResults": {
-      "title": "No organization found",
-      "description": "Nothing matches “{q}”. Check your search."
-    },
-    "error": {
-      "title": "Could not load the organizations",
-      "description": "Check your connection and try again."
-    },
-    "confirm": {
-      "title": "Disable {name}?",
-      "description": "This organization's users lose access to the system until you enable it again. Data is kept.",
-      "cancel": "Cancel",
-      "confirm": "Disable organization"
-    },
-    "toggleError": {
-      "disable": "Could not disable the organization. Try again.",
-      "enable": "Could not release the organization's access. Try again."
-    }
+  "BackofficeMoved": {
+    "title": "The backoffice now lives at admin.softv.cloud",
+    "description": "Clinic management moved out of this app into the unified softV backoffice.",
+    "open": "Open admin.softv.cloud",
+    "logout": "Log out"
   },
   "ServicesPage": {
     "title": "Services",

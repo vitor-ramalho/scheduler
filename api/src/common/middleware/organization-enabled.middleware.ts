@@ -21,11 +21,6 @@ export class OrganizationEnabledMiddleware implements NestMiddleware {
   ) {}
 
   async use(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-    // Skip middleware for backoffice routes
-    if (req.path.startsWith('/api/backoffice')) {
-      return next();
-    }
-
     // Skip middleware for auth routes (login, register, etc.)
     if (req.path.startsWith('/api/auth')) {
       return next();

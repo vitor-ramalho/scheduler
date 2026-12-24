@@ -21,7 +21,7 @@ export default function LandingPageGuard({ children }: { children: React.ReactNo
   useEffect(() => {
     // Só redireciona se estiver montado e autenticado
     if (mounted && isAuthenticated && user) {
-      if (user.role === "admin") router.push("/backoffice");
+      if (user.role === "admin") router.push("/backoffice-moved");
       else if (user.organization && !user.organization.enabled) router.push("/organization-disabled");
       else router.push("/dashboard");
     }

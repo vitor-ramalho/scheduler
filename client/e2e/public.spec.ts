@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ORG_INACTIVE, notice, adminUser, backofficeReplies, loginAs, mockPublicApi, organizations, sessionUser } from "./public-mocks";
+import { ORG_INACTIVE, notice, adminUser, loginAs, mockPublicApi, sessionUser } from "./public-mocks";
 
 const noOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
@@ -213,121 +213,39 @@ test.describe("organization-disabled", () => {
   });
 });
 
-test.describe("backoffice", () => {
-  test.beforeEach(async ({ page }) => loginAs(page, adminUser));
-  const rows = (page: Page) => page.getByRole("row").filter({ hasNot: page.locator("th") });
-  const open = async (page: Page, replies = backofficeReplies()) => {
-    const calls = await mockPublicApi(page, replies);
-    await page.goto("/backoffice");
-    return calls;
-  };
-
-  test("lists organizations newest first with stats, status and sign-up date", async ({ page, isMobile }) => {
-    test.skip(!!isMobile, "table is desktop; cards covered by the mobile test");
-    await open(page);
-    await expect(rows(page)).toHaveCount(3);
-    await expect(rows(page).first()).toContainText("Clínica Exemplo Leste");
-    await expect(rows(page).first()).toContainText("Desabilitada");
-    await expect(rows(page).first()).toContainText("13/12/2026");
-    await expect(rows(page).first().getByRole("button", { name: /Liberar acesso/ })).toBeVisible();
-    await expect(rows(page).nth(1)).toContainText("Habilitada");
-    await expect(page.getByText("Organizações", { exact: true }).first()).toBeVisible();
-    await expect(page.locator("main b").nth(0)).toHaveText("3");
-    await expect(page.locator("main b").nth(2)).toHaveText("1");
+test.describe("backoffice moved", () => {
+  test("platform admin login lands on the notice with the admin.softv.cloud link", async ({ page }) => {
+    await mockPublicApi(page, { "POST auth/login": { json: { user: adminUser, accessToken: "tok-a", refreshToken: "tok-r" } } });
+    await page.goto("/sign-in");
+    await page.getByLabel("E-mail").fill(adminUser.email);
+    await page.getByLabel("Senha").fill("senha-correta");
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/backoffice-moved$/);
+    await expect(page.getByRole("heading", { name: "O backoffice agora fica em admin.softv.cloud" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Abrir admin.softv.cloud" })).toHaveAttribute("href", "https://admin.softv.cloud");
   });
 
-  test("mobile: cards instead of table, drawer menu", async ({ page, isMobile }) => {
-    test.skip(!isMobile);
-    await open(page);
-    await expect(page.getByRole("table")).toBeHidden();
-    await expect(page.getByRole("listitem").filter({ hasText: "Clínica Exemplo Norte" })).toBeVisible();
-    await expect(page.locator("aside")).toBeHidden();
-    await page.getByRole("button", { name: "Abrir menu" }).click();
-    await expect(page.getByRole("dialog").getByRole("navigation", { name: "Navegação do backoffice" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toBeHidden();
-    await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-    await expect(page.getByRole("alertdialog")).toContainText("Desabilitar Clínica Exemplo Norte?");
-  });
-
-  test("client-side search by name, slug and e-mail; no-results and clearing", async ({ page, isMobile }) => {
-    test.skip(!!isMobile, "same logic on mobile; table asserts");
-    await open(page);
-    const search = page.getByRole("searchbox", { name: "Buscar organizações" });
-    await search.fill("consultório");
-    await expect(rows(page)).toHaveCount(1);
-    await search.fill("clinica-exemplo-norte"); // slug
-    await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page).first()).toContainText("Clínica Exemplo Norte");
-    await search.fill("oi@exemplo-leste"); // e-mail
-    await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page).first()).toContainText("Clínica Exemplo Leste");
-    await search.fill("xyz");
-    await expect(page.getByRole("heading", { name: "Nenhuma organização encontrada" })).toBeVisible();
-    await expect(page.getByText("Nada corresponde a “xyz”. Revise a busca.")).toBeVisible();
-    await search.fill("");
-    await expect(rows(page)).toHaveCount(3);
-  });
-
-  test("empty list", async ({ page }) => {
-    await open(page, backofficeReplies([]));
-    await expect(page.getByRole("heading", { name: "Ainda não há organizações" })).toBeVisible();
-  });
-
-  test("load error shows retry, retry loads", async ({ page, isMobile }) => {
-    test.skip(!!isMobile);
-    let fail = true;
-    const base = backofficeReplies();
-    await open(page, { ...base, "GET backoffice/organizations": (r) => (fail ? { status: 500 } : (base["GET backoffice/organizations"] as (r: unknown) => never)(r)) });
-    await expect(page.getByRole("heading", { name: "Não foi possível carregar as organizações" })).toBeVisible();
-    fail = false;
-    await page.getByRole("button", { name: "Tentar novamente" }).click();
-    await expect(rows(page)).toHaveCount(3);
-  });
-
-  test("disabling asks first; cancel changes nothing; confirm disables and updates the totals", async ({ page, isMobile }) => {
-    test.skip(!!isMobile);
-    const calls = await open(page);
-    await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-    const dialog = page.getByRole("alertdialog");
-    await expect(dialog).toContainText("Desabilitar Clínica Exemplo Norte?");
-    expect(calls.some((c) => c.startsWith("PATCH"))).toBe(false);
-    await dialog.getByRole("button", { name: "Cancelar" }).click();
-    expect(calls.some((c) => c.startsWith("PATCH"))).toBe(false);
-
-    await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Desabilitar organização" }).click();
-    await expect(rows(page).filter({ hasText: "Clínica Exemplo Norte" })).toContainText("Desabilitada");
-    expect(calls.filter((c) => c.startsWith("PATCH"))).toEqual(["PATCH backoffice/organizations/org1/disable"]);
-    await expect(page.locator("main b").nth(1)).toHaveText("1"); // habilitadas 2 -> 1
-    await expect(page.locator("main b").nth(2)).toHaveText("2");
-  });
-
-  test("'Liberar acesso' enables a pending organization without a confirm dialog", async ({ page, isMobile }) => {
-    test.skip(!!isMobile);
-    const calls = await open(page);
-    await page.getByRole("button", { name: "Liberar acesso de Clínica Exemplo Leste" }).click();
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
-    await expect(rows(page).first()).toContainText("Habilitada");
-    await expect(rows(page).first().getByRole("button", { name: /Desabilitar/ })).toBeVisible();
-    expect(calls).toContain("PATCH backoffice/organizations/org3/enable");
-    await expect(page.locator("main b").nth(1)).toHaveText("3");
-  });
-
-  test("failed change shows an alert and keeps the status", async ({ page, isMobile }) => {
-    test.skip(!!isMobile);
-    await open(page, { ...backofficeReplies(), "PATCH backoffice/organizations/org1/disable": { status: 500 } });
-    await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Desabilitar organização" }).click();
-    await expect(notice(page)).toHaveText("Não foi possível desabilitar a organização. Tente novamente.");
-    await expect(rows(page).filter({ hasText: "Clínica Exemplo Norte" })).toContainText("Habilitada");
-  });
-
-  test("a non-admin is sent to the dashboard", async ({ page }) => {
-    await loginAs(page, sessionUser); // runs after the admin session from beforeEach and replaces it
+  test("a logged-in platform admin opening the dashboard is sent to the notice", async ({ page }) => {
+    await loginAs(page, adminUser);
     await mockPublicApi(page, {});
-    await page.goto("/backoffice");
-    await expect(page).toHaveURL(/\/dashboard/);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/backoffice-moved$/);
+  });
+
+  test("logout from the notice clears the session", async ({ page }) => {
+    await loginAs(page, adminUser);
+    await mockPublicApi(page, {});
+    await page.goto("/backoffice-moved");
+    await page.getByRole("button", { name: "Sair da conta" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    expect(await tokens(page)).toBeNull();
+  });
+
+  test("the old /backoffice route is gone (404 page)", async ({ page }) => {
+    await loginAs(page, adminUser);
+    await mockPublicApi(page, {});
+    const res = await page.goto("/backoffice");
+    expect(res?.status()).toBe(404);
   });
 });
 
@@ -340,11 +258,10 @@ test.describe("no horizontal scroll", () => {
       expect(await noOverflow(page)).toBe(true);
     });
   }
-  test("/backoffice", async ({ page }) => {
+  test("/backoffice-moved", async ({ page }) => {
     await loginAs(page, adminUser);
-    await mockPublicApi(page, backofficeReplies(organizations()));
-    await page.goto("/backoffice");
-    await expect(page.getByRole("heading", { name: "Organizações", level: 1 })).toBeVisible();
+    await mockPublicApi(page, {});
+    await page.goto("/backoffice-moved");
     await page.waitForLoadState("networkidle");
     expect(await noOverflow(page)).toBe(true);
   });

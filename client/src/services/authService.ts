@@ -65,7 +65,7 @@ export interface RegisterResult {
   organization: { id: string; name: string };
 }
 
-/** Creates the clinic disabled and does NOT log in (no tokens): an admin releases access in the backoffice. */
+/** Creates the clinic disabled and does NOT log in (no tokens): an admin releases access in the softV backoffice (admin.softv.cloud). */
 export async function register(data: RegisterData): Promise<RegisterResult> {
   const response = await api.post("/auth/register", data);
   return response.data;

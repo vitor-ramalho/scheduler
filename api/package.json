@@ -23,7 +23,6 @@
     "docker:build": "docker build -f Dockerfile.prod -t scheduler-api:latest .",
     "docker:run": "docker run -p 3000:3000 --env-file .env.production scheduler-api:latest",
     "db:backup": "chmod +x scripts/backup-db.sh && ./scripts/backup-db.sh",
-    "admin:create": "chmod +x scripts/create-admin.sh && ./scripts/create-admin.sh",
     "security:audit": "npm audit && npm audit fix",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/config/typeorm.config.ts",
     "migration:generate": "npm run typeorm -- migration:generate",

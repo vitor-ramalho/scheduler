@@ -1,5 +1,5 @@
 import { test, type Page } from "@playwright/test";
-import { ORG_INACTIVE, notice, adminUser, backofficeReplies, loginAs, mockPublicApi, type Replies } from "./public-mocks";
+import { ORG_INACTIVE, adminUser, loginAs, mockPublicApi, type Replies } from "./public-mocks";
 
 // Captures for the ui-publico gate (written to e2e/gallery/<project>/public-*.png; the folder is git-ignored).
 const shot = (page: Page, project: string, name: string) =>
@@ -100,53 +100,11 @@ test.describe("@gallery public", () => {
     await shot(page, info.project.name, "organization-disabled");
   });
 
-  test.describe("backoffice", () => {
-    test.beforeEach(async ({ page }) => loginAs(page, adminUser));
-    const open = async (page: Page, replies: Replies, ready: string | RegExp) => {
-      await mockPublicApi(page, replies);
-      await page.goto("/backoffice");
-      await page.getByText(ready).locator("visible=true").first().waitFor();
-      await settle(page);
-    };
-    test("list", async ({ page }, info) => {
-      await open(page, backofficeReplies(), "Clínica Exemplo Norte");
-      await shot(page, info.project.name, "backoffice-list");
-    });
-    test("loading", async ({ page }, info) => {
-      await mockPublicApi(page, { "GET backoffice/stats": "pending", "GET backoffice/organizations": "pending" });
-      await page.goto("/backoffice");
-      await page.locator("[aria-busy=true]").waitFor();
-      await settle(page);
-      await shot(page, info.project.name, "backoffice-loading");
-    });
-    test("search without results", async ({ page }, info) => {
-      await open(page, backofficeReplies(), "Clínica Exemplo Norte");
-      await page.getByRole("searchbox").fill("xyz");
-      await settle(page);
-      await shot(page, info.project.name, "backoffice-no-results");
-    });
-    test("empty", async ({ page }, info) => {
-      await open(page, backofficeReplies([]), "Ainda não há organizações");
-      await shot(page, info.project.name, "backoffice-empty");
-    });
-    test("error", async ({ page }, info) => {
-      await open(page, { "GET backoffice/stats": { status: 500 }, "GET backoffice/organizations": { status: 500 } }, "Não foi possível carregar as organizações");
-      await shot(page, info.project.name, "backoffice-error");
-    });
-    test("confirm disable", async ({ page }, info) => {
-      await open(page, backofficeReplies(), "Clínica Exemplo Norte");
-      await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-      await page.getByRole("alertdialog").waitFor();
-      await settle(page);
-      await shot(page, info.project.name, "backoffice-confirm");
-    });
-    test("action error", async ({ page }, info) => {
-      await open(page, { ...backofficeReplies(), "PATCH backoffice/organizations/org1/disable": { status: 500 } }, "Clínica Exemplo Norte");
-      await page.getByRole("button", { name: "Desabilitar Clínica Exemplo Norte" }).click();
-      await page.getByRole("alertdialog").getByRole("button", { name: "Desabilitar organização" }).click();
-      await notice(page).waitFor();
-      await settle(page);
-      await shot(page, info.project.name, "backoffice-action-error");
-    });
+  test("backoffice moved", async ({ page }, info) => {
+    await loginAs(page, adminUser);
+    await mockPublicApi(page, {});
+    await page.goto("/backoffice-moved");
+    await settle(page);
+    await shot(page, info.project.name, "backoffice-moved");
   });
 });

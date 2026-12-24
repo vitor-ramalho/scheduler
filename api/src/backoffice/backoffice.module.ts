@@ -1,18 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BackofficeController } from './backoffice.controller';
 import { BackofficeService } from './backoffice.service';
 import { Organization } from '../organizations/entities/organization.entity';
-import { User } from '../users/entities/user.entity';
-import { WhatsappModule } from '../whatsapp/whatsapp.module';
-import { Appointment } from '../appointments/entities/appointment.entity';
 
+// No controller: the old /api/backoffice routes are gone; internal-admin delegates enable/disable here.
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Organization, User, Appointment]),
-    WhatsappModule,
-  ],
-  controllers: [BackofficeController],
+  imports: [TypeOrmModule.forFeature([Organization])],
   providers: [BackofficeService],
   exports: [BackofficeService],
 })

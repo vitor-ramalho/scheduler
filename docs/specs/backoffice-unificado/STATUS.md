@@ -15,3 +15,14 @@ cd api && npm run build && . $S/agendador-admin-db.env && \
   TZ=UTC PORT=4210 NODE_ENV=development node dist/main
 ```
 (`agendador-admin-db.env` só exporta `DATABASE_URL` do `scheduler_admin_dev` em :55432.)
+
+## Fase 3 · C — backoffice antigo desligado (2026-12-24, branch `feat/fase3`, sem push)
+- Removido: `BackofficeController` (`/api/backoffice/*`), `admin-management` inteiro (`/api/admin-management/*`),
+  `scripts/create-admin.sh` + `npm run admin:create`, skip `/api/backoffice` no `OrganizationEnabledMiddleware`;
+  no client `app/backoffice/**`, `services/backofficeService.ts`, `components/AdminGuard.tsx`, `middleware.ts`
+  (só casava `/backoffice`), namespace i18n `Backoffice` e `Common.accessDenied`.
+- Mantido: `BackofficeService` só com enable/disable (o `internal-admin` delega), `WhatsappConnectionService`,
+  `AdminGuard` da api (ainda protege `organizations.controller`), slug reservado `backoffice`.
+- Novo: `/backoffice-moved` (aviso + link `https://admin.softv.cloud` + sair). `useAuth.setLogin`, `AuthGuard`
+  e `LandingPageGuard` mandam `role === 'admin'` para lá; clínicas seguem para `/dashboard`.
+- Evidência: QA.md § Fase 3 · C; GIF `softv-admin/docs/gifs/agendador-backoffice-antigo-aviso.gif`.
