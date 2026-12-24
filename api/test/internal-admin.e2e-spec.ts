@@ -330,4 +330,43 @@ describe('internal admin API (real Postgres)', () => {
       ),
     ).expect(204);
   });
+
+  it('hides the platform admin org (user with platform role admin): out of list and stats, 404 on detail and suspend', async () => {
+    if (skip()) return;
+    const before = (await get('/stats').expect(200)).body as unknown;
+    const repo = ds!.getRepository(Organization);
+    const o = await repo.save(
+      repo.create({
+        name: `${tag} internal`,
+        slug: `${tag}-internal`,
+        enabled: true,
+      }),
+    );
+    orgIds.push(o.id);
+    await ds!.getRepository(User).save({
+      email: `root.${tag}@softv.test`,
+      firstName: 'Root',
+      lastName: 'Admin',
+      password: 'x',
+      isActive: true,
+      role: 'admin',
+      organizationId: o.id,
+    });
+    expect((await get('/stats').expect(200)).body).toEqual(before);
+    expect(page(await get(`/tenants?q=${tag} internal`).expect(200))).toEqual({
+      items: [],
+      total: 0,
+    });
+    expect(code(await get(`/tenants/${o.id}`).expect(404))).toBe(
+      'TENANT_NOT_FOUND',
+    );
+    expect(
+      code(
+        await post(`/tenants/${o.id}/suspend`)
+          .send({ reason: 'x' })
+          .expect(404),
+      ),
+    ).toBe('TENANT_NOT_FOUND');
+    expect((await repo.findOneByOrFail({ id: o.id })).enabled).toBe(true);
+  });
 });

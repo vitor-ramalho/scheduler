@@ -40,7 +40,8 @@ export interface TenantDetail extends TenantSummary {
   extra: Record<string, string | number | boolean | null>;
 }
 
-// Owns the platform admin users, not a clinic: never listed or counted.
+// Internal = owns the platform admin users, not a clinic: never listed or counted. Platform `role` 'admin'
+// (what AdminGuard checks), not the clinic `orgRole`; prod's org is slug 'admin', so the role is the robust test.
 const SYSTEM_SLUG = 'system-admin';
 // Clinic admin first, then the oldest user: the person who signed the clinic up.
 const OWNER_EMAIL_SQL = `(SELECT u.email FROM users u WHERE u."organizationId" = o.id
@@ -212,7 +213,10 @@ export class InternalAdminService {
   private tenants() {
     return this.orgs
       .createQueryBuilder('o')
-      .where('o.slug <> :sys', { sys: SYSTEM_SLUG });
+      .where('o.slug <> :sys', { sys: SYSTEM_SLUG })
+      .andWhere(
+        `NOT EXISTS (SELECT 1 FROM users pa WHERE pa."organizationId" = o.id AND upper(pa.role) = 'ADMIN')`,
+      );
   }
 
   private selectSummary(qb: SelectQueryBuilder<Organization>) {
