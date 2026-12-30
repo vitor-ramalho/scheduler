@@ -36,7 +36,7 @@ export const services = [
   { id: "s5", name: "Ortodontia", durationMin: 45, price: null, active: false, professionals: [professionals[0]] },
 ];
 
-export const caixaIntegration = { configured: true, caixaBaseUrl: "https://caixa.exemplo.com.br/api", keyHint: "sk_live_ab1…", enabled: true };
+export const caixaIntegration = { configured: true, caixaBaseUrl: "https://caixa.exemplo.com.br/api", keyHint: "sk_live_ab1…", enabled: true, loyaltyEnabled: false };
 export const osDeliveries = [
   { id: "d1", appointmentId: "a4", status: "delivered", attempts: 1, osNumber: "OS-000012", lastError: null, createdAt: iso0(15, 31) },
   { id: "d2", appointmentId: "a3", status: "pending", attempts: 2, osNumber: null, lastError: "HTTP 503", createdAt: iso0(14, 50) },
@@ -181,7 +181,7 @@ const empty: Record<string, unknown> = {
   clients: [],
   professionals: [],
   services: [],
-  "integrations/caixa": { configured: false, caixaBaseUrl: "", keyHint: "", enabled: false },
+  "integrations/caixa": { configured: false, caixaBaseUrl: "", keyHint: "", enabled: false, loyaltyEnabled: false },
   "integrations/caixa/deliveries": [],
   "reminders/settings": { email: true, whatsapp: false, whatsappBooking: false, leadHours: [24] },
   "reminders/preview": { ...preview, sample: true, appointment: null },

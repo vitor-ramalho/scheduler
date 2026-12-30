@@ -1,24 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import axios from 'axios';
 import { Repository } from 'typeorm';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { WhatsappConfig } from '../config/whatsapp.config';
-import { decryptToken } from '../whatsapp/token-crypto';
 import { OrganizationIntegration } from './entities/organization-integration.entity';
 import { OsDelivery } from './entities/os-delivery.entity';
-import {
-  buildPayload,
-  classifyStatus,
-  nextDelayMs,
-  signRequest,
-} from './os-delivery.logic';
-import { BLOCKED_ERROR, guardedAgents, validateTarget } from './ssrf-guard';
+import { postToCaixa } from './caixa-client';
+import { buildPayload, nextDelayMs } from './os-delivery.logic';
 
 const BATCH = 10;
 const LEASE_MS = 120_000; // claim window so concurrent runners skip a row being sent
-const TIMEOUT_MS = 10_000;
 const DISABLED_RETRY_MS = 3_600_000;
 
 @Injectable()
@@ -121,57 +113,16 @@ export class OsOutboxService {
 
   private async send(integration: OrganizationIntegration, row: OsDelivery) {
     const tokenKey = this.config.get<WhatsappConfig>('whatsapp')?.tokenKey;
-    let key: string;
-    try {
-      key = decryptToken(integration.keyEncrypted, tokenKey ?? '');
-    } catch {
-      return {
-        kind: 'permanent' as const,
-        error: 'Stored key cannot be decrypted',
-      };
+    const res = await postToCaixa(
+      integration,
+      tokenKey ?? '',
+      '/integrations/inbound/service-orders',
+      row.payload,
+    );
+    if (res.kind === 'delivered') {
+      const data = res.data as { number?: string } | undefined;
+      return { kind: res.kind, osNumber: data?.number ?? null };
     }
-    const body = JSON.stringify(row.payload);
-    const ts = Math.floor(Date.now() / 1000);
-    try {
-      // Re-check at send time: config may predate the guard or the allowlist.
-      if (await validateTarget(integration.caixaBaseUrl)) {
-        return { kind: 'permanent' as const, error: BLOCKED_ERROR };
-      }
-      const res = await axios.post<{ number?: string; message?: unknown }>(
-        `${integration.caixaBaseUrl}/integrations/inbound/service-orders`,
-        body,
-        {
-          timeout: TIMEOUT_MS,
-          maxRedirects: 0,
-          ...guardedAgents(),
-          validateStatus: () => true,
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${key}`,
-            'X-Softv-Timestamp': String(ts),
-            'X-Softv-Signature': signRequest(key, ts, body),
-          },
-        },
-      );
-      const kind = classifyStatus(res.status);
-      if (kind === 'delivered') {
-        return { kind, osNumber: res.data?.number ?? null };
-      }
-      return { kind, error: `HTTP ${res.status}` };
-    } catch (err) {
-      // Generic classes only: raw messages would leak internal host:port info.
-      const e = err as { code?: string; message?: string };
-      const error =
-        e.message === BLOCKED_ERROR
-          ? BLOCKED_ERROR
-          : e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT'
-            ? 'Timeout'
-            : 'Falha de rede';
-      return {
-        kind:
-          error === BLOCKED_ERROR ? ('permanent' as const) : ('retry' as const),
-        error,
-      };
-    }
+    return res;
   }
 }

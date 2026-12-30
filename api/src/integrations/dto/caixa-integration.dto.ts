@@ -36,4 +36,9 @@ export class UpdateCaixaIntegrationDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  @ApiPropertyOptional({ description: 'Enviar pontos de fidelidade' })
+  @IsOptional()
+  @IsBoolean()
+  loyaltyEnabled?: boolean;
 }

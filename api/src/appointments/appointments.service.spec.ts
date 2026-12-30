@@ -14,6 +14,7 @@ import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../integrations/loyalty-outbox.service';
 import { DepositService } from '../deposits/deposit.service';
 
 jest.mock('../common/audit/audit', () => ({
@@ -30,6 +31,7 @@ describe('AppointmentsService', () => {
   let professionalRepository: Repository<Professional>;
   let emailService: EmailService;
   let osOutbox: { enqueueOnRealizado: jest.Mock };
+  let loyaltyOutbox: { enqueue: jest.Mock };
   let commissions: { reconcile: jest.Mock };
   let serviceRepository: { findOne: jest.Mock };
 
@@ -95,6 +97,10 @@ describe('AppointmentsService', () => {
           useValue: { enqueueOnRealizado: jest.fn() },
         },
         {
+          provide: LoyaltyOutboxService,
+          useValue: { enqueue: jest.fn() },
+        },
+        {
           provide: CommissionLedgerService,
           useValue: { reconcile: jest.fn() },
         },
@@ -119,6 +125,7 @@ describe('AppointmentsService', () => {
     professionalRepository = module.get(getRepositoryToken(Professional));
     emailService = module.get(EmailService);
     osOutbox = module.get(OsOutboxService);
+    loyaltyOutbox = module.get(LoyaltyOutboxService);
     commissions = module.get(CommissionLedgerService);
     serviceRepository = module.get(getRepositoryToken(Service));
   });
@@ -594,6 +601,30 @@ describe('AppointmentsService', () => {
       } as Appointment);
       await service.updateStatus('a1', 'org-1', 'cancelado');
       expect(osOutbox.enqueueOnRealizado).toHaveBeenCalledTimes(1);
+    });
+
+    it('enqueues a loyalty credit entering realizado and a reversal leaving it, nothing otherwise', async () => {
+      (appointmentRepository.save as jest.Mock).mockImplementation(
+        async (a) => a,
+      );
+      const findOne = jest.spyOn(appointmentRepository, 'findOne');
+      const step = async (from: string, to: Appointment['status']) => {
+        findOne.mockResolvedValueOnce({
+          id: 'a1',
+          status: from,
+        } as Appointment);
+        await service.updateStatus('a1', 'org-1', to);
+      };
+      await step('agendado', 'faltou');
+      await step('agendado', 'cancelado');
+      expect(loyaltyOutbox.enqueue).not.toHaveBeenCalled();
+      await step('confirmado', 'realizado');
+      await step('realizado', 'realizado');
+      await step('realizado', 'confirmado');
+      expect(loyaltyOutbox.enqueue.mock.calls.map((c) => c[1])).toEqual([
+        'credit',
+        'reversal',
+      ]);
     });
 
     it('404s for another org id and saves nothing', async () => {

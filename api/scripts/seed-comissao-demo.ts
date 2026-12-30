@@ -19,6 +19,7 @@ import {
   clinicMonthRange,
 } from '../src/common/time/clinic-time';
 import { OsOutboxService } from '../src/integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../src/integrations/loyalty-outbox.service';
 import { EmailService } from '../src/notification/email.service';
 import { Organization } from '../src/organizations/entities/organization.entity';
 import { Professional } from '../src/professional/entities/professional.entity';
@@ -118,6 +119,7 @@ async function main() {
       {
         enqueueOnRealizado: () => Promise.resolve(),
       } as unknown as OsOutboxService,
+      { enqueue: () => Promise.resolve() } as unknown as LoyaltyOutboxService,
       new DepositService(
         ds.getRepository(AppointmentDeposit),
         ds,

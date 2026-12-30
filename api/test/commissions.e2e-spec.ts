@@ -17,6 +17,7 @@ import { CommissionsService } from '../src/commissions/commissions.service';
 import { CommissionClosing } from '../src/commissions/entities/commission-closing.entity';
 import { CommissionEntry } from '../src/commissions/entities/commission-entry.entity';
 import { OsOutboxService } from '../src/integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../src/integrations/loyalty-outbox.service';
 import { EmailService } from '../src/notification/email.service';
 import { Organization } from '../src/organizations/entities/organization.entity';
 import { Professional } from '../src/professional/entities/professional.entity';
@@ -108,6 +109,7 @@ describe('Commissions (real Postgres)', () => {
       d.getRepository(Service),
       {} as unknown as EmailService,
       { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
+      { enqueue: () => Promise.resolve() } as unknown as LoyaltyOutboxService,
       new DepositService(
         d.getRepository(AppointmentDeposit),
         d,

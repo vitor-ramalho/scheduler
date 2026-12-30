@@ -33,6 +33,7 @@ function Settings({ data, onSaved }: { data: CaixaIntegration; onSaved: (d: Caix
   const [url, setUrl] = useState(data.caixaBaseUrl);
   const [key, setKey] = useState("");
   const [enabled, setEnabled] = useState(data.configured ? data.enabled : true);
+  const [loyaltyEnabled, setLoyaltyEnabled] = useState(data.loyaltyEnabled);
   const [errors, setErrors] = useState<{ url?: string; key?: string }>({});
   const [saving, setSaving] = useState(false);
 
@@ -45,7 +46,7 @@ function Settings({ data, onSaved }: { data: CaixaIntegration; onSaved: (d: Caix
     if (Object.keys(e).length) return;
     setSaving(true);
     try {
-      onSaved(await saveCaixaIntegration({ caixaBaseUrl: url.trim(), enabled, ...(key.trim() ? { key: key.trim() } : {}) }));
+      onSaved(await saveCaixaIntegration({ caixaBaseUrl: url.trim(), enabled, loyaltyEnabled, ...(key.trim() ? { key: key.trim() } : {}) }));
       setKey("");
       toast.success(t("toasts.saved"));
     } catch (err) {
@@ -87,6 +88,10 @@ function Settings({ data, onSaved }: { data: CaixaIntegration; onSaved: (d: Caix
       <div>
         <Switch checked={enabled} onCheckedChange={setEnabled} label={t("enabled")} />
         <p className="text-[13px] text-muted">{t("enabledHelp")}</p>
+      </div>
+      <div>
+        <Switch checked={loyaltyEnabled} onCheckedChange={setLoyaltyEnabled} label={t("loyaltyEnabled")} />
+        <p className="text-[13px] text-muted">{t("loyaltyEnabledHelp")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={saving}>
