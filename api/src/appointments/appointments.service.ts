@@ -18,6 +18,7 @@ import { Service } from '../services/entities/service.entity';
 import { AppointmentDto } from './dto/appointment.dto';
 import { EmailService } from '../notification/email.service';
 import { OsOutboxService } from '../integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../integrations/loyalty-outbox.service';
 import { CommissionLedgerService } from '../commissions/commission-ledger.service';
 import { formatWhen } from '../common/format-when';
 import { Actor, audit, SYSTEM } from '../common/audit/audit';
@@ -41,6 +42,7 @@ export class AppointmentsService {
     private readonly serviceRepository: Repository<Service>,
     private readonly emailService: EmailService,
     private readonly osOutbox: OsOutboxService,
+    private readonly loyaltyOutbox: LoyaltyOutboxService,
     private readonly deposits: DepositService,
     private readonly commissions: CommissionLedgerService,
   ) {}
@@ -304,7 +306,12 @@ export class AppointmentsService {
       id,
       change.actor.userId ?? undefined,
     );
-    if (becameRealizado) await this.osOutbox.enqueueOnRealizado(saved);
+    if (becameRealizado) {
+      await this.osOutbox.enqueueOnRealizado(saved);
+      await this.loyaltyOutbox.enqueue(saved, 'credit');
+    } else if (previous === 'realizado' && status !== 'realizado') {
+      await this.loyaltyOutbox.enqueue(saved, 'reversal');
+    }
     return this.toListItem(saved);
   }
 

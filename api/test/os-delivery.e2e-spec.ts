@@ -12,6 +12,8 @@ import { OsDelivery } from '../src/integrations/entities/os-delivery.entity';
 import { IntegrationsService } from '../src/integrations/integrations.service';
 import { signRequest } from '../src/integrations/os-delivery.logic';
 import { OsOutboxService } from '../src/integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../src/integrations/loyalty-outbox.service';
+import { LoyaltyDelivery } from '../src/integrations/entities/loyalty-delivery.entity';
 import { Organization } from '../src/organizations/entities/organization.entity';
 import { Professional } from '../src/professional/entities/professional.entity';
 import { Service } from '../src/services/entities/service.entity';
@@ -76,6 +78,11 @@ describe('OS delivery (real Postgres)', () => {
       d.getRepository(OrganizationIntegration),
       d.getRepository(OsDelivery),
       config,
+      new LoyaltyOutboxService(
+        d.getRepository(LoyaltyDelivery),
+        d.getRepository(OrganizationIntegration),
+        config,
+      ),
     );
     await integrations.update(org.id, {
       caixaBaseUrl: baseUrl,

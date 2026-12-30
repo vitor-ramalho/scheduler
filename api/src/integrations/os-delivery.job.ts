@@ -4,6 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
+import { LoyaltyOutboxService } from './loyalty-outbox.service';
 import { OsOutboxService } from './os-outbox.service';
 
 @Injectable()
@@ -12,7 +13,10 @@ export class OsDeliveryJob implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
   private running = false;
 
-  constructor(private readonly outbox: OsOutboxService) {}
+  constructor(
+    private readonly outbox: OsOutboxService,
+    private readonly loyalty: LoyaltyOutboxService,
+  ) {}
 
   onModuleInit() {
     if (
@@ -33,10 +37,16 @@ export class OsDeliveryJob implements OnModuleInit, OnModuleDestroy {
   async tick() {
     if (this.running) return;
     this.running = true;
+    // Both Caixa outboxes share this runner; one failing never stops the other.
     try {
       await this.outbox.deliverDue();
     } catch (err) {
       this.logger.error(`OS delivery run failed: ${String(err)}`);
+    }
+    try {
+      await this.loyalty.deliverDue();
+    } catch (err) {
+      this.logger.error(`Loyalty delivery run failed: ${String(err)}`);
     } finally {
       this.running = false;
     }

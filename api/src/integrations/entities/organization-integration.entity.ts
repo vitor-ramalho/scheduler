@@ -19,8 +19,13 @@ export class OrganizationIntegration {
   @Column()
   keyHint: string;
 
+  // OS sending (service-orders).
   @Column({ default: true })
   enabled: boolean;
+
+  // Loyalty events (loyalty-events); independent of `enabled`, opt-in.
+  @Column({ default: false })
+  loyaltyEnabled: boolean;
 
   @UpdateDateColumn()
   updatedAt: Date;

@@ -18,6 +18,7 @@ import { Service } from '../src/services/entities/service.entity';
 import { AppointmentsService } from '../src/appointments/appointments.service';
 import { CommissionLedgerService } from '../src/commissions/commission-ledger.service';
 import { OsOutboxService } from '../src/integrations/os-outbox.service';
+import { LoyaltyOutboxService } from '../src/integrations/loyalty-outbox.service';
 import { EmailService } from '../src/notification/email.service';
 
 config();
@@ -132,6 +133,7 @@ describe('data foundation (real Postgres)', () => {
       ds.getRepository(Service),
       { sendAppointmentConfirmation: jest.fn() } as unknown as EmailService,
       { enqueueOnRealizado: jest.fn() } as unknown as OsOutboxService,
+      { enqueue: () => Promise.resolve() } as unknown as LoyaltyOutboxService,
       new DepositService(
         ds.getRepository(AppointmentDeposit),
         ds,

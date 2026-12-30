@@ -839,6 +839,8 @@
     "keyKeep": "Deixe em branco para manter a chave atual",
     "enabled": "Enviar ordens de serviço",
     "enabledHelp": "Quando desligada, nenhum atendimento novo é enviado.",
+    "loyaltyEnabled": "Enviar pontos de fidelidade",
+    "loyaltyEnabledHelp": "Atendimento concluído soma ponto no cartão fidelidade do cliente no softV Caixa; desfeito, o ponto é estornado.",
     "save": "Salvar",
     "saving": "Salvando…",
     "test": "Verificar configuração",

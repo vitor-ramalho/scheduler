@@ -11,6 +11,7 @@ import { encryptToken } from '../whatsapp/token-crypto';
 import { UpdateCaixaIntegrationDto } from './dto/caixa-integration.dto';
 import { OrganizationIntegration } from './entities/organization-integration.entity';
 import { OsDelivery } from './entities/os-delivery.entity';
+import { LoyaltyOutboxService } from './loyalty-outbox.service';
 import { validateTarget } from './ssrf-guard';
 
 export function maskKey(key: string): string {
@@ -25,6 +26,7 @@ export class IntegrationsService {
     @InjectRepository(OsDelivery)
     private readonly deliveries: Repository<OsDelivery>,
     private readonly config: ConfigService,
+    private readonly loyalty: LoyaltyOutboxService,
   ) {}
 
   // Never exposes the key: only the masked hint and a configured flag.
@@ -36,8 +38,15 @@ export class IntegrationsService {
           caixaBaseUrl: row.caixaBaseUrl,
           keyHint: row.keyHint,
           enabled: row.enabled,
+          loyaltyEnabled: row.loyaltyEnabled,
         }
-      : { configured: false, caixaBaseUrl: '', keyHint: '', enabled: false };
+      : {
+          configured: false,
+          caixaBaseUrl: '',
+          keyHint: '',
+          enabled: false,
+          loyaltyEnabled: false,
+        };
   }
 
   async update(organizationId: string, dto: UpdateCaixaIntegrationDto) {
@@ -51,6 +60,10 @@ export class IntegrationsService {
     const row = existing ?? this.repo.create({ organizationId });
     row.caixaBaseUrl = caixaBaseUrl;
     row.enabled = dto.enabled ?? existing?.enabled ?? true;
+    const turnedLoyaltyOn =
+      dto.loyaltyEnabled === true && !existing?.loyaltyEnabled;
+    row.loyaltyEnabled =
+      dto.loyaltyEnabled ?? existing?.loyaltyEnabled ?? false;
     if (dto.key) {
       const tokenKey = this.config.get<WhatsappConfig>('whatsapp')?.tokenKey;
       if (!tokenKey) {
@@ -62,6 +75,7 @@ export class IntegrationsService {
       row.keyHint = maskKey(dto.key);
     }
     await this.repo.save(row);
+    if (turnedLoyaltyOn) await this.loyalty.releaseParked(organizationId);
     return this.get(organizationId);
   }
 

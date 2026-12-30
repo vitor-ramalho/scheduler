@@ -839,6 +839,8 @@
     "keyKeep": "Leave blank to keep the current key",
     "enabled": "Send service orders",
     "enabledHelp": "When off, no new appointment is sent.",
+    "loyaltyEnabled": "Send loyalty points",
+    "loyaltyEnabledHelp": "A completed appointment adds a point to the customer's loyalty card in softV Caixa; undoing it reverses the point.",
     "save": "Save",
     "saving": "Saving…",
     "test": "Check configuration",

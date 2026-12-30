@@ -6,6 +6,7 @@ export interface CaixaIntegration {
   /** masked, e.g. "sk_live_ab1…"; the key itself is never returned */
   keyHint: string;
   enabled: boolean;
+  loyaltyEnabled: boolean;
 }
 
 export type DeliveryStatus = "pending" | "delivered" | "failed";
@@ -22,7 +23,7 @@ export interface OsDeliveryRow {
 export async function fetchCaixaIntegration(): Promise<CaixaIntegration> {
   return (await api.get("/integrations/caixa")).data;
 }
-export async function saveCaixaIntegration(body: { caixaBaseUrl: string; key?: string; enabled: boolean }): Promise<CaixaIntegration> {
+export async function saveCaixaIntegration(body: { caixaBaseUrl: string; key?: string; enabled: boolean; loyaltyEnabled: boolean }): Promise<CaixaIntegration> {
   return (await api.put("/integrations/caixa", body)).data;
 }
 export async function testCaixaIntegration(): Promise<{ ok: boolean; enabled: boolean }> {
