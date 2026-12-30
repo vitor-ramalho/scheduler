@@ -1,6 +1,8 @@
-// Records docs/specs/fidelidade/demo/fidelidade.gif on the seeded local stack (npm run seed:demo).
-// Needs: api on :3020 (OS_DELIVERY_INTERVAL_MS=1500), client on APP_URL, fake-caixa.mjs on :3099.
-//   cd client && DEMO_EMAIL=… DEMO_PASSWORD=… FAKE_CAIXA_KEY=… node ../docs/specs/fidelidade/demo/record-gif.mjs
+// Records docs/specs/fidelidade/demo/fidelidade.gif against a real local softV Caixa.
+// Needs: api on :3020 (OS_DELIVERY_INTERVAL_MS=1500), client on APP_URL, the Caixa API + web running, and
+// a DEMO_CLIENT appointment today whose phone has a card in the Caixa tenant (e.g. João Lima, (31) 99999-0002).
+//   cd client && DEMO_EMAIL=… DEMO_PASSWORD=… CAIXA_API_URL=… CAIXA_KEY=… CAIXA_WEB_URL=… \
+//     CAIXA_EMAIL=… CAIXA_PASSWORD=… CAIXA_SLUG=… node ../docs/specs/fidelidade/demo/record-gif.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -10,17 +12,31 @@ const { chromium } = require('@playwright/test');
 const sharp = require('sharp');
 
 const APP = process.env.APP_URL ?? 'http://localhost:3031';
-const CAIXA = 'http://127.0.0.1:3099';
-const CLIENT = process.env.DEMO_CLIENT ?? 'Felipe Dias';
+const CLIENT = process.env.DEMO_CLIENT ?? 'João Lima';
 const PRO = process.env.DEMO_PRO ?? 'Carla Souza';
 const OUT = fileURLToPath(new URL('./fidelidade.gif', import.meta.url));
-const { DEMO_EMAIL, DEMO_PASSWORD, FAKE_CAIXA_KEY } = process.env;
-if (!DEMO_EMAIL || !DEMO_PASSWORD || !FAKE_CAIXA_KEY) throw new Error('DEMO_EMAIL, DEMO_PASSWORD, FAKE_CAIXA_KEY required');
+const NEEDED = ['DEMO_EMAIL', 'DEMO_PASSWORD', 'CAIXA_API_URL', 'CAIXA_KEY', 'CAIXA_WEB_URL', 'CAIXA_EMAIL', 'CAIXA_PASSWORD', 'CAIXA_SLUG'];
+const missing = NEEDED.filter((k) => !process.env[k]);
+if (missing.length) throw new Error(`missing env: ${missing.join(', ')}`);
+const { DEMO_EMAIL, DEMO_PASSWORD, CAIXA_API_URL, CAIXA_KEY, CAIXA_WEB_URL, CAIXA_EMAIL, CAIXA_PASSWORD, CAIXA_SLUG } = process.env;
 
 const frames = [];
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 760 }, locale: 'pt-BR' });
-const snap = async (ms = 900) => frames.push({ buf: await page.screenshot(), ms });
+const opts = { viewport: { width: 1200, height: 760 }, locale: 'pt-BR' };
+const page = await browser.newPage(opts);
+const caixa = await browser.newPage(opts); // own context: the Caixa backoffice session
+const snap = async (ms = 900, p = page) => frames.push({ buf: await p.screenshot(), ms });
+const caixaHistory = async () => {
+  await caixa.goto(`${CAIXA_WEB_URL}/fidelidade?tab=historico`);
+  await caixa.getByText(/^saldo |Sem movimentações/).first().waitFor();
+};
+
+await caixa.goto(`${CAIXA_WEB_URL}/login`);
+await caixa.getByLabel('E-mail').fill(CAIXA_EMAIL);
+await caixa.getByLabel('Senha').fill(CAIXA_PASSWORD);
+await caixa.getByLabel('Identificador da Empresa (opcional)').fill(CAIXA_SLUG);
+await caixa.getByRole('button', { name: 'Entrar' }).click();
+await caixa.waitForURL((u) => !u.pathname.startsWith('/login'));
 
 await page.goto(`${APP}/sign-in`);
 await page.getByLabel('E-mail').fill(DEMO_EMAIL);
@@ -28,17 +44,17 @@ await page.getByLabel('Senha').fill(DEMO_PASSWORD);
 await page.getByRole('button', { name: 'Entrar' }).click();
 await page.waitForURL(/\/dashboard/);
 
-// 1. The Caixa before: nothing received.
-await page.goto(CAIXA);
-await snap(1500);
+// 1. The Caixa loyalty history before.
+await caixaHistory();
+await snap(1800, caixa);
 
 // 2. Settings: same URL + key as the Caixa integration, OS off, loyalty on (off by default).
 await page.goto(`${APP}/dashboard/integracoes`);
 const loyalty = page.getByRole('switch', { name: 'Enviar pontos de fidelidade' });
 await loyalty.waitFor();
 await snap(1800);
-await page.getByLabel('Endereço do softV Caixa').fill(`${CAIXA}/api`);
-await page.getByLabel('Chave de integração').fill(FAKE_CAIXA_KEY);
+await page.getByLabel('Endereço do softV Caixa').fill(CAIXA_API_URL);
+await page.getByLabel('Chave de integração').fill(CAIXA_KEY);
 const os = page.getByRole('switch', { name: 'Enviar ordens de serviço' });
 if ((await os.getAttribute('aria-checked')) === 'true') await os.click();
 await snap(900);
@@ -65,11 +81,12 @@ await panel.getByRole('radio', { name: 'Realizado' }).click();
 await page.getByText('Status alterado para Realizado').waitFor();
 await snap(1800);
 
-// 4. The fake Caixa got the signed credit event (the outbox job runs every 1.5 s).
-await page.goto(CAIXA);
-await page.getByText('1 evento(s) recebido(s)').waitFor({ timeout: 20_000 });
-await page.waitForTimeout(400);
-await snap(3500);
+// 4. The real Caixa credited the card: a new "Agendador" credit for the client (the outbox runs every 1.5 s).
+await page.waitForTimeout(4000);
+await caixaHistory();
+await caixa.getByText('Agendador', { exact: true }).first().waitFor({ timeout: 20_000 });
+await caixa.waitForTimeout(400);
+await snap(3500, caixa);
 
 await browser.close();
 const width = 960;

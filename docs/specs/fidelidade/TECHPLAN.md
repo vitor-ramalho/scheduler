@@ -43,8 +43,17 @@ Espelhar a integração de OS (`api/src/integrations/os-*`), reaproveitando `sig
 
 ## Estado (resume point)
 Implementado na `feat/fidelidade`. Testes: `api` unit + `test/loyalty-delivery.e2e-spec.ts` (Postgres real + Caixa falso);
-client `e2e/integracoes.spec.ts`. Demo: `docs/specs/fidelidade/demo/fake-caixa.mjs` + GIF. Falta: teste ponta a ponta
-contra a rota real do Caixa (Bento).
+client `e2e/integracoes.spec.ts`. Demo: `docs/specs/fidelidade/demo/record-gif.mjs` grava o GIF contra o Caixa real local.
+
+Ponta a ponta contra o Caixa real (30/12/2026, tenant `cafe-fidelidade`, API :3110, web :3111; cliente João Lima,
+(31) 99999-0002, que já tinha cartão com 3 pontos):
+- realizado → ciclo 1 `credit` → `credited` (saldo 4);
+- de volta a agendado → ciclo 1 `reversal` → `reversed` (saldo 3);
+- realizado de novo → ciclo 2 `credit` → `credited` (saldo 4);
+- reenvio do mesmo evento do ciclo 2 → `duplicate`, sem movimento novo no Caixa;
+- cliente sem cartão (Felipe Dias) → `ignored` / `NO_CARD`.
+- Não testado contra o real: 403 `MODULE_DISABLED` (exigiria desligar o módulo no tenant do Bento); está coberto no e2e com Caixa falso.
+- Evidência: `demo/fidelidade.gif` e `demo/caixa-historico.png` (histórico do Caixa com +1, −1, +1 do Agendador).
 
 Resultados (30/12/2026, banco `scheduler_fidelidade_dev` em :55432):
 - api unit: 54 suites / 413 testes verdes. api e2e: 90/91; a falha `app.e2e` (GET / → 404) também acontece na HEAD.
